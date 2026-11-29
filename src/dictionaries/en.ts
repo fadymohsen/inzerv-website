@@ -39,7 +39,7 @@ export const en = {
     hello: "Hi, {name}",
     createAccount: "Create account",
     account: "My account",
-    myOrders: "My Orders",
+    myOrders: "My Requests",
   },
 
   footer: {
