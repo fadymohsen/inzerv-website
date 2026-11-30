@@ -604,10 +604,36 @@ export function CheckoutFlow({
   })();
   const serviceFee = unitPrice * copies;
   const deliveryFee = wantsDelivery ? (destination?.deliveryFee ?? 0) : 0;
-  const authFee = extraAuth ? extras.authPrice : 0;
-  const translationFee = extraTranslation && translationLang ? extras.translationPrice : 0;
+  const effectiveAuthPrice = service?.authPrice != null ? Number(service.authPrice) : extras.authPrice;
+  const effectiveTranslationPrice = service?.translationPrice != null ? Number(service.translationPrice) : extras.translationPrice;
+  const authFee = extraAuth ? effectiveAuthPrice : 0;
+  const translationFee = extraTranslation && translationLang ? effectiveTranslationPrice : 0;
   const extrasFee = authFee + translationFee;
   const total = serviceFee + deliveryFee + extrasFee;
+
+  // Estimated duration breakdown: processing + authentication (+1 day) + delivery = total
+  const parsedProc = (() => {
+    const m = /(\d+)\s*(?:[–-]\s*(\d+))?/.exec(service?.estimatedProcessingTime ?? "");
+    if (!m) return { min: 0, max: 0 };
+    const min = Number(m[1]);
+    return { min, max: m[2] ? Number(m[2]) : min };
+  })();
+  const authDays = extraAuth ? 1 : 0;
+  const deliveryDaysMin = wantsDelivery && destination?.minDays ? Number(destination.minDays) : 0;
+  const deliveryDaysMax = wantsDelivery && destination ? Number(destination.maxDays ?? destination.minDays ?? 0) : 0;
+  const totalDaysMin = parsedProc.min + authDays + deliveryDaysMin;
+  const totalDaysMax = parsedProc.max + authDays + deliveryDaysMax;
+  const fmtDays = (a: number, b: number) => {
+    if (locale === "ar") {
+      if (a === b) {
+        if (a === 1) return "يوم واحد";
+        if (a === 2) return "يومان";
+        return `${digits(String(a), locale)} أيام`;
+      }
+      return `${digits(String(a), locale)}–${digits(String(b), locale)} أيام`;
+    }
+    return a === b ? `${a} ${a === 1 ? "day" : "days"}` : `${a}–${b} days`;
+  };
 
   function fail(next: Errors) {
     setErrors(next);
@@ -1453,14 +1479,14 @@ export function CheckoutFlow({
                   <input type="checkbox" checked={extraAuth} onChange={(e) => setExtraAuth(e.target.checked)} className="size-4 accent-navy" />
                   {t.details.authentication}
                 </span>
-                <span dir="ltr" className="text-sm font-semibold text-navy">{extras.authPrice.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
+                <span dir="ltr" className="text-sm font-semibold text-navy">{effectiveAuthPrice.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
               </label>
               <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraTranslation ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
                   <input type="checkbox" checked={extraTranslation} onChange={(e) => { setExtraTranslation(e.target.checked); if (!e.target.checked) { setTranslationLang(""); setFiles((prev) => { const n = { ...prev }; delete n[TRANSLATION_PASSPORT_DOC.keyName]; delete n[TRANSLATION_PASSPORT_HUSBAND_DOC.keyName]; delete n[TRANSLATION_PASSPORT_WIFE_DOC.keyName]; return n; }); } }} className="size-4 accent-navy" />
                   {t.details.translation}
                 </span>
-                <span dir="ltr" className="text-sm font-semibold text-navy">{extras.translationPrice.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
+                <span dir="ltr" className="text-sm font-semibold text-navy">{effectiveTranslationPrice.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
               </label>
               {extraTranslation && (
                 <Field id="d-lang" label={t.details.selectLanguage} error={errors.translationLang} required>
@@ -1986,6 +2012,37 @@ export function CheckoutFlow({
               </dl>
             </div>}
 
+            {/* Estimated duration breakdown before payment */}
+            {parsedProc.min > 0 && (
+              <div className="rounded-card border border-line bg-bg-light">
+                <p className="px-5 py-3 text-sm font-semibold text-navy">
+                  {locale === "ar" ? "المدة المتوقعة للاستلام" : "Estimated delivery timeline"}
+                </p>
+                <dl className="divide-y divide-line border-t border-line">
+                  <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3">
+                    <dt className="text-sm text-ink-muted">{locale === "ar" ? "استخراج الوثيقة" : "Document issuance"}</dt>
+                    <dd className="font-medium">{fmtDays(parsedProc.min, parsedProc.max)}</dd>
+                  </div>
+                  {authDays > 0 && (
+                    <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3">
+                      <dt className="text-sm text-ink-muted">{locale === "ar" ? "التوثيق" : "Authentication"}</dt>
+                      <dd className="font-medium">+{fmtDays(1, 1)}</dd>
+                    </div>
+                  )}
+                  {wantsDelivery && deliveryDaysMin > 0 && (
+                    <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3">
+                      <dt className="text-sm text-ink-muted">{locale === "ar" ? "التوصيل" : "Delivery"}</dt>
+                      <dd className="font-medium">{fmtDays(deliveryDaysMin, deliveryDaysMax)}</dd>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3">
+                    <dt className="text-sm font-semibold text-navy">{locale === "ar" ? "المدة الإجمالية المتوقعة للاستلام" : "Total estimated time to receive"}</dt>
+                    <dd className="font-semibold text-navy">{fmtDays(totalDaysMin, totalDaysMax)}</dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+
             {isCriminalAbroad(service) && (
               <section aria-labelledby="fp-title" className="rounded-card border border-line bg-bg-light px-5 py-4">
                 <h3 id="fp-title" className="font-semibold">{t.review.fingerprintTitle}</h3>
@@ -2125,6 +2182,35 @@ export function CheckoutFlow({
                 <dd className="tabular text-xl font-semibold">{money(total, locale)}</dd>
               </div>
             </dl>
+            {parsedProc.min > 0 && (
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="text-xs font-semibold text-navy">
+                  {locale === "ar" ? "المدة المتوقعة للاستلام" : "Estimated delivery timeline"}
+                </p>
+                <dl className="mt-3 flex flex-col gap-2 text-xs">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-ink-muted">{locale === "ar" ? "استخراج الوثيقة" : "Document issuance"}</dt>
+                    <dd className="font-medium">{fmtDays(parsedProc.min, parsedProc.max)}</dd>
+                  </div>
+                  {authDays > 0 && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-ink-muted">{locale === "ar" ? "التوثيق" : "Authentication"}</dt>
+                      <dd className="font-medium">+{fmtDays(1, 1)}</dd>
+                    </div>
+                  )}
+                  {wantsDelivery && deliveryDaysMin > 0 && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-ink-muted">{locale === "ar" ? "التوصيل" : "Delivery"}</dt>
+                      <dd className="font-medium">{fmtDays(deliveryDaysMin, deliveryDaysMax)}</dd>
+                    </div>
+                  )}
+                  <div className="mt-1 flex justify-between gap-4 border-t border-line pt-2 text-sm">
+                    <dt className="font-semibold text-navy">{locale === "ar" ? "الإجمالي المتوقع" : "Total estimated"}</dt>
+                    <dd className="font-semibold text-navy">{fmtDays(totalDaysMin, totalDaysMax)}</dd>
+                  </div>
+                </dl>
+              </div>
+            )}
           </div>
         </aside>
       )}

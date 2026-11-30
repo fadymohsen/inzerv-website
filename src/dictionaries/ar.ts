@@ -63,7 +63,7 @@ export const ar: Dict = {
     perCopy: "للنسخة",
     startRequest: "ابدأ طلبك",
     seeServices: "شوف كل الخدمات",
-    orderThis: "اطلب المستند ده",
+    orderThis: "ابدأ طلبك",
     comingSoon: "قريبًا",
     live: "متاحة الآن",
     processing: "مدة التنفيذ",

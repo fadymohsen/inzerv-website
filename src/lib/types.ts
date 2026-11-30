@@ -37,6 +37,8 @@ export type GovService = {
   descriptionEn: string | null;
   descriptionAr: string | null;
   servicePrice: number;
+  authPrice?: number | null;
+  translationPrice?: number | null;
   estimatedProcessingTime: string | null;
   sortOrder?: number;
   subtitleEn?: string | null;
@@ -69,6 +71,8 @@ export type DeliveryDestination = {
   country: string;
   countryCode: string;
   deliveryFee: number;
+  minDays?: number | null;
+  maxDays?: number | null;
   zoneNameEn?: string | null;
   zoneNameAr?: string | null;
   /** Governorates the admin assigned to this zone (Egypt). */
