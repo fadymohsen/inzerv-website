@@ -14,6 +14,28 @@ import { useSession } from "./SessionProvider";
 
 const vars = (d: number) => ({ ["--d" as string]: `${d}ms` }) as React.CSSProperties;
 
+function LangFlag({ code }: { code: "eg" | "gb" }) {
+  if (code === "eg") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-white/20">
+        <rect width="24" height="5.33" fill="#CE1126" />
+        <rect y="5.33" width="24" height="5.34" fill="#FFFFFF" />
+        <rect y="10.67" width="24" height="5.33" fill="#000000" />
+        <circle cx="12" cy="8" r="1.5" fill="#C09300" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-white/20">
+      <rect width="24" height="16" fill="#012169" />
+      <path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" strokeWidth="3.2" />
+      <path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" strokeWidth="1.6" />
+      <path d="M12 0V16M0 8H24" stroke="#FFFFFF" strokeWidth="5" />
+      <path d="M12 0V16M0 8H24" stroke="#C8102E" strokeWidth="3" />
+    </svg>
+  );
+}
+
 export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?: Dict["footer"] }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -130,9 +152,10 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
             onClick={keepPlace(switchHref)}
             hrefLang={otherLocale(locale)}
             aria-label={t.languageLabel}
-            className="rounded-lg px-3 py-2 text-xl transition-opacity duration-150 hover:opacity-80"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-white/90 transition-colors duration-150 hover:border-white/40 hover:text-white"
           >
-            {locale === "en" ? "🇪🇬" : "🇬🇧"}
+            <LangFlag code={locale === "en" ? "eg" : "gb"} />
+            <span>{locale === "en" ? "العربية" : "EN"}</span>
           </Link>
           {status === "authenticated" && user ? (
             <div className="flex items-center gap-1">
@@ -257,11 +280,12 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
                   hrefLang={l}
                   lang={l}
                   aria-current={l === locale ? "true" : undefined}
-                  className={`flex flex-1 items-center justify-center rounded-full px-4 py-2.5 transition-colors duration-150 ${
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 transition-colors duration-150 ${
                     l === locale ? "bg-white text-navy font-semibold" : "text-white/80"
                   }`}
                 >
-                  {l === "en" ? "🇬🇧 English" : "🇪🇬 العربية"}
+                  <LangFlag code={l === "en" ? "gb" : "eg"} />
+                  <span>{l === "en" ? "English" : "العربية"}</span>
                 </Link>
               ))}
             </div>
