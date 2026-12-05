@@ -2043,29 +2043,48 @@ export function CheckoutFlow({
               </div>
             )}
 
-            {isCriminalAbroad(service) && (
-              <section aria-labelledby="fp-title" className="rounded-card border border-line bg-bg-light px-5 py-4">
-                <h3 id="fp-title" className="font-semibold">{t.review.fingerprintTitle}</h3>
-                <p className="mt-2 text-sm leading-relaxed">{t.review.fingerprintText}</p>
-                <p className="mt-3 text-sm">
-                  <span className="font-medium">{t.review.fingerprintAddress}: </span>
-                  {t.review.fingerprintAddressValue}
-                </p>
-                <p className="mt-3 text-sm text-ink-muted">{t.review.fingerprintNote}</p>
-                {hasPaymentNotice && !paymentNotice && ackBox}
-              </section>
-            )}
-
-
-            {paymentNotice && (
-              <div className="rounded-card border border-warning/50 bg-warning/5 px-5 py-4 text-sm leading-relaxed text-ink">
-                <div className="flex gap-3">
-                  <span aria-hidden="true" className="shrink-0 text-base">⚠️</span>
-                  <span>{paymentNotice}</span>
-                </div>
-                {hasPaymentNotice && ackBox}
-              </div>
-            )}
+            {/* Unified formatted notice box (criminal record abroad & any service with a payment notice) */}
+            {(isCriminalAbroad(service) || paymentNotice) && (() => {
+              const rawText = isCriminalAbroad(service) ? t.review.fingerprintText : paymentNotice;
+              const lines = rawText
+                .replace(/\s*•\s*/g, "\n• ")
+                .replace(/\s*(》|📢|⚠️)\s*/g, "\n》 ")
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
+              const intro: string[] = [];
+              const bullets: string[] = [];
+              const footnotes: string[] = [];
+              for (const line of lines) {
+                if (line.startsWith("•")) bullets.push(line.replace(/^•\s*/, ""));
+                else if (line.startsWith("》")) footnotes.push(line.replace(/^》\s*/, ""));
+                else if (bullets.length === 0) intro.push(line);
+                else footnotes.push(line);
+              }
+              return (
+                <section
+                  aria-label={t.review.fingerprintTitle}
+                  className="rounded-card border border-warning/50 bg-warning/5 px-5 py-4 text-sm leading-relaxed text-ink"
+                >
+                  {intro.length > 0 && (
+                    <p className="font-semibold text-navy">{intro.join(" ")}</p>
+                  )}
+                  {bullets.length > 0 && (
+                    <ul className="mt-3 flex flex-col gap-2 ps-5 list-disc">
+                      {bullets.map((b, idx) => (
+                        <li key={idx} className="leading-relaxed">{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {footnotes.map((fn, idx) => (
+                    <p key={idx} className="mt-3 rounded-lg bg-white/70 px-3.5 py-2.5 text-sm font-medium text-navy">
+                      》 {fn}
+                    </p>
+                  ))}
+                  {hasPaymentNotice && ackBox}
+                </section>
+              );
+            })()}
 
             {hasPaymentNotice && !paymentNotice && !isCriminalAbroad(service) && (
               <div className="rounded-card border border-line bg-bg-light px-5 py-4">{ackBox}</div>

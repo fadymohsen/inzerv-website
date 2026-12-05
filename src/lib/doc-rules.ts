@@ -61,8 +61,7 @@ export function applyDocRules(
       break;
 
     case "family_record":
-      if (other) drop((k) => isHolderId(k) || isApplicantId(k));
-      else drop(isKinship);
+      if (!other) drop(isKinship);
       break;
 
     case "individual_civil_status_record":
