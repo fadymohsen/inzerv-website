@@ -1153,7 +1153,7 @@ export function CheckoutFlow({
                     ]
                   : []),
               ]
-                .filter((o) => (!isRelationshipField(f.keyName) ? true : requestFor === "myself" ? MYSELF_RELATIONSHIPS.has(o.value) : !PARTY_ONLY.has(o.value)))
+                .filter((o) => (!isRelationshipField(f.keyName) ? true : (requestFor === "myself" && serviceType === "marriage_certificate") ? MYSELF_RELATIONSHIPS.has(o.value) : !PARTY_ONLY.has(o.value)))
                 .map((o) => ({
                   value: o.value,
                   label: pick(o.labelEn, o.labelAr),
