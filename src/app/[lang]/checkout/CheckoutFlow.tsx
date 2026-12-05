@@ -1472,7 +1472,7 @@ export function CheckoutFlow({
             )}
 
             {/* Extras — hidden for services that don't support them */}
-            {serviceType !== "passport" && <fieldset className="flex flex-col gap-4 border-t border-line pt-7">
+            {serviceType !== "passport" && <fieldset className="flex min-w-0 w-full flex-col gap-4 border-t border-line pt-7">
               <legend className="mb-1 text-lg font-semibold">{t.details.extras}</legend>
               <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraAuth ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
@@ -1510,13 +1510,13 @@ export function CheckoutFlow({
               return (
                 <>
                   {holderFields.length > 0 && (
-                    <fieldset className="flex flex-col gap-6 border-t border-line pt-7">
+                    <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
                       <legend className="mb-1 text-lg font-semibold">{t.details.holder}</legend>
                       {holderFields.map((f) => renderField(f))}
                     </fieldset>
                   )}
                   {relativeFields.length > 0 && (
-                    <fieldset className="flex flex-col gap-6 border-t border-line pt-7">
+                    <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
                       <legend className="mb-1 text-lg font-semibold" dir="rtl">بيانات القريب الذي سيتولى متابعة الإجراءات</legend>
                       {relativeFields.map((f) => renderField(f))}
                     </fieldset>
@@ -1524,7 +1524,7 @@ export function CheckoutFlow({
                 </>
               );
             })() : otherFields.length > 0 && (
-              <fieldset className="flex flex-col gap-6 border-t border-line pt-7">
+              <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
                 <legend className="mb-1 text-lg font-semibold">{t.details.holder}</legend>
                 {otherFields.map((f) => renderField(f))}
               </fieldset>

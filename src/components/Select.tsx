@@ -111,7 +111,7 @@ export function Select({
   }
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative min-w-0 w-full">
       <button
         id={id}
         type="button"
@@ -148,8 +148,8 @@ export function Select({
 
       {open && (
         <div
-          className={`absolute z-50 mt-1.5 overflow-hidden rounded-btn border border-line bg-white shadow-lg shadow-navy/8 ${
-            searchable ? "min-w-[14rem] w-max max-w-[min(20rem,90vw)]" : "w-full"
+          className={`absolute start-0 z-50 mt-1.5 overflow-hidden rounded-btn border border-line bg-white shadow-lg shadow-navy/8 ${
+            searchable ? "min-w-[14rem] w-max max-w-[min(20rem,calc(100vw-2.5rem))]" : "w-full"
           }`}
         >
           {searchable && (
