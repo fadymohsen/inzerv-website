@@ -639,13 +639,13 @@ export function CheckoutFlow({
   const fmtDays = (a: number, b: number) => {
     if (locale === "ar") {
       if (a === b) {
-        if (a === 1) return "يوم واحد";
-        if (a === 2) return "يومان";
-        return `${digits(String(a), locale)} أيام`;
+        if (a === 1) return "يوم عمل واحد";
+        if (a === 2) return "يومَا عمل";
+        return `${digits(String(a), locale)} أيام عمل`;
       }
-      return `${digits(String(a), locale)}–${digits(String(b), locale)} أيام`;
+      return `${digits(String(a), locale)}–${digits(String(b), locale)} أيام عمل`;
     }
-    return a === b ? `${a} ${a === 1 ? "day" : "days"}` : `${a}–${b} days`;
+    return a === b ? `${a} ${a === 1 ? "business day" : "business days"}` : `${a}–${b} business days`;
   };
 
   function fail(next: Errors) {
