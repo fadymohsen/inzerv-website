@@ -98,7 +98,11 @@ export function ForgotFlow({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
       await auth.resetPassword(resetToken, password);
       setStep("done");
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 400 ? err.message : mapError(err));
+      if (err instanceof ApiError && err.status === 400) {
+        setError(/differ/i.test(err.message) ? t.errors.samePassword : err.message);
+      } else {
+        setError(mapError(err));
+      }
     } finally {
       setBusy(false);
     }

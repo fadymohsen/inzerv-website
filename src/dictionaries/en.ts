@@ -379,6 +379,7 @@ export const en = {
       tooMany: "Too many attempts. Please wait a minute and try again.",
       network: "Cannot reach Inzerv right now. Check your connection and try again.",
       generic: "Something went wrong. Please try again.",
+      samePassword: "New password must differ from your current password.",
     },
   },
 
