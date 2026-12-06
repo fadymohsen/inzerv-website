@@ -782,12 +782,18 @@ export function CheckoutFlow({
   function goNext() {
     if (!validate(STEPS[step])) return;
     setErrors({});
+    setAckDocNotice(false);
+    setAckNotice(false);
+    setAgree(false);
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
     formRef.current?.scrollIntoView({ block: "start" });
   }
 
   function goBack() {
     setErrors({});
+    setAckDocNotice(false);
+    setAckNotice(false);
+    setAgree(false);
     const lockedAt = created.current ? STEPS.indexOf("documents") : 0;
     setStep((s) => Math.max(s - 1, lockedAt));
     formRef.current?.scrollIntoView({ block: "start" });
