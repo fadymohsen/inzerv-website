@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buttonClass } from "@/components/Button";
-import { Field, describedBy, inputClass } from "@/components/forms";
+import { Field, describedBy, inputClass, selectClass } from "@/components/forms";
 import { Select } from "@/components/Select";
 import { BackIcon, CheckIcon, UploadIcon } from "@/components/Icons";
 import { PhoneField } from "@/components/PhoneField";
 import type { Dict } from "@/dictionaries/en";
-import { ApiError, isSafePaymentUrl, orders } from "@/lib/api-client";
+import { account, ApiError, isSafePaymentUrl, orders } from "@/lib/api-client";
 import { fmt, money } from "@/lib/dictionaries";
 import { countryName, digits, processingTime, serviceName } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
@@ -720,10 +720,12 @@ export function CheckoutFlow({
         }
       }
 
-      // criminal_record_abroad: validate Egypt relative fields unless applicant IS the relative
-      if (isCriminalAbroad(service) && !iAmTheRelative) {
-        if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
-        if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
+      // criminal_record_abroad: validate Egypt relative fields
+      if (isCriminalAbroad(service)) {
+        if (!iAmTheRelative) {
+          if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
+          if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
+        }
         if (!/^01\d{9}$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
       }
     }
@@ -1573,27 +1575,62 @@ export function CheckoutFlow({
                     type="checkbox"
                     className="mt-0.5 h-4 w-4 rounded border-line text-primary accent-primary"
                     checked={iAmTheRelative}
-                    onChange={(e) => {
-                      setIAmTheRelative(e.target.checked);
-                      if (e.target.checked) {
+                    onChange={async (e) => {
+                      const checked = e.target.checked;
+                      setIAmTheRelative(checked);
+                      setErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.egyptRelativeName;
+                        delete next.egyptRelativeRelationship;
+                        delete next.egyptRelativePhone;
+                        return next;
+                      });
+                      if (checked) {
                         setEgyptRelativeName("");
                         setEgyptRelativeRelationship("");
                         setEgyptRelativePhone("");
-                        setErrors((prev) => {
-                          const next = { ...prev };
-                          delete next.egyptRelativeName;
-                          delete next.egyptRelativeRelationship;
-                          delete next.egyptRelativePhone;
-                          return next;
-                        });
+                        // Pre-fill phone from account profile
+                        try {
+                          const profile = await account.profile();
+                          if (profile.phone) {
+                            // Strip country code to get local 11-digit Egyptian number
+                            const local = profile.phone.replace(/^\+20/, "0").replace(/\D/g, "");
+                            setEgyptRelativePhone(local);
+                          }
+                        } catch {
+                          // ignore — user can type manually
+                        }
+                      } else {
+                        setEgyptRelativePhone("");
                       }
                     }}
                   />
                   <span className="text-sm leading-snug">{t.details.iAmTheRelative}</span>
                 </label>
 
-                {/* Relative fields — hidden when iAmTheRelative */}
-                {!iAmTheRelative && (
+                {/* When applicant IS the relative: show only the phone field */}
+                {iAmTheRelative ? (
+                  <Field
+                    id="egypt-relative-phone"
+                    label={t.details.egyptRelativePhone}
+                    required
+                    error={errors.egyptRelativePhone}
+                  >
+                    <input
+                      id="egypt-relative-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={11}
+                      value={egyptRelativePhone}
+                      onChange={(e) => setEgyptRelativePhone(e.target.value.replace(/\D/g, ""))}
+                      className={inputClass}
+                      placeholder="01XXXXXXXXX"
+                      aria-required="true"
+                      aria-invalid={!!errors.egyptRelativePhone}
+                      aria-describedby={describedBy("egypt-relative-phone", !!errors.egyptRelativePhone, false)}
+                    />
+                  </Field>
+                ) : (
                   <>
                     <Field
                       id="egypt-relative-name"
@@ -1619,16 +1656,41 @@ export function CheckoutFlow({
                       required
                       error={errors.egyptRelativeRelationship}
                     >
-                      <input
+                      <select
                         id="egypt-relative-relationship"
-                        type="text"
                         value={egyptRelativeRelationship}
                         onChange={(e) => setEgyptRelativeRelationship(e.target.value)}
-                        className={inputClass}
+                        className={selectClass}
                         aria-required="true"
                         aria-invalid={!!errors.egyptRelativeRelationship}
                         aria-describedby={describedBy("egypt-relative-relationship", !!errors.egyptRelativeRelationship, false)}
-                      />
+                      >
+                        <option value="">{t.details.choose}</option>
+                        {(locale === "ar"
+                          ? [
+                              { value: "الأب", label: "الأب" },
+                              { value: "الأم", label: "الأم" },
+                              { value: "الابن", label: "الابن" },
+                              { value: "الابنة", label: "الابنة" },
+                              { value: "الأخ", label: "الأخ" },
+                              { value: "الأخت", label: "الأخت" },
+                              { value: "الزوج", label: "الزوج" },
+                              { value: "الزوجة", label: "الزوجة" },
+                            ]
+                          : [
+                              { value: "Father", label: "Father" },
+                              { value: "Mother", label: "Mother" },
+                              { value: "Son", label: "Son" },
+                              { value: "Daughter", label: "Daughter" },
+                              { value: "Brother", label: "Brother" },
+                              { value: "Sister", label: "Sister" },
+                              { value: "Husband", label: "Husband" },
+                              { value: "Wife", label: "Wife" },
+                            ]
+                        ).map((o) => (
+                          <option key={o.value} value={o.value}>{o.label}</option>
+                        ))}
+                      </select>
                     </Field>
 
                     <Field
