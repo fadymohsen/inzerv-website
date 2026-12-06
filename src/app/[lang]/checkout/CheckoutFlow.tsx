@@ -417,6 +417,9 @@ export function CheckoutFlow({
 
   function handleDeliveryCountry(code: string) {
     setDeliveryCountry(code);
+    // Always sync recipient phone country code to the selected delivery country
+    const normalized = normalizePhoneCountry(code);
+    if (normalized) setRecipientPhoneCountry(normalized);
     if (code !== "EG") {
       // Gulf country: auto-select its single destination
       const dest = allowedDestinations.find((d) => d.countryCode.toUpperCase() === code);
