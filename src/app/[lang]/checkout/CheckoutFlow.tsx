@@ -720,13 +720,11 @@ export function CheckoutFlow({
         }
       }
 
-      // criminal_record_abroad: validate Egypt relative fields
+      // criminal_record_abroad: validate Egypt relative fields (all 3 always required)
       if (isCriminalAbroad(service)) {
-        if (!iAmTheRelative) {
-          if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
-          if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
-        }
-        if (!/^01\d{9}$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
+        if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
+        if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
+        if (!/^(01\d{9}|\+201\d{9})$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
       }
     }
     if (key === "documents") {
@@ -881,13 +879,13 @@ export function CheckoutFlow({
             ...(extraAuth ? [{ fieldKey: "extra_authentication", value: "yes" }] : []),
             ...(extraTranslation && translationLang ? [{ fieldKey: "extra_translation", value: translationLang }] : []),
             ...(isCriminalAbroad(service)
-              ? iAmTheRelative
-                ? [{ fieldKey: "egypt_relative_is_applicant", value: "true" }]
-                : [
+              ? [
+                  ...(iAmTheRelative ? [{ fieldKey: "egypt_relative_is_applicant", value: "true" }] : [
                     { fieldKey: "egypt_relative_name", value: egyptRelativeName.trim() },
                     { fieldKey: "egypt_relative_relationship", value: egyptRelativeRelationship.trim() },
-                    { fieldKey: "egypt_relative_phone", value: egyptRelativePhone.trim() },
-                  ]
+                  ]),
+                  { fieldKey: "egypt_relative_phone", value: egyptRelativePhone.trim().replace(/^\+20/, "0") },
+                ]
               : []),
           ],
           numberOfCopies: copies,
@@ -1586,52 +1584,21 @@ export function CheckoutFlow({
                         return next;
                       });
                       if (checked) {
-                        setEgyptRelativeName("");
-                        setEgyptRelativeRelationship("");
-                        setEgyptRelativePhone("");
-                        // Pre-fill phone from account profile
+                        // Pre-fill phone from account profile (keep full international format)
                         try {
                           const profile = await account.profile();
-                          if (profile.phone) {
-                            // Strip country code to get local 11-digit Egyptian number
-                            const local = profile.phone.replace(/^\+20/, "0").replace(/\D/g, "");
-                            setEgyptRelativePhone(local);
-                          }
+                          if (profile.phone) setEgyptRelativePhone(profile.phone);
                         } catch {
                           // ignore — user can type manually
                         }
-                      } else {
-                        setEgyptRelativePhone("");
                       }
                     }}
                   />
                   <span className="text-sm leading-snug">{t.details.iAmTheRelative}</span>
                 </label>
 
-                {/* When applicant IS the relative: show only the phone field */}
-                {iAmTheRelative ? (
-                  <Field
-                    id="egypt-relative-phone"
-                    label={t.details.egyptRelativePhone}
-                    required
-                    error={errors.egyptRelativePhone}
-                  >
-                    <input
-                      id="egypt-relative-phone"
-                      type="tel"
-                      inputMode="numeric"
-                      maxLength={11}
-                      value={egyptRelativePhone}
-                      onChange={(e) => setEgyptRelativePhone(e.target.value.replace(/\D/g, ""))}
-                      className={inputClass}
-                      placeholder="01XXXXXXXXX"
-                      aria-required="true"
-                      aria-invalid={!!errors.egyptRelativePhone}
-                      aria-describedby={describedBy("egypt-relative-phone", !!errors.egyptRelativePhone, false)}
-                    />
-                  </Field>
-                ) : (
-                  <>
+                {/* Always show all 3 fields */}
+                <>
                     <Field
                       id="egypt-relative-name"
                       label={t.details.egyptRelativeFullName}
@@ -1702,10 +1669,8 @@ export function CheckoutFlow({
                       <input
                         id="egypt-relative-phone"
                         type="tel"
-                        inputMode="numeric"
-                        maxLength={11}
                         value={egyptRelativePhone}
-                        onChange={(e) => setEgyptRelativePhone(e.target.value.replace(/\D/g, ""))}
+                        onChange={(e) => setEgyptRelativePhone(e.target.value)}
                         className={inputClass}
                         placeholder="01XXXXXXXXX"
                         aria-required="true"
@@ -1713,8 +1678,7 @@ export function CheckoutFlow({
                         aria-describedby={describedBy("egypt-relative-phone", !!errors.egyptRelativePhone, false)}
                       />
                     </Field>
-                  </>
-                )}
+                </>
               </fieldset>
             )}
           </div>

@@ -587,7 +587,7 @@ export const ar: Dict = {
       egyptRelativeRelationship: "صلة القرابة بصاحب الصحيفة",
       egyptRelativePhone: "رقم الهاتف داخل مصر",
       iAmTheRelative: "أنا القريب الموجود داخل مصر وسأتولى متابعة الإجراءات",
-      egyptRelativePhoneInvalid: "يجب أن يكون الرقم 11 رقمًا ويبدأ بـ 01",
+      egyptRelativePhoneInvalid: "أدخل رقمًا مصريًا صحيحًا (مثال: 01XXXXXXXXX أو +201XXXXXXXXX)",
     },
     documents: {
       multiNote: "يمكنك رفع أكثر من ملف في نفس الخانة: اضغط اختيار ملف ثم أضف الملف التالي.",

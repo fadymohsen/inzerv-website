@@ -588,7 +588,7 @@ export const en = {
       egyptRelativeRelationship: "Relationship to the document holder",
       egyptRelativePhone: "Phone number inside Egypt",
       iAmTheRelative: "I am the relative inside Egypt and will follow up on the procedures",
-      egyptRelativePhoneInvalid: "Must be 11 digits and start with 01",
+      egyptRelativePhoneInvalid: "Enter a valid Egyptian number (e.g. 01XXXXXXXXX or +201XXXXXXXXX)",
     },
     documents: {
       multiNote: "You can upload more than one file in this slot: choose a file, then add the next one.",
