@@ -525,8 +525,8 @@ export const en = {
       allCities: "all cities",
       residenceTitle: "Where do you live or is the document registered?",
       residenceSub: "This service is only available in some places. Choose yours.",
-      currentResidenceTitle: "Your current country of residence",
-      currentResidenceSub: "Choose the country where you live now, not the country where the record will be used or delivered.",
+      currentResidenceTitle: "Document holder's country of residence",
+      currentResidenceSub: "Choose the country where the document holder currently lives, not the country where the record will be used or delivered.",
       docNoticeAck: "I have read and understood the notice above, and I agree to it.",
       docNotices: {
         overseas_birth_registration: "To complete your request, send the birth certificate issued abroad by post to Inzerv's address, or have a relative hand-deliver it at the company's office.",
