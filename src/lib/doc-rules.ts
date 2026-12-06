@@ -61,7 +61,11 @@ export function applyDocRules(
       break;
 
     case "family_record":
-      if (!other) drop(isKinship);
+      if (other) {
+        drop((k) => isHolderId(k) || isApplicantId(k));
+      } else {
+        drop(isKinship);
+      }
       break;
 
     case "individual_civil_status_record":
@@ -137,7 +141,7 @@ export function applyDocRules(
 
   // criminal_record_abroad: inject relative National ID doc unless applicant IS the relative
   if (
-    serviceType === "criminal_record_abroad" &&
+    (serviceType === "criminal_record_abroad" || serviceType === "copy_of_criminal_record_certificate") &&
     values.egypt_relative_is_applicant !== "true" &&
     !out.some((d) => d.keyName === "egypt_relative_national_id")
   ) {
