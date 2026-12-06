@@ -727,7 +727,7 @@ export function CheckoutFlow({
       if (isCriminalAbroad(service)) {
         if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
         if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
-        if (!/^(01\d{9}|\+201\d{9})$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
+        if (!/^(01\d{9}|\+20[\s]?1\d{9})$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
       }
     }
     if (key === "documents") {
@@ -887,7 +887,7 @@ export function CheckoutFlow({
                     { fieldKey: "egypt_relative_name", value: egyptRelativeName.trim() },
                     { fieldKey: "egypt_relative_relationship", value: egyptRelativeRelationship.trim() },
                   ]),
-                  { fieldKey: "egypt_relative_phone", value: egyptRelativePhone.trim().replace(/^\+20/, "0") },
+                  { fieldKey: "egypt_relative_phone", value: egyptRelativePhone.trim().replace(/^\+20\s?/, "0") },
                 ]
               : []),
           ],
@@ -1587,10 +1587,15 @@ export function CheckoutFlow({
                         return next;
                       });
                       if (checked) {
-                        // Pre-fill phone from account profile (keep full international format)
+                        // Pre-fill phone from account profile as +20 XXXXXXXXXX
                         try {
                           const profile = await account.profile();
-                          if (profile.phone) setEgyptRelativePhone(profile.phone);
+                          if (profile.phone) {
+                            const digits = profile.phone.replace(/\D/g, "");
+                            // digits may be: 201211235578 (+20…), 01211235578 (local 0…), 1211235578 (no leading)
+                            const local = digits.startsWith("20") ? digits.slice(2) : digits.startsWith("0") ? digits.slice(1) : digits;
+                            setEgyptRelativePhone(`+20 ${local}`);
+                          }
                         } catch {
                           // ignore — user can type manually
                         }
