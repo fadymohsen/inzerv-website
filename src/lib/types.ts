@@ -54,6 +54,9 @@ export type GovService = {
   deliveryRule?: GeoRule | null;
   paymentNoticeEn?: string | null;
   paymentNoticeAr?: string | null;
+  /** Notice under the document upload step, with a confirmation checkbox (edited in the admin console). */
+  docNoticeEn?: string | null;
+  docNoticeAr?: string | null;
   /** The customer may skip delivery and collect another way (set in the admin console). */
   deliveryOptional?: boolean;
   /** How the document is collected when delivery is skipped; shown before payment. */

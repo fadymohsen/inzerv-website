@@ -587,7 +587,12 @@ export function CheckoutFlow({
   const paymentNotice = (locale === "ar" ? service?.paymentNoticeAr : service?.paymentNoticeEn)?.trim() || "";
   // Anything the customer must read before paying needs an explicit acknowledgement.
   // Notice under the foreign (issued abroad) document upload, with its own confirmation.
-  const docNoticeText = service ? t.rules.docNotices[service.type] : undefined;
+  // The text comes from the admin console; the built-in text is only for a backend that does not send it yet.
+  const docNoticeText = !service
+    ? undefined
+    : service.docNoticeEn !== undefined || service.docNoticeAr !== undefined
+      ? ((locale === "ar" ? service.docNoticeAr || service.docNoticeEn : service.docNoticeEn || service.docNoticeAr) ?? "").trim() || undefined
+      : t.rules.docNotices[service.type];
   const docNoticeKey = useMemo(
     () => (docNoticeText ? effectiveDocs.find((d) => /^foreign_(birth|death|marriage|divorce)/i.test(d.keyName))?.keyName ?? effectiveDocs[0]?.keyName : undefined),
     [docNoticeText, effectiveDocs],
@@ -1418,7 +1423,7 @@ export function CheckoutFlow({
             )}
 
             {openResidence && (
-              <fieldset className="flex flex-col gap-5 border-t border-line pt-7">
+              <fieldset className="flex min-w-0 w-full flex-col gap-5 border-t border-line pt-7">
                 <legend className="mb-1 text-lg font-semibold">{t.rules.currentResidenceTitle}</legend>
                 <p className="-mt-2 text-sm text-ink-muted">{t.rules.currentResidenceSub}</p>
                 <Field id="r-country" label={t.rules.residenceCountry} error={errors.residenceCountry} required>
@@ -1436,7 +1441,7 @@ export function CheckoutFlow({
             )}
 
             {residenceRule && !openResidence && (
-              <fieldset className="flex flex-col gap-5 border-t border-line pt-7">
+              <fieldset className="flex min-w-0 w-full flex-col gap-5 border-t border-line pt-7">
                 <legend className="mb-1 text-lg font-semibold">{t.rules.residenceTitle}</legend>
                 <p className="-mt-2 text-sm text-ink-muted">{t.rules.residenceSub}</p>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -1821,7 +1826,7 @@ export function CheckoutFlow({
 
                   {docNoticeText && d.keyName === docNoticeKey && (
                     <div className="mt-4 rounded-card border border-warning/50 bg-warning/5 px-5 py-4">
-                      <p className="text-sm leading-relaxed text-ink">{docNoticeText}</p>
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-ink">{docNoticeText}</p>
                       <label className="mt-3 flex cursor-pointer items-start gap-3">
                         <input
                           type="checkbox"
@@ -2211,7 +2216,7 @@ export function CheckoutFlow({
 
             {/* Unified formatted notice box (criminal record abroad & any service with a payment notice) */}
             {(isCriminalAbroad(service) || paymentNotice) && (() => {
-              const rawText = isCriminalAbroad(service) ? t.review.fingerprintText : paymentNotice;
+              const rawText = paymentNotice || t.review.fingerprintText;
               const lines = rawText
                 .replace(/\s*•\s*/g, "\n• ")
                 .replace(/\s*(》|📢|⚠️)\s*/g, "\n》 ")
