@@ -135,6 +135,27 @@ export function applyDocRules(
     }
   }
 
+  // criminal_record_abroad: inject relative National ID doc unless applicant IS the relative
+  if (
+    serviceType === "criminal_record_abroad" &&
+    values.egypt_relative_is_applicant !== "true" &&
+    !out.some((d) => d.keyName === "egypt_relative_national_id")
+  ) {
+    out.push({
+      id: "__egypt_relative_id__",
+      keyName: "egypt_relative_national_id",
+      labelEn: "National ID card of the relative inside Egypt",
+      labelAr: "صورة بطاقة الرقم القومي للقريب الموجود داخل مصر",
+      hintEn: "Attach a clear image of both sides of the valid national ID card for the designated person who will follow up on the procedures.",
+      hintAr: "أرفق صورة واضحة لوجهي البطاقة السارية للشخص المحدد لمتابعة الإجراءات.",
+      isRequired: true,
+      showForAnotherPerson: false,
+      allowedTypes: ["image/jpeg", "image/png", "application/pdf"],
+      maxSizeMb: 10,
+      sortOrder: 9000,
+    } as ServiceDocument);
+  }
+
   // Every service: "person's card" wording.
   out = out.map((d) =>
     /صورة بطاقة الشخص(?!\s*الرقم)/.test(d.labelAr)

@@ -323,6 +323,10 @@ export function CheckoutFlow({
       setDeliveryCountry("");
       setDeliveryChoice("");
       setDelivery({ destinationId: "", recipientName: "", recipientPhone: "", city: "", governorate: "", address: "" });
+      setIAmTheRelative(false);
+      setEgyptRelativeName("");
+      setEgyptRelativeRelationship("");
+      setEgyptRelativePhone("");
       setErrors({});
       setStep(0);
     }
@@ -345,6 +349,12 @@ export function CheckoutFlow({
   const [values, setValues] = useState<Record<string, string>>({});
   const [otherText, setOtherText] = useState<Record<string, string>>({});
   const [fieldPhoneCountries, setFieldPhoneCountries] = useState<Record<string, CountryCode>>({});
+
+  // criminal_record_abroad: Egypt relative section
+  const [iAmTheRelative, setIAmTheRelative] = useState(false);
+  const [egyptRelativeName, setEgyptRelativeName] = useState("");
+  const [egyptRelativeRelationship, setEgyptRelativeRelationship] = useState("");
+  const [egyptRelativePhone, setEgyptRelativePhone] = useState("");
 
   // documents
   const [files, setFiles] = useState<Record<string, File>>({});
@@ -481,7 +491,10 @@ export function CheckoutFlow({
     [service, serviceType, requestFor],
   );
   const effectiveDocs = useMemo(() => {
-    let docs: ServiceDocument[] = applyDocRules(visibleDocs, serviceType, requestFor, values);
+    const valuesWithRelative = iAmTheRelative
+      ? { ...values, egypt_relative_is_applicant: "true" }
+      : values;
+    let docs: ServiceDocument[] = applyDocRules(visibleDocs, serviceType, requestFor, valuesWithRelative);
 
     // 1. family_record: when number_of_wives > 1, allow multiple uploads on a single slot
     const wivesField = visibleFields.find((f) => isWivesCountField(f.keyName));
@@ -523,7 +536,7 @@ export function CheckoutFlow({
     }
 
     return docs;
-  }, [visibleDocs, visibleFields, extraTranslation, values, serviceType, requestFor]);
+  }, [visibleDocs, visibleFields, extraTranslation, values, serviceType, requestFor, iAmTheRelative]);
 
   // Prune files whose doc slot no longer exists (e.g. wives count changed, civil status switched)
   useEffect(() => {
@@ -706,6 +719,13 @@ export function CheckoutFlow({
           next[`f_${divorceField.keyName}`] = t.errors.divorceBeforeMarriage;
         }
       }
+
+      // criminal_record_abroad: validate Egypt relative fields unless applicant IS the relative
+      if (isCriminalAbroad(service) && !iAmTheRelative) {
+        if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
+        if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
+        if (!/^01\d{9}$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
+      }
     }
     if (key === "documents") {
       for (const d of effectiveDocs) {
@@ -858,6 +878,15 @@ export function CheckoutFlow({
               }),
             ...(extraAuth ? [{ fieldKey: "extra_authentication", value: "yes" }] : []),
             ...(extraTranslation && translationLang ? [{ fieldKey: "extra_translation", value: translationLang }] : []),
+            ...(isCriminalAbroad(service)
+              ? iAmTheRelative
+                ? [{ fieldKey: "egypt_relative_is_applicant", value: "true" }]
+                : [
+                    { fieldKey: "egypt_relative_name", value: egyptRelativeName.trim() },
+                    { fieldKey: "egypt_relative_relationship", value: egyptRelativeRelationship.trim() },
+                    { fieldKey: "egypt_relative_phone", value: egyptRelativePhone.trim() },
+                  ]
+              : []),
           ],
           numberOfCopies: copies,
           ...(wantsDelivery
@@ -1527,6 +1556,103 @@ export function CheckoutFlow({
               <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
                 <legend className="mb-1 text-lg font-semibold">{t.details.holder}</legend>
                 {otherFields.map((f) => renderField(f))}
+              </fieldset>
+            )}
+
+            {/* criminal_record_abroad: Egypt relative section */}
+            {isCriminalAbroad(service) && (
+              <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
+                <legend className="mb-1 text-lg font-semibold" dir="rtl">{t.details.egyptRelativeSection}</legend>
+                <p className="text-sm text-ink-muted leading-relaxed rounded-card border border-sky-200 bg-sky-50 px-4 py-3 dark:border-sky-800 dark:bg-sky-950">
+                  {t.details.egyptRelativeSectionSub}
+                </p>
+
+                {/* "I am the relative" toggle */}
+                <label className="flex items-start gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 rounded border-line text-primary accent-primary"
+                    checked={iAmTheRelative}
+                    onChange={(e) => {
+                      setIAmTheRelative(e.target.checked);
+                      if (e.target.checked) {
+                        setEgyptRelativeName("");
+                        setEgyptRelativeRelationship("");
+                        setEgyptRelativePhone("");
+                        setErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.egyptRelativeName;
+                          delete next.egyptRelativeRelationship;
+                          delete next.egyptRelativePhone;
+                          return next;
+                        });
+                      }
+                    }}
+                  />
+                  <span className="text-sm leading-snug">{t.details.iAmTheRelative}</span>
+                </label>
+
+                {/* Relative fields — hidden when iAmTheRelative */}
+                {!iAmTheRelative && (
+                  <>
+                    <Field
+                      id="egypt-relative-name"
+                      label={t.details.egyptRelativeFullName}
+                      required
+                      error={errors.egyptRelativeName}
+                    >
+                      <input
+                        id="egypt-relative-name"
+                        type="text"
+                        value={egyptRelativeName}
+                        onChange={(e) => setEgyptRelativeName(e.target.value)}
+                        className={inputClass}
+                        aria-required="true"
+                        aria-invalid={!!errors.egyptRelativeName}
+                        aria-describedby={describedBy("egypt-relative-name", !!errors.egyptRelativeName, false)}
+                      />
+                    </Field>
+
+                    <Field
+                      id="egypt-relative-relationship"
+                      label={t.details.egyptRelativeRelationship}
+                      required
+                      error={errors.egyptRelativeRelationship}
+                    >
+                      <input
+                        id="egypt-relative-relationship"
+                        type="text"
+                        value={egyptRelativeRelationship}
+                        onChange={(e) => setEgyptRelativeRelationship(e.target.value)}
+                        className={inputClass}
+                        aria-required="true"
+                        aria-invalid={!!errors.egyptRelativeRelationship}
+                        aria-describedby={describedBy("egypt-relative-relationship", !!errors.egyptRelativeRelationship, false)}
+                      />
+                    </Field>
+
+                    <Field
+                      id="egypt-relative-phone"
+                      label={t.details.egyptRelativePhone}
+                      required
+                      error={errors.egyptRelativePhone}
+                    >
+                      <input
+                        id="egypt-relative-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={11}
+                        value={egyptRelativePhone}
+                        onChange={(e) => setEgyptRelativePhone(e.target.value.replace(/\D/g, ""))}
+                        className={inputClass}
+                        placeholder="01XXXXXXXXX"
+                        aria-required="true"
+                        aria-invalid={!!errors.egyptRelativePhone}
+                        aria-describedby={describedBy("egypt-relative-phone", !!errors.egyptRelativePhone, false)}
+                      />
+                    </Field>
+                  </>
+                )}
               </fieldset>
             )}
           </div>

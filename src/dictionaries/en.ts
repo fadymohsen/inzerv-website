@@ -582,6 +582,13 @@ export const en = {
       authentication: "Foreign Affairs Authentication",
       translation: "Translation",
       selectLanguage: "Select language",
+      egyptRelativeSection: "Relative inside Egypt — Details",
+      egyptRelativeSectionSub: "Please provide the details of a relative of the document holder who is physically present in Egypt. The document cannot be obtained without coordinating with a local relative who represents the holder and follows up on the procedures on their behalf.",
+      egyptRelativeFullName: "Full name (4 names, as on ID card)",
+      egyptRelativeRelationship: "Relationship to the document holder",
+      egyptRelativePhone: "Phone number inside Egypt",
+      iAmTheRelative: "I am the relative inside Egypt and will follow up on the procedures",
+      egyptRelativePhoneInvalid: "Must be 11 digits and start with 01",
     },
     documents: {
       multiNote: "You can upload more than one file in this slot: choose a file, then add the next one.",

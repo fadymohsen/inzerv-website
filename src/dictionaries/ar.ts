@@ -581,6 +581,13 @@ export const ar: Dict = {
       authentication: "توثيق الخارجية",
       translation: "الترجمة",
       selectLanguage: "اختر اللغة",
+      egyptRelativeSection: "بيانات القريب الموجود داخل مصر",
+      egyptRelativeSectionSub: "يُرجى إضافة بيانات قريب صاحب الصحيفة الموجود فعليًا داخل مصر، إذ يتعذّر استخراج الوثيقة دون التنسيق مع قريب محلي يمثّل صاحب الصحيفة ويتابع الإجراءات بالنيابة عنه.",
+      egyptRelativeFullName: "الاسم رباعيًا كما بالبطاقة",
+      egyptRelativeRelationship: "صلة القرابة بصاحب الصحيفة",
+      egyptRelativePhone: "رقم الهاتف داخل مصر",
+      iAmTheRelative: "أنا القريب الموجود داخل مصر وسأتولى متابعة الإجراءات",
+      egyptRelativePhoneInvalid: "يجب أن يكون الرقم 11 رقمًا ويبدأ بـ 01",
     },
     documents: {
       multiNote: "يمكنك رفع أكثر من ملف في نفس الخانة: اضغط اختيار ملف ثم أضف الملف التالي.",
