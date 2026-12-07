@@ -10,6 +10,7 @@ export async function POST(req: Request) {
     "password",
     "phone",
     "countryOfResidence",
+    "otp",
   ] as const);
   const res = await backend("/auth/register", { method: "POST", body });
   if (!res.ok) return json(res.data ?? { message: "Error" }, res.status);

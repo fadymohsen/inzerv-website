@@ -49,6 +49,8 @@ const post = <T,>(url: string, body: unknown) => call<T>(url, { method: "POST", 
 export const auth = {
   session: () => call<{ user: AuthUser | null }>("/api/auth/session"),
   login: (email: string, password: string) => post<{ user: AuthUser }>("/api/auth/login", { email, password }),
+  sendRegisterOtp: (body: { email: string; phone?: string; firstName?: string }) =>
+    post<{ ok: true }>("/api/auth/send-register-otp", body),
   register: (body: {
     firstName: string;
     lastName: string;
@@ -56,6 +58,7 @@ export const auth = {
     password: string;
     phone: string;
     countryOfResidence?: string;
+    otp?: string;
   }) => post<{ user: AuthUser }>("/api/auth/register", body),
   logout: () => post<{ ok: true }>("/api/auth/logout", {}),
   forgotPassword: (email: string) => post<{ ok: true }>("/api/auth/forgot-password", { email }),

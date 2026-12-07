@@ -53,6 +53,10 @@ export function SignUpForm({
 
   const pwChecks = [f.password.length >= 8, /[A-Z]/.test(f.password), /\d/.test(f.password), /[^A-Za-z0-9]/.test(f.password)];
   const pwStrong = pwChecks.every(Boolean);
+  const [step, setStep] = useState<"form" | "verify">("form");
+  const [otp, setOtp] = useState("");
+  const [resent, setResent] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -60,6 +64,23 @@ export function SignUpForm({
   useEffect(() => {
     if (status === "authenticated") router.replace(next);
   }, [status, router, next]);
+
+  function mapApiError(err: unknown) {
+    if (err instanceof ApiError) {
+      return err.status === 0 || err.status === 503
+        ? t.errors.network
+        : err.status === 409
+          ? /phone/i.test(err.message)
+            ? t.errors.phoneExists
+            : t.errors.emailExists
+          : err.status === 429
+            ? t.errors.tooMany
+            : err.status === 400
+              ? err.message
+              : t.errors.generic;
+    }
+    return t.errors.generic;
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -82,6 +103,32 @@ export function SignUpForm({
 
     setBusy(true);
     try {
+      await auth.sendRegisterOtp({
+        email: f.email.trim().toLowerCase(),
+        phone: toE164(f.phone, phoneCountry) ?? f.phone.trim(),
+        firstName: f.firstName.trim(),
+      });
+      setOtp("");
+      setResent(false);
+      setStep("verify");
+    } catch (err) {
+      setError(mapApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onVerifySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanOtp = otp.replace(/\D/g, "");
+    if (cleanOtp.length !== 6) {
+      setErrors({ otp: t.signup.codeInvalid });
+      return;
+    }
+    setErrors({});
+    setError("");
+    setBusy(true);
+    try {
       const { user } = await auth.register({
         firstName: f.firstName.trim(),
         lastName: f.lastName.trim(),
@@ -89,26 +136,32 @@ export function SignUpForm({
         password: f.password,
         phone: toE164(f.phone, phoneCountry) ?? f.phone.trim(),
         countryOfResidence: f.country.trim() || undefined,
+        otp: cleanOtp,
       });
       setUser(user);
       router.replace(next);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(
-          err.status === 0 || err.status === 503
-            ? t.errors.network
-            : err.status === 409
-              ? /phone/i.test(err.message)
-                ? t.errors.phoneExists
-                : t.errors.emailExists
-              : err.status === 429
-                ? t.errors.tooMany
-                : err.status === 400
-                  ? err.message
-                  : t.errors.generic,
-        );
-      } else setError(t.errors.generic);
+      setError(mapApiError(err));
       setBusy(false);
+    }
+  }
+
+  async function onResendOtp() {
+    if (resending || busy) return;
+    setResending(true);
+    setError("");
+    setResent(false);
+    try {
+      await auth.sendRegisterOtp({
+        email: f.email.trim().toLowerCase(),
+        phone: toE164(f.phone, phoneCountry) ?? f.phone.trim(),
+        firstName: f.firstName.trim(),
+      });
+      setResent(true);
+    } catch (err) {
+      setError(mapApiError(err));
+    } finally {
+      setResending(false);
     }
   }
 
@@ -125,6 +178,83 @@ export function SignUpForm({
   const consentParts = t.signup.consent.split(/(\{terms\}|\{privacy\})/).map((p, i) =>
     p === "{terms}" ? terms : p === "{privacy}" ? privacy : <span key={i}>{p}</span>,
   );
+
+  if (step === "verify") {
+    const emailClean = f.email.trim().toLowerCase();
+    const subParts = t.signup.verifySub.split("{email}");
+    return (
+      <form onSubmit={onVerifySubmit} noValidate className="flex flex-col gap-6">
+        <div className="rounded-btn border border-line bg-surface-soft px-4 py-4">
+          <p className="font-medium text-navy">{t.signup.verifyTitle}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+            {subParts[0]}
+            <strong dir="ltr" className="inline-block font-semibold text-navy">
+              {emailClean}
+            </strong>
+            {subParts[1] ?? ""}
+          </p>
+        </div>
+
+        <Field id="su-otp" label={t.signup.codeLabel} error={errors.otp} required>
+          <input
+            id="su-otp"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            dir="ltr"
+            maxLength={6}
+            autoFocus
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            aria-invalid={!!errors.otp}
+            aria-describedby={describedBy("su-otp", !!errors.otp, false)}
+            placeholder="000000"
+            className={`${inputClass} text-center text-2xl font-semibold tracking-[0.4em]`}
+          />
+        </Field>
+
+        {resent && (
+          <p role="status" className="rounded-btn border border-turquoise/40 bg-turquoise/10 px-4 py-3 text-sm text-navy">
+            {t.signup.resent}
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="rounded-btn border border-error/40 px-4 py-3 text-sm text-error">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
+          {busy ? "…" : t.signup.verifySubmit}
+        </button>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <button
+            type="button"
+            disabled={resending || busy}
+            onClick={onResendOtp}
+            className="font-medium text-navy underline decoration-turquoise decoration-2 underline-offset-4 disabled:opacity-50"
+          >
+            {resending ? "…" : t.signup.resend}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setStep("form");
+              setError("");
+              setErrors({});
+              setResent(false);
+            }}
+            className="text-ink-muted underline underline-offset-4 hover:text-navy"
+          >
+            {t.signup.editDetails}
+          </button>
+        </div>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
