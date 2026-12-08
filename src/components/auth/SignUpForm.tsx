@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getCountries } from "libphonenumber-js";
 import { buttonClass } from "@/components/Button";
-import { Field, describedBy, inputClass } from "@/components/forms";
+import { Field, describedBy, inputClass, selectClass } from "@/components/forms";
 import { CheckIcon } from "@/components/Icons";
 import { PhoneField } from "@/components/PhoneField";
 import { useSession } from "@/components/SessionProvider";
@@ -47,6 +48,12 @@ export function SignUpForm({
     confirm: "",
   });
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>(DEFAULT_PHONE_COUNTRY);
+  const countryOptions = useMemo(() => {
+    const display = new Intl.DisplayNames([locale], { type: "region" });
+    return getCountries()
+      .map((code) => ({ code, name: display.of(code) ?? code }))
+      .sort((a, b) => a.name.localeCompare(b.name, locale));
+  }, [locale]);
   const [consent, setConsent] = useState(false);
   const [ageOk, setAgeOk] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -314,13 +321,20 @@ export function SignUpForm({
       </Field>
 
       <Field id="su-country" label={t.signup.country}>
-        <input
+        <select
           id="su-country"
           autoComplete="country-name"
           value={f.country}
           onChange={(e) => set("country")(e.target.value)}
-          className={inputClass}
-        />
+          className={selectClass}
+        >
+          <option value="">—</option>
+          {countryOptions.map(({ code, name }) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
       </Field>
 
       <Field id="su-password" label={t.password} error={errors.password} required>
