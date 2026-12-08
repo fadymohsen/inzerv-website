@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Inzerv",
     description:
       "Order Egyptian government documents online. Inzerv's team in Egypt handles the paperwork and delivers it to you.",
-    start_url: "/en",
+    start_url: "/",
     display: "standalone",
     background_color: "#062544",
     theme_color: "#062544",

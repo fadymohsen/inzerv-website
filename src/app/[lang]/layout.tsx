@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SessionProvider } from "@/components/SessionProvider";
 import { getDictionary } from "@/lib/dictionaries";
-import { SUPPORT_EMAIL } from "@/lib/config";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_LANDLINE } from "@/lib/config";
 import { dirOf, hasLocale, locales } from "@/lib/i18n";
 import ScrollToTop from "@/components/ScrollToTop";
 import "../globals.css";
@@ -42,6 +42,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       languages: {
         en: "https://inzerv.com/en",
         ar: "https://inzerv.com/ar",
+        "ar-EG": "https://inzerv.com/ar",
+        "ar-SA": "https://inzerv.com/ar",
+        "ar-AE": "https://inzerv.com/ar",
+        "ar-KW": "https://inzerv.com/ar",
+        "x-default": "https://inzerv.com/en",
       },
     },
     openGraph: {
@@ -51,9 +56,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       description: t.meta.description,
       url: `https://inzerv.com/${lang}`,
       locale: lang === "ar" ? "ar_EG" : "en_US",
+      alternateLocale: lang === "ar" ? ["en_US"] : ["ar_EG"],
     },
     twitter: {
       card: "summary_large_image",
+      site: "@inzervcom",
       title: t.meta.title,
       description: t.meta.description,
     },
@@ -72,30 +79,65 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       className={`${inter.variable} ${plexArabic.variable}`}
     >
       <head>
+        {/* Geographic meta tags */}
+        <meta name="geo.region" content="EG-ALX" />
+        <meta name="geo.placename" content="Alexandria, Egypt" />
+        <meta name="geo.position" content="31.1980;29.9192" />
+        <meta name="ICBM" content="31.1980, 29.9192" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify([
               {
                 "@context": "https://schema.org",
-                "@type": "Organization",
+                "@type": "ProfessionalService",
                 name: "Inzerv",
                 url: "https://inzerv.com",
                 logo: "https://inzerv.com/logo_full_color.jpg",
+                image: "https://inzerv.com/logo_full_color.jpg",
                 description:
                   "Inzerv handles Egyptian government paperwork on your behalf — birth certificates, family records, marriage documents — and delivers them to you in Egypt or abroad.",
+                address: {
+                  "@type": "PostalAddress",
+                  streetAddress: "Tower 8, Green Towers Compound, Smouha",
+                  addressLocality: "Alexandria",
+                  addressCountry: "EG",
+                },
+                telephone: `+2${SUPPORT_PHONE_LANDLINE}`,
+                email: SUPPORT_EMAIL,
                 areaServed: [
                   { "@type": "Country", name: "Egypt" },
                   { "@type": "Country", name: "Saudi Arabia" },
                   { "@type": "Country", name: "United Arab Emirates" },
                   { "@type": "Country", name: "Kuwait" },
+                  { "@type": "Country", name: "Qatar" },
+                  { "@type": "Country", name: "Bahrain" },
+                  { "@type": "Country", name: "Jordan" },
+                  { "@type": "Country", name: "Libya" },
+                  { "@type": "Country", name: "United States" },
+                  { "@type": "Country", name: "Canada" },
+                  { "@type": "Country", name: "United Kingdom" },
+                  { "@type": "Country", name: "Germany" },
+                  { "@type": "Country", name: "France" },
+                  { "@type": "Country", name: "Italy" },
+                  { "@type": "Country", name: "Spain" },
+                  { "@type": "Country", name: "Australia" },
                 ],
                 contactPoint: {
                   "@type": "ContactPoint",
                   contactType: "customer service",
+                  telephone: `+2${SUPPORT_PHONE_MOBILE}`,
                   email: SUPPORT_EMAIL,
+                  hoursAvailable: "Mo-Su 09:00-21:00",
                   availableLanguage: ["English", "Arabic"],
                 },
+                sameAs: [
+                  "https://www.facebook.com/inzervcom",
+                  "https://www.instagram.com/inzervcom",
+                  "https://x.com/inzervcom",
+                ],
+                priceRange: "$$",
+                openingHours: "Mo-Su 09:00-21:00",
               },
               {
                 "@context": "https://schema.org",
@@ -103,6 +145,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 name: "Inzerv",
                 url: "https://inzerv.com",
                 inLanguage: ["en", "ar"],
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: {
+                    "@type": "EntryPoint",
+                    urlTemplate: `https://inzerv.com/${lang}/services`,
+                  },
+                  "query-input": "required name=search_term_string",
+                },
               },
             ]),
           }}

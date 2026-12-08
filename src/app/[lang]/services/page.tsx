@@ -23,6 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
       languages: {
         en: "https://inzerv.com/en/services",
         ar: "https://inzerv.com/ar/services",
+        "ar-EG": "https://inzerv.com/ar/services",
+        "ar-SA": "https://inzerv.com/ar/services",
+        "ar-AE": "https://inzerv.com/ar/services",
+        "ar-KW": "https://inzerv.com/ar/services",
+        "x-default": "https://inzerv.com/en/services",
       },
     },
     openGraph: {
@@ -82,6 +87,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
                 perCopyLabel: t.common.perCopy,
                 timeLabel: t.common.processing,
                 time: processingTime(s, lang),
+                serviceHref: `/${lang}/services/${s.type}`,
                 checkoutHref: `/${lang}/checkout?service=${s.type}`,
                 orderLabel: t.common.orderThis,
                 isBlocked: !!s.isBlocked,

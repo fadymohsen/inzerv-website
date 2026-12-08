@@ -12,7 +12,7 @@ import { serviceNotices } from "@/lib/service-rules";
 export async function generateMetadata({ params }: PageProps<"/[lang]/request">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return { title: getDictionary(lang).request.title };
+  return { title: getDictionary(lang).request.title, robots: { index: false } };
 }
 
 export default async function RequestPage({ params }: PageProps<"/[lang]/request">) {

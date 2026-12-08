@@ -10,6 +10,7 @@ export type CardData = {
   perCopyLabel: string;
   timeLabel: string;
   time: string;
+  serviceHref: string;
   checkoutHref: string;
   orderLabel: string;
   isBlocked: boolean;
@@ -88,7 +89,11 @@ export function ServiceGrid({ cards }: { cards: CardData[] }) {
                     >
                       {index + 1}
                     </span>
-                    <h3 className="pt-1 text-lg font-semibold leading-snug tracking-[-0.01em]">{card.name}</h3>
+                    <h3 className="pt-1 text-lg font-semibold leading-snug tracking-[-0.01em]">
+                      <a href={card.serviceHref} className="hover:text-turquoise transition-colors">
+                        {card.name}
+                      </a>
+                    </h3>
                   </div>
 
                   {/* Price + time */}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowIcon, MailIcon } from "@/components/Icons";
 import { SocialLinks } from "@/components/SocialLinks";
-import { SUPPORT_EMAIL, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_MOBILE_2 } from "@/lib/config";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_MOBILE_2, SUPPORT_PHONE_LANDLINE } from "@/lib/config";
 import { getDictionary } from "@/lib/dictionaries";
 import { hasLocale } from "@/lib/i18n";
 import { ContactForm } from "./ContactForm";
@@ -20,6 +20,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
       languages: {
         en: "https://inzerv.com/en/contact",
         ar: "https://inzerv.com/ar/contact",
+        "ar-EG": "https://inzerv.com/ar/contact",
+        "ar-SA": "https://inzerv.com/ar/contact",
+        "ar-AE": "https://inzerv.com/ar/contact",
+        "ar-KW": "https://inzerv.com/ar/contact",
+        "x-default": "https://inzerv.com/en/contact",
       },
     },
     openGraph: {
@@ -40,14 +45,49 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: lang === "ar" ? "الرئيسية" : "Home", item: `https://inzerv.com/${lang}` },
-            { "@type": "ListItem", position: 2, name: t.title, item: `https://inzerv.com/${lang}/contact` },
-          ],
-        }),
+        __html: JSON.stringify([
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: lang === "ar" ? "الرئيسية" : "Home", item: `https://inzerv.com/${lang}` },
+              { "@type": "ListItem", position: 2, name: t.title, item: `https://inzerv.com/${lang}/contact` },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: t.title,
+            url: `https://inzerv.com/${lang}/contact`,
+            mainEntity: {
+              "@type": "Organization",
+              name: "Inzerv",
+              contactPoint: [
+                {
+                  "@type": "ContactPoint",
+                  contactType: "customer service",
+                  telephone: `+2${SUPPORT_PHONE_MOBILE}`,
+                  email: SUPPORT_EMAIL,
+                  hoursAvailable: "Mo-Su 09:00-21:00",
+                  availableLanguage: ["English", "Arabic"],
+                },
+                {
+                  "@type": "ContactPoint",
+                  contactType: "customer service",
+                  telephone: `+2${SUPPORT_PHONE_MOBILE_2}`,
+                  contactOption: "TollFree",
+                  availableLanguage: ["Arabic"],
+                },
+                {
+                  "@type": "ContactPoint",
+                  contactType: "customer service",
+                  telephone: `+2${SUPPORT_PHONE_LANDLINE}`,
+                  availableLanguage: ["Arabic"],
+                },
+              ],
+            },
+          },
+        ]),
       }}
     />
     <section className="bg-white">

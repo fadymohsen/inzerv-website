@@ -16,6 +16,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/terms">): 
       languages: {
         en: "https://inzerv.com/en/terms",
         ar: "https://inzerv.com/ar/terms",
+        "ar-EG": "https://inzerv.com/ar/terms",
+        "ar-SA": "https://inzerv.com/ar/terms",
+        "ar-AE": "https://inzerv.com/ar/terms",
+        "ar-KW": "https://inzerv.com/ar/terms",
+        "x-default": "https://inzerv.com/en/terms",
       },
     },
   };

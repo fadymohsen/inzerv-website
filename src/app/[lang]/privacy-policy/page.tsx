@@ -16,6 +16,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/privacy-po
       languages: {
         en: "https://inzerv.com/en/privacy-policy",
         ar: "https://inzerv.com/ar/privacy-policy",
+        "ar-EG": "https://inzerv.com/ar/privacy-policy",
+        "ar-SA": "https://inzerv.com/ar/privacy-policy",
+        "ar-AE": "https://inzerv.com/ar/privacy-policy",
+        "ar-KW": "https://inzerv.com/ar/privacy-policy",
+        "x-default": "https://inzerv.com/en/privacy-policy",
       },
     },
   };

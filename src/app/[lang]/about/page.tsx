@@ -19,6 +19,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
       languages: {
         en: "https://inzerv.com/en/about",
         ar: "https://inzerv.com/ar/about",
+        "ar-EG": "https://inzerv.com/ar/about",
+        "ar-SA": "https://inzerv.com/ar/about",
+        "ar-AE": "https://inzerv.com/ar/about",
+        "ar-KW": "https://inzerv.com/ar/about",
+        "x-default": "https://inzerv.com/en/about",
       },
     },
     openGraph: {

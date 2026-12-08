@@ -166,7 +166,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             {services.slice(0, 6).map((s) => (
               <li key={s.type}>
                 <a
-                  href={`/${lang}/checkout?service=${s.type}`}
+                  href={`/${lang}/services/${s.type}`}
                   className="reveal group flex h-full flex-col justify-between gap-5 rounded-2xl border border-navy/10 bg-white p-6 transition-shadow hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-3">

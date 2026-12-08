@@ -16,6 +16,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/refund-pol
       languages: {
         en: "https://inzerv.com/en/refund-policy",
         ar: "https://inzerv.com/ar/refund-policy",
+        "ar-EG": "https://inzerv.com/ar/refund-policy",
+        "ar-SA": "https://inzerv.com/ar/refund-policy",
+        "ar-AE": "https://inzerv.com/ar/refund-policy",
+        "ar-KW": "https://inzerv.com/ar/refund-policy",
+        "x-default": "https://inzerv.com/en/refund-policy",
       },
     },
   };

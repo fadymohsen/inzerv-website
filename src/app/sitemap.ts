@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales, defaultLocale } from "@/lib/i18n";
+import { getCatalog } from "@/lib/catalog";
 
 const base = "https://inzerv.com";
 
@@ -20,24 +21,41 @@ const pages: SitemapPage[] = [
   { path: "/refund-policy",  changeFrequency: "monthly", priority: 0.3, lastModified: "2026-10-15" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return locales.flatMap((lang) =>
-    pages.map(({ path, changeFrequency, priority, lastModified }) => {
-      const langAlternates = Object.fromEntries(
-        locales.map((l) => [l, `${base}/${l}${path}`])
-      );
-      return {
-        url: `${base}/${lang}${path}`,
-        lastModified: new Date(lastModified),
-        changeFrequency,
-        priority,
-        alternates: {
-          languages: {
-            ...langAlternates,
-            "x-default": `${base}/${defaultLocale}${path}`,
-          },
-        },
-      };
-    })
+function buildEntry(path: string, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"], priority: number, lastModified: string, lang: string): MetadataRoute.Sitemap[number] {
+  const langAlternates = Object.fromEntries(locales.map((l) => [l, `${base}/${l}${path}`]));
+  return {
+    url: `${base}/${lang}${path}`,
+    lastModified: new Date(lastModified),
+    changeFrequency,
+    priority,
+    alternates: {
+      languages: {
+        ...langAlternates,
+        "ar-EG": `${base}/ar${path}`,
+        "ar-SA": `${base}/ar${path}`,
+        "ar-AE": `${base}/ar${path}`,
+        "ar-KW": `${base}/ar${path}`,
+        "x-default": `${base}/${defaultLocale}${path}`,
+      },
+    },
+  };
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { services } = await getCatalog();
+  const today = new Date().toISOString().split("T")[0];
+
+  const staticEntries = locales.flatMap((lang) =>
+    pages.map(({ path, changeFrequency, priority, lastModified }) =>
+      buildEntry(path, changeFrequency, priority, lastModified, lang)
+    )
   );
+
+  const serviceEntries = locales.flatMap((lang) =>
+    services.map((s) =>
+      buildEntry(`/services/${s.type}`, "weekly", 0.85, today, lang)
+    )
+  );
+
+  return [...staticEntries, ...serviceEntries];
 }
