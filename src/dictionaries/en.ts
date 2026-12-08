@@ -57,6 +57,8 @@ export const en = {
     privacy: "Privacy Policy",
     checkout: "Place a request",
     poweredBy: "Powered by",
+    commercialReg: "Commercial Reg.",
+    taxNo: "Tax No.",
   },
 
   common: {

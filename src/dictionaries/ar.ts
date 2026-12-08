@@ -56,6 +56,8 @@ export const ar: Dict = {
     privacy: "سياسة الخصوصية",
     checkout: "قدّم طلبًا",
     poweredBy: "بدعم من",
+    commercialReg: "سجل تجاري رقم",
+    taxNo: "بطاقة ضريبية رقم",
   },
 
   common: {

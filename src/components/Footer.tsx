@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dict } from "@/dictionaries/en";
-import { SUPPORT_EMAIL, SUPPORT_PHONE_LANDLINE, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_MOBILE_2 } from "@/lib/config";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LANDLINE, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_MOBILE_2, COMMERCIAL_REG_NO, TAX_NO } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 import { MailIcon, PhoneIcon, MapPinIcon } from "./Icons";
 import { Logo } from "./Logo";
@@ -117,20 +117,30 @@ export function Footer({ locale, t, nav }: { locale: Locale; t: Dict["footer"]; 
       </div>
 
       <div className="border-t border-line-navy">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-          <p>
-            © {t.year} {t.rights}
-          </p>
-          <p>
-            {t.poweredBy}{" "}
-            <a
-              href="https://veliq.co"
-              target="_blank"
-              rel="noopener"
-              className="font-semibold text-turquoise transition-opacity duration-150 hover:opacity-80"
-            >
-              VELIQ
-            </a>
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-white/60 lg:px-8">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p>© {t.year} {t.rights}</p>
+            <p>
+              {t.poweredBy}{" "}
+              <a
+                href="https://veliq.co"
+                target="_blank"
+                rel="noopener"
+                className="font-semibold text-turquoise transition-opacity duration-150 hover:opacity-80"
+              >
+                VELIQ
+              </a>
+            </p>
+          </div>
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-white/40">
+            <span>
+              {t.commercialReg}:{" "}
+              <span dir="ltr" className="font-medium text-white/55">{COMMERCIAL_REG_NO}</span>
+            </span>
+            <span>
+              {t.taxNo}:{" "}
+              <span dir="ltr" className="font-medium text-white/55">{TAX_NO}</span>
+            </span>
           </p>
         </div>
       </div>
