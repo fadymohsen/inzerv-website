@@ -6,7 +6,8 @@ import { buttonClass } from "@/components/Button";
 import { ChevronDownIcon, DocumentIcon } from "@/components/Icons";
 import { Modal } from "@/components/Modal";
 import type { Dict } from "@/dictionaries/en";
-import { orders, type RequestDetail, type StatusHistoryEntry, type UserRequest } from "@/lib/api-client";
+import { orders, payments, type RequestDetail, type StatusHistoryEntry, type UserRequest } from "@/lib/api-client";
+import { clearCheckoutDraft } from "@/lib/checkout-draft";
 import type { Locale } from "@/lib/i18n";
 
 type Tab = "ongoing" | "completed" | "cancelled";
@@ -59,10 +60,42 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
 
   function load() {
     setError(false);
-    orders.list().then(setData).catch(() => setError(true));
+    orders
+      .list()
+      .then(async (list) => {
+        setData(list);
+        // Reconcile any awaiting-payment orders with the payment gateway (e.g. after returning from Fawry)
+        const pending = list.filter((r) => r.status === "requested").slice(0, 5);
+        if (!pending.length) return;
+        const settled = await Promise.all(
+          pending.map((r) =>
+            payments
+              .status(r.id)
+              .then((p) => p.status === "success")
+              .catch(() => false),
+          ),
+        );
+        if (settled.some(Boolean)) {
+          clearCheckoutDraft();
+          orders.list().then(setData).catch(() => {});
+        }
+      })
+      .catch(() => setError(true));
   }
 
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+    const onShow = () => load();
+    const onVis = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("pageshow", onShow);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
 
   if (error) {
     return (
@@ -160,6 +193,7 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
     setCancelError("");
     try {
       await orders.cancel(r.id);
+      clearCheckoutDraft();
       setShowCancel(false);
       onReload();
     } catch {

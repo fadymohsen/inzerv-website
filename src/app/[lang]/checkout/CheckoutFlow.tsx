@@ -957,6 +957,7 @@ export function CheckoutFlow({
             if (!payment.checkoutUrl || !isSafePaymentUrl(payment.checkoutUrl)) throw new Error("No payment page");
             setStage("redirecting");
             payStarted.current = true;
+            clearCheckoutDraft();
             window.location.assign(payment.checkoutUrl);
             return;
           }
@@ -1038,7 +1039,12 @@ export function CheckoutFlow({
     const d = loadDraft();
     if (!d || d.userId !== userId) return;
     const fromUrl = search.get("service");
-    if (fromUrl && fromUrl !== d.serviceType) return; // started a different service: do not resume the old one
+    // If the draft already started payment or the user chose a different service,
+    // clear it so ordering a new service never forwards them to pay the old order.
+    if (d.payStarted || (fromUrl && fromUrl !== d.serviceType)) {
+      clearCheckoutDraft();
+      return;
+    }
     if (!services.some((x) => x.type === d.serviceType)) return;
     /* eslint-disable react-hooks/set-state-in-effect */
     setServiceType(d.serviceType);
@@ -1099,7 +1105,7 @@ export function CheckoutFlow({
 
   useEffect(() => {
     if (!restored.current || !userId || !serviceType) return;
-    if (stage === "done") {
+    if (stage === "done" || stage === "redirecting" || payStarted.current) {
       clearCheckoutDraft();
       return;
     }

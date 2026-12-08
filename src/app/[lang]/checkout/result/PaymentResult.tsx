@@ -59,7 +59,21 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
     if (status !== "authenticated" || !rid) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- polls the API; state is only set after the await
     void check();
-    return () => window.clearTimeout(timer.current);
+    const recheck = () => {
+      window.clearTimeout(timer.current);
+      tries.current = 0;
+      void check();
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible") recheck();
+    };
+    window.addEventListener("pageshow", recheck);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearTimeout(timer.current);
+      window.removeEventListener("pageshow", recheck);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [status, rid, check]);
 
   async function again() {
