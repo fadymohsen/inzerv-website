@@ -347,6 +347,7 @@ function DetailPanel({ detail, locale, t }: { detail: RequestDetail; locale: Loc
 
 /** Client-side Arabic translations for common automated messages that arrive in English. */
 const AUTO_NOTE_AR: Record<string, string> = {
+  "Request submitted — awaiting payment.": "تم تقديم طلبك — في انتظار الدفع.",
   "Payment confirmed": "تم تأكيد الدفع",
   "Payment received": "تم استلام الدفع",
   "Your request has been received": "استلمنا طلبك",
