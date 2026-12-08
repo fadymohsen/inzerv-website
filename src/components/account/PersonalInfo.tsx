@@ -166,7 +166,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
               <div className="flex flex-wrap items-center gap-5">
                 <Avatar src={profile.profilePhotoUrl} name={name} size={88} />
                 <div className="flex flex-wrap gap-3">
-                  <input ref={file} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden />
+                  <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden />
                   <button type="button" disabled={busy} onClick={() => file.current?.click()} className={buttonClass("outline", "min-h-11 px-4 text-sm")}>
                     {i.changePhoto}
                   </button>

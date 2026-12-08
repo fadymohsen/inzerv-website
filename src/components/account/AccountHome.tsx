@@ -76,8 +76,9 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
 
   async function confirmSignOut() {
     setBusy(true);
-    await signOut();
-    router.replace(`/${locale}`);
+    const ok = await signOut();
+    if (ok) router.replace(`/${locale}`);
+    else setBusy(false);
   }
 
   return (

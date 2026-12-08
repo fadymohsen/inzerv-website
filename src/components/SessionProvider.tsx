@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { auth } from "@/lib/api-client";
+import { clearCheckoutDraft } from "@/lib/checkout-draft";
 import type { AuthUser } from "@/lib/types";
 
 type Status = "loading" | "authenticated" | "anonymous";
@@ -10,14 +11,14 @@ type Ctx = {
   status: Status;
   user: AuthUser | null;
   setUser: (user: AuthUser | null) => void;
-  signOut: () => Promise<void>;
+  signOut: () => Promise<boolean>;
 };
 
 const SessionContext = createContext<Ctx>({
   status: "loading",
   user: null,
   setUser: () => {},
-  signOut: async () => {},
+  signOut: async () => false,
 });
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -49,8 +50,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     try {
       await auth.logout();
-    } finally {
+      clearCheckoutDraft();
       setUser(null);
+      return true;
+    } catch {
+      return false;
     }
   }, [setUser]);
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { isSameOrigin } from "@/lib/server/backend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const ADMIN_EMAIL = "hello@inzerv.com";
@@ -41,41 +42,55 @@ const i18n = {
 } as const;
 
 export async function POST(req: Request) {
+  if (!isSameOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   try {
-    const { name, email, topic, orderRef, message, locale } = await req.json();
+    const body = await req.json();
+    const { name, email, topic, orderRef, message, locale } = body ?? {};
 
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
-      return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+    const validText = (v: unknown, max: number) =>
+      typeof v === "string" && v.trim().length > 0 && v.length <= max;
+
+    if (
+      !validText(name, 100) ||
+      !validText(email, 254) ||
+      !validText(message, 4000) ||
+      (topic && !validText(topic, 100)) ||
+      (orderRef && !validText(orderRef, 40))
+    ) {
+      return NextResponse.json({ error: "Invalid input." }, { status: 400 });
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    const cleanEmail = email.trim();
+    if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(cleanEmail)) {
       return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
     }
 
     const lang: Lang = locale === "ar" ? "ar" : "en";
     const ticketRef = generateTicketRef();
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeTopic = escapeHtml(topic);
+    const safeName = escapeHtml(name.trim());
+    const safeEmail = escapeHtml(cleanEmail);
+    const safeTopic = escapeHtml(topic ? String(topic).trim() : "General");
     const safeOrderRef = orderRef ? escapeHtml(String(orderRef).trim()) : "";
-    const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
+    const safeMessage = escapeHtml(message.trim()).replace(/\n/g, "<br />");
 
     // Send notification to admin
     await resend.emails.send({
       from: FROM_EMAIL,
       to: ADMIN_EMAIL,
-      subject: `[${ticketRef}] Contact: ${topic || "General"} — ${name}`,
+      subject: `[${ticketRef}] Contact: ${topic ? String(topic).trim().slice(0, 60) : "General"}`,
       html: adminEmail(ticketRef, safeName, safeEmail, safeTopic, safeOrderRef, safeMessage),
-      replyTo: email,
+      replyTo: cleanEmail,
     });
 
-    // Send confirmation to user
+    // Send fixed confirmation to user (never echo attacker-controlled message text)
     const t = i18n[lang];
     await resend.emails.send({
       from: FROM_EMAIL,
-      to: email,
+      to: cleanEmail,
       subject: t.subject,
-      html: userEmail(t, ticketRef, safeName, safeTopic, safeOrderRef, safeMessage),
+      html: userEmail(t, ticketRef),
       replyTo: ADMIN_EMAIL,
     });
 
@@ -166,12 +181,8 @@ function adminEmail(ticketRef: string, name: string, email: string, topic: strin
 
 /* ── User confirmation email ───────────────────────────────── */
 
-function userEmail(t: (typeof i18n)["en"] | (typeof i18n)["ar"], ticketRef: string, name: string, topic: string, orderRef: string, message: string): string {
-  const borderSide = t.dir === "rtl" ? "border-right" : "border-left";
-
+function userEmail(t: (typeof i18n)["en"] | (typeof i18n)["ar"], ticketRef: string): string {
   return layout(`
-    <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#062544">${t.greeting(name)}</p>
-
     <p style="margin:0 0 28px;font-size:15px;line-height:1.8;color:#062544">${t.body}</p>
 
     <!-- Ticket reference -->
@@ -181,18 +192,6 @@ function userEmail(t: (typeof i18n)["en"] | (typeof i18n)["ar"], ticketRef: stri
         <p style="margin:0;font-size:18px;font-weight:700;color:#FFFFFF;letter-spacing:1px" dir="ltr">${ticketRef}</p>
       </td></tr>
     </table>
-
-    <!-- Message recap -->
-    <p style="margin:0 0 4px;font-size:15px;font-weight:600;color:#062544">${t.topicLabel}</p>
-    <p style="margin:0 0 ${orderRef ? "16" : "20"}px;font-size:15px;color:#062544">${topic}</p>
-
-    ${orderRef ? `<p style="margin:0 0 4px;font-size:15px;font-weight:600;color:#062544">${t.orderRefLabel}</p>
-    <p style="margin:0 0 20px;font-size:15px;color:#062544" dir="ltr">${orderRef}</p>` : ""}
-
-    <p style="margin:0 0 8px;font-size:15px;font-weight:600;color:#062544">${t.messageLabel}</p>
-    <div style="background-color:#F5F7F9;${borderSide}:4px solid #10B7BE;border-radius:${t.dir === "rtl" ? "12px 0 0 12px" : "0 12px 12px 0"};padding:20px 24px;font-size:15px;line-height:1.8;color:#062544;margin:0 0 24px">
-      ${message}
-    </div>
 
     <p style="margin:0 0 28px;font-size:14px;line-height:1.6;color:#667785">${t.followUp}</p>
 

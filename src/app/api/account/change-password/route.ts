@@ -1,4 +1,4 @@
-import { backend, clearToken, getToken, isSameOrigin, json, pick, readJson } from "@/lib/server/backend";
+import { backend, clearToken, getToken, isSameOrigin, json, pick, readJson, setToken } from "@/lib/server/backend";
 
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return json({ message: "Forbidden" }, 403);
@@ -14,6 +14,9 @@ export async function POST(req: Request) {
     if (/current password/i.test(message)) return json({ message }, 400);
     await clearToken();
     return json({ message: "Unauthorized" }, 401);
+  }
+  if (res.ok && typeof res.data?.accessToken === "string") {
+    await setToken(res.data.accessToken);
   }
   return json(res.ok ? { ok: true } : (res.data ?? { message: "Error" }), res.status);
 }

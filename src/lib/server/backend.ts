@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { API_URL } from "../config";
 
 export const SESSION_COOKIE = "inzerv_session";
@@ -35,9 +35,16 @@ export function isSameOrigin(req: Request): boolean {
   const site = req.headers.get("sec-fetch-site");
   if (site) return site === "same-origin" || site === "none";
   const origin = req.headers.get("origin");
-  if (!origin) return true;
+  if (!origin) return false;
   try {
-    return new URL(origin).host === new URL(req.url).host;
+    const reqHost = (
+      req.headers.get("x-forwarded-host") ||
+      req.headers.get("host") ||
+      new URL(req.url).host
+    )
+      .split(",")[0]
+      .trim();
+    return new URL(origin).host === reqHost;
   } catch {
     return false;
   }
@@ -62,12 +69,24 @@ type Init = { method?: string; token?: string | null; body?: unknown };
 
 /** Calls the backend and normalises the result. Network failures become status 503. */
 export async function backend(path: string, init: Init = {}) {
+  const proxySecret = process.env.WEBSITE_PROXY_SECRET;
+  let clientIp = "";
+  if (proxySecret) {
+    try {
+      const h = await headers();
+      const fwd = h.get("x-forwarded-for");
+      clientIp = (fwd ? fwd.split(",")[0] : h.get("x-real-ip") ?? "").trim();
+    } catch {
+      clientIp = "";
+    }
+  }
   try {
     const res = await fetch(`${BASE}${path}`, {
       method: init.method ?? "GET",
       headers: {
         ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}),
+        ...(proxySecret && clientIp ? { "x-proxy-secret": proxySecret, "x-client-ip": clientIp } : {}),
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
       cache: "no-store",

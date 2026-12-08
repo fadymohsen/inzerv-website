@@ -156,7 +156,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
               { "@type": "ListItem", position: 1, name: lang === "ar" ? "الرئيسية" : "Home", item: `https://inzerv.com/${lang}` },
               { "@type": "ListItem", position: 2, name: t.services.title, item: `https://inzerv.com/${lang}/services` },
             ],
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -187,7 +187,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
                 },
               },
             })),
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
     </>
