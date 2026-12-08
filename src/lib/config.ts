@@ -9,7 +9,7 @@ export const SUPPORT_PHONE_MOBILE_2 = "01270917700";
 export const SUPPORT_PHONE_LANDLINE = "034234388";
 
 export const COMMERCIAL_REG_NO = "35957";
-export const TAX_NO = "783611614";
+export const TAX_NO = "783661614";
 
 // Legal pages are drafts until reviewed. Flip to false once approved.
 export const LEGAL_IS_DRAFT = false;
