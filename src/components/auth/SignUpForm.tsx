@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { getCountries } from "libphonenumber-js";
 import { buttonClass } from "@/components/Button";
-import { Field, describedBy, inputClass, selectClass } from "@/components/forms";
+import { Field, describedBy, inputClass } from "@/components/forms";
 import { CheckIcon } from "@/components/Icons";
 import { PhoneField } from "@/components/PhoneField";
+import { Select } from "@/components/Select";
 import { useSession } from "@/components/SessionProvider";
 import type { Dict } from "@/dictionaries/en";
 import { ApiError, auth } from "@/lib/api-client";
 import type { Locale } from "@/lib/i18n";
-import { DEFAULT_PHONE_COUNTRY, isPhoneLengthValid, toE164, type CountryCode } from "@/lib/phone";
+import { DEFAULT_PHONE_COUNTRY, flagEmoji, isPhoneLengthValid, toE164, type CountryCode } from "@/lib/phone";
 import { safeNext } from "@/lib/safe-next";
 import { PasswordInput } from "./PasswordInput";
+import { getCountries } from "libphonenumber-js";
 
 const emailRe = /^\S+@\S+\.\S+$/;
 
@@ -51,8 +52,12 @@ export function SignUpForm({
   const countryOptions = useMemo(() => {
     const display = new Intl.DisplayNames([locale], { type: "region" });
     return getCountries()
-      .map((code) => ({ code, name: display.of(code) ?? code }))
-      .sort((a, b) => a.name.localeCompare(b.name, locale));
+      .map((code) => {
+        const name = display.of(code) ?? code;
+        const flag = flagEmoji(code as CountryCode);
+        return { value: code, label: `${flag} ${name}` };
+      })
+      .sort((a, b) => a.label.replace(/^[^\p{L}]+/u, "").localeCompare(b.label.replace(/^[^\p{L}]+/u, ""), locale));
   }, [locale]);
   const [consent, setConsent] = useState(false);
   const [ageOk, setAgeOk] = useState(false);
@@ -321,20 +326,15 @@ export function SignUpForm({
       </Field>
 
       <Field id="su-country" label={t.signup.country}>
-        <select
+        <Select
           id="su-country"
-          autoComplete="country-name"
           value={f.country}
-          onChange={(e) => set("country")(e.target.value)}
-          className={selectClass}
-        >
-          <option value="">—</option>
-          {countryOptions.map(({ code, name }) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+          options={countryOptions}
+          placeholder={locale === "ar" ? "اختر الدولة" : "Select a country"}
+          onChange={set("country")}
+          searchable
+          searchPlaceholder={searchCountryLabel}
+        />
       </Field>
 
       <Field id="su-password" label={t.password} error={errors.password} required>
