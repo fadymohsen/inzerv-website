@@ -497,6 +497,10 @@ export function CheckoutFlow({
   // For criminal record, the relationship field belongs inside the "relative" group rendered with otherFields.
   const relationshipField = serviceType === "copy_of_criminal_record_certificate" ? undefined : visibleFields.find((f) => isRelationshipField(f.keyName));
   const otherFields = serviceType === "copy_of_criminal_record_certificate" ? visibleFields : visibleFields.filter((f) => !isRelationshipField(f.keyName));
+  const hasDynamicRelativeFields =
+    serviceType === "copy_of_criminal_record_certificate" &&
+    otherFields.some((f) => isRelationshipField(f.keyName) || f.keyName === "full_name" || isPhoneField(f.keyName));
+  const showHardcodedEgyptRelative = isCriminalAbroad(service) && !hasDynamicRelativeFields;
   const visibleDocs = useMemo(
     () =>
       (service?.requiredDocuments ?? [])
@@ -747,8 +751,8 @@ export function CheckoutFlow({
         }
       }
 
-      // criminal_record_abroad: validate Egypt relative fields (all 3 always required)
-      if (isCriminalAbroad(service)) {
+      // criminal_record_abroad: validate Egypt relative fields only when not already provided by dynamic service fields
+      if (showHardcodedEgyptRelative) {
         if (!isValidFullName(egyptRelativeName, 4)) next.egyptRelativeName = t.errors.fullName4;
         if (!egyptRelativeRelationship.trim()) next.egyptRelativeRelationship = t.errors.required;
         if (!/^(01\d{9}|\+20[\s]?1\d{9})$/.test(egyptRelativePhone.trim())) next.egyptRelativePhone = t.details.egyptRelativePhoneInvalid;
@@ -911,7 +915,7 @@ export function CheckoutFlow({
               }),
             ...(extraAuth ? [{ fieldKey: "extra_authentication", value: "yes" }] : []),
             ...(extraTranslation && translationLang ? [{ fieldKey: "extra_translation", value: translationLang }] : []),
-            ...(isCriminalAbroad(service)
+            ...(showHardcodedEgyptRelative
               ? [
                   ...(iAmTheRelative ? [{ fieldKey: "egypt_relative_is_applicant", value: "true" }] : [
                     { fieldKey: "egypt_relative_name", value: egyptRelativeName.trim() },
@@ -1592,7 +1596,10 @@ export function CheckoutFlow({
                   )}
                   {relativeFields.length > 0 && (
                     <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
-                      <legend className="mb-1 text-lg font-semibold" dir="rtl">بيانات القريب الذي سيتولى متابعة الإجراءات</legend>
+                      <legend className="mb-1 text-lg font-semibold">{t.details.egyptRelativeSection}</legend>
+                      <p className="text-sm text-navy leading-relaxed rounded-card border border-sky-200 bg-sky-50 px-4 py-3">
+                        {t.details.egyptRelativeSectionSub}
+                      </p>
                       {relativeFields.map((f) => renderField(f))}
                     </fieldset>
                   )}
@@ -1605,8 +1612,8 @@ export function CheckoutFlow({
               </fieldset>
             )}
 
-            {/* criminal_record_abroad: Egypt relative section */}
-            {isCriminalAbroad(service) && (
+            {/* criminal_record_abroad: fallback Egypt relative section when service has no dynamic relative fields */}
+            {showHardcodedEgyptRelative && (
               <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
                 <legend className="mb-1 text-lg font-semibold">{t.details.egyptRelativeSection}</legend>
                 <p className="text-sm text-navy leading-relaxed rounded-card border border-sky-200 bg-sky-50 px-4 py-3">
