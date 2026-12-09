@@ -195,6 +195,17 @@ function isNameField(key: string) {
   const k = key.toLowerCase();
   return k.includes("_name") || k === "holder_name";
 }
+function isAuthorityField(f: ServiceField) {
+  const k = f.keyName.toLowerCase();
+  const ar = (f.labelAr || "").toLowerCase();
+  const en = (f.labelEn || "").toLowerCase();
+  return (
+    /authority|entity|addressed|destination|receiving|organization|institution/.test(k) ||
+    ar.includes("الجهة") ||
+    ar.includes("جهة") ||
+    /authority|entity|receiving|addressed/.test(en)
+  );
+}
 function isPhoneField(key: string) {
   const k = key.toLowerCase();
   return k.includes("phone") || k.includes("mobile") || k === "tel" || k.includes("_tel");
@@ -389,6 +400,7 @@ export function CheckoutFlow({
   // true only after the customer came back from the payment gateway to an unpaid order
   const [returnedFromPay, setReturnedFromPay] = useState(false);
   const [reference, setReference] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -693,6 +705,13 @@ export function CheckoutFlow({
         else if (f.fieldType === "select" && isOtherOption(val) && !(otherText[f.keyName]?.trim())) next[`f_${f.keyName}`] = t.errors.required;
         else if (isNationalIdField(f.keyName) && val && !isValidNationalId(val))
           next[`f_${f.keyName}`] = t.errors.nationalId;
+        else if (isAuthorityField(f) && val) {
+          if (serviceType.includes("criminal") && !isValidFullName(val, 2)) {
+            next[`f_${f.keyName}`] = locale === "ar"
+              ? "يرجى إدخال اسم الجهة من كلمتين على الأقل"
+              : "Please enter at least two words for the entity name";
+          }
+        }
         else if (isNameField(f.keyName) && val) {
           const min = minNamesFor(serviceType, f.keyName);
           if (!isValidFullName(val, min)) next[`f_${f.keyName}`] = t.errors[nameErrorKey(min)];
@@ -948,31 +967,24 @@ export function CheckoutFlow({
       }
       uploadedDocKeys.forEach((k) => uploaded.current.add(k));
 
-      if (!paid.current) {
-        setStage("paying");
-        try {
-          const payment = await orders.pay(c.id, "card", locale);
-          if (payment.status === "pending") {
-            // real gateway: the customer pays on the hosted page and returns to /checkout/result
-            if (!payment.checkoutUrl || !isSafePaymentUrl(payment.checkoutUrl)) throw new Error("No payment page");
-            setStage("redirecting");
-            payStarted.current = true;
-            clearCheckoutDraft();
-            window.location.assign(payment.checkoutUrl);
-            return;
-          }
-        } catch (err) {
-          const already = err instanceof ApiError && /already been paid/i.test(err.message);
-          if (!already) {
-            if (err instanceof ApiError && err.status === 401) throw err;
-            throw new PayError(err);
-          }
-        }
-        paid.current = true;
-      }
+      // Confirm via WhatsApp instead of Fawaterak redirect
+      const waDigits = (extras.whatsappNumber ?? "").replace(/\D/g, "");
+      const customerName = `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim() || user?.email || "";
+      const svcLabel = serviceName(service, locale);
+      const waMsg = locale === "ar"
+        ? `مرحبًا، أرغب في تأكيد طلبي عبر إنزيرف:\nالاسم: ${customerName}\nرقم الطلب: ${c.ref}\nالخدمة: ${svcLabel}`
+        : `Hello, I would like to confirm my Inzerv order:\nName: ${customerName}\nOrder No.: ${c.ref}\nService: ${svcLabel}`;
+      const waUrl = waDigits
+        ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`
+        : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
 
+      paid.current = true;
+      payStarted.current = true;
+      clearCheckoutDraft();
+      setWhatsappUrl(waUrl);
       setReference(c.ref);
       setStage("done");
+      window.location.assign(waUrl);
     } catch (err) {
       setStage("idle");
       if (err instanceof ApiError && err.status === 401) {
@@ -1287,9 +1299,21 @@ export function CheckoutFlow({
           {reference}
         </p>
         <p className="mx-auto mt-6 max-w-[48ch] leading-relaxed text-ink-muted">{t.success.text}</p>
-        <button type="button" onClick={reset} className={buttonClass("outline", "mt-10")}>
-          {t.success.again}
-        </button>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-[#25D366] px-6 text-base font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              {locale === "ar" ? "تأكيد الطلب عبر الواتساب" : "Confirm order via WhatsApp"}
+            </a>
+          )}
+          <button type="button" onClick={reset} className={buttonClass("outline")}>
+            {t.success.again}
+          </button>
+        </div>
       </div>
     );
   }
@@ -1370,8 +1394,10 @@ export function CheckoutFlow({
             </h2>
 
             {serviceType === "copy_of_criminal_record_certificate" && (
-              <p className="rounded-card border border-warning/50 bg-warning/5 px-5 py-4 text-sm leading-relaxed text-ink" dir="rtl">
-                يُرجى إضافة بيانات قريب صاحب الصحيفة الموجود فعليًا داخل مصر، والذي سيتولى متابعة الإجراءات بالتنسيق مع فريق إنزيرف
+              <p className="rounded-card border border-warning/50 bg-warning/5 px-5 py-4 text-sm leading-relaxed text-ink">
+                {locale === "ar"
+                  ? "يُرجى إضافة بيانات قريب صاحب الصحيفة الموجود فعليًا داخل مصر، والذي سيتولى متابعة الإجراءات بالتنسيق مع فريق إنزيرف"
+                  : "Please provide the details of the criminal record holder's relative currently residing in Egypt, who will follow up on the procedures in coordination with the Inzerv team."}
               </p>
             )}
 
@@ -1582,8 +1608,8 @@ export function CheckoutFlow({
             {/* criminal_record_abroad: Egypt relative section */}
             {isCriminalAbroad(service) && (
               <fieldset className="flex min-w-0 w-full flex-col gap-6 border-t border-line pt-7">
-                <legend className="mb-1 text-lg font-semibold" dir="rtl">{t.details.egyptRelativeSection}</legend>
-                <p className="text-sm text-ink-muted leading-relaxed rounded-card border border-sky-200 bg-sky-50 px-4 py-3 dark:border-sky-800 dark:bg-sky-950">
+                <legend className="mb-1 text-lg font-semibold">{t.details.egyptRelativeSection}</legend>
+                <p className="text-sm text-navy leading-relaxed rounded-card border border-sky-200 bg-sky-50 px-4 py-3">
                   {t.details.egyptRelativeSectionSub}
                 </p>
 
@@ -2322,7 +2348,7 @@ export function CheckoutFlow({
             <div className="flex w-full flex-col gap-3">
               <p className="text-sm text-ink-muted">{t.review.lockedNote}</p>
               <button type="button" onClick={placeOrder} disabled={working || !!service?.isBlocked} className={buttonClass("primary", "w-full sm:w-auto sm:self-start")}>
-                {working ? "…" : fmt(t.review.proceedPay, { amount: money(total, locale) })}
+                {working ? "…" : (locale === "ar" ? "تأكيد الطلب عبر الواتساب" : "Confirm order via WhatsApp")}
               </button>
               <div className="flex flex-wrap gap-3">
                 <Link href={`/${locale}`} className={buttonClass("outline")}>
@@ -2335,7 +2361,7 @@ export function CheckoutFlow({
             </div>
           ) : current === "review" ? (
             <button type="button" onClick={placeOrder} disabled={working || !!service?.isBlocked} className={buttonClass("primary", "grow sm:grow-0")}>
-              {working ? "…" : fmt(t.review.place, { amount: money(total, locale) })}
+              {working ? "…" : (locale === "ar" ? "تأكيد الطلب عبر الواتساب" : "Confirm order via WhatsApp")}
             </button>
           ) : (
             <button type="button" onClick={goNext} disabled={!!service?.isBlocked} className={buttonClass("primary", "grow sm:grow-0")}>

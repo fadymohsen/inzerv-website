@@ -13,6 +13,8 @@ export type CardData = {
   serviceHref: string;
   checkoutHref: string;
   orderLabel: string;
+  whatsappHref: string;
+  whatsappLabel: string;
   isBlocked: boolean;
   blockedLabel: string;
   showLabel: string;
@@ -53,13 +55,23 @@ function DetailContent({ card }: { card: CardData }) {
           {card.blockedLabel}
         </p>
       ) : (
-        <a
-          href={card.checkoutHref}
-          className="group/btn inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-navy px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          {card.orderLabel}
-          <ArrowIcon size={18} />
-        </a>
+        <div className="flex flex-col gap-2.5">
+          <a
+            href={card.checkoutHref}
+            className="group/btn inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-navy px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            {card.orderLabel}
+            <ArrowIcon size={18} />
+          </a>
+          <a
+            href={card.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366]/10 px-6 text-sm font-semibold text-[#128C7E] transition-colors hover:bg-[#25D366] hover:text-white"
+          >
+            {card.whatsappLabel}
+          </a>
+        </div>
       )}
     </div>
   );
@@ -131,13 +143,23 @@ export function ServiceGrid({ cards }: { cards: CardData[] }) {
                       {card.blockedLabel}
                     </p>
                   ) : (
-                    <a
-                      href={card.checkoutHref}
-                      className="group/btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-btn bg-navy px-6 text-base font-semibold text-white transition-opacity hover:opacity-90"
-                    >
-                      {card.orderLabel}
-                      <ArrowIcon size={18} />
-                    </a>
+                    <div className="flex flex-col gap-2.5">
+                      <a
+                        href={card.checkoutHref}
+                        className="group/btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-btn bg-navy px-6 text-base font-semibold text-white transition-opacity hover:opacity-90"
+                      >
+                        {card.orderLabel}
+                        <ArrowIcon size={18} />
+                      </a>
+                      <a
+                        href={card.whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366]/10 px-6 text-base font-semibold text-[#128C7E] transition-colors hover:bg-[#25D366] hover:text-white"
+                      >
+                        {card.whatsappLabel}
+                      </a>
+                    </div>
                   )}
                 </div>
 

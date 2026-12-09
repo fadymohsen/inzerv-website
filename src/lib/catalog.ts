@@ -102,6 +102,7 @@ const fallbackExtras: ExtrasConfig = {
     { value: "sw", label: "Swahili" },
     { value: "he", label: "Hebrew" },
   ],
+  whatsappNumber: "",
 };
 
 export async function getCatalog(): Promise<Catalog> {

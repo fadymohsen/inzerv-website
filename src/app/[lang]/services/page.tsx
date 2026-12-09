@@ -57,7 +57,8 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const { services, live } = await getCatalog();
+  const { services, extras, live } = await getCatalog();
+  const waDigits = (extras.whatsappNumber ?? "").replace(/\D/g, "");
 
   return (
     <>
@@ -80,16 +81,25 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           <ServiceGrid
             cards={services.map((s): CardData => {
               const { fields, docs } = labels(s, lang);
+              const displayName = serviceName(s, lang);
+              const waText = lang === "ar"
+                ? `أرغب في التسجيل في الخدمة (${s.nameAr || displayName})`
+                : `I would like to register for the service (${displayName})`;
+              const whatsappHref = waDigits
+                ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`
+                : `https://wa.me/?text=${encodeURIComponent(waText)}`;
               return {
                 id: s.type,
-                name: serviceName(s, lang),
+                name: displayName,
                 price: money(s.servicePrice, lang),
                 perCopyLabel: t.common.perCopy,
                 timeLabel: t.common.processing,
                 time: processingTime(s, lang),
                 serviceHref: `/${lang}/services/${s.type}`,
                 checkoutHref: `/${lang}/checkout?service=${s.type}`,
-                orderLabel: t.common.orderThis,
+                orderLabel: lang === "ar" ? "تسجيل عبر الويبسايت" : "Register via Website",
+                whatsappHref,
+                whatsappLabel: lang === "ar" ? "تسجيل عبر الواتساب" : "Register via WhatsApp",
                 isBlocked: !!s.isBlocked,
                 blockedLabel: t.checkout.rules.blocked,
                 showLabel: t.services.showDetails,

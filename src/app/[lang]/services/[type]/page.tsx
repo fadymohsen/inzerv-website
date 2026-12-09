@@ -73,12 +73,21 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
 export default async function ServicePage({ params }: ServicePageProps) {
   const { lang, type } = await params;
   if (!hasLocale(lang)) notFound();
-  const { services } = await getCatalog();
+  const { services, extras } = await getCatalog();
   const s = services.find((sv) => sv.type === type);
   if (!s) notFound();
 
   const dict = getDictionary(lang);
   const name = serviceName(s, lang);
+  const waDigits = (extras.whatsappNumber ?? "").replace(/\D/g, "");
+  const waText = lang === "ar"
+    ? `أرغب في التسجيل في الخدمة (${s.nameAr || name})`
+    : `I would like to register for the service (${name})`;
+  const whatsappHref = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`
+    : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+  const webRegisterLabel = lang === "ar" ? "تسجيل عبر الويبسايت" : "Register via Website";
+  const waRegisterLabel = lang === "ar" ? "تسجيل عبر الواتساب" : "Register via WhatsApp";
   const description = serviceDescription(s, lang);
   const time = processingTime(s, lang);
   const price = money(s.servicePrice, lang);
@@ -182,11 +191,19 @@ export default async function ServicePage({ params }: ServicePageProps) {
             </dl>
 
             {!s.isBlocked && (
-              <div className="mt-8">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 px-8 text-base">
-                  {dict.common.orderThis}
+                  {webRegisterLabel}
                   <ArrowIcon size={20} />
                 </ButtonLink>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-8 text-base font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  {waRegisterLabel}
+                </a>
               </div>
             )}
           </div>
@@ -272,10 +289,20 @@ export default async function ServicePage({ params }: ServicePageProps) {
                   : `Start your order now · ${price} ${dict.common.perCopy}`}
               </p>
             </div>
-            <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 px-8 text-base">
-              {dict.common.orderThis}
-              <ArrowIcon size={20} />
-            </ButtonLink>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 px-8 text-base">
+                {webRegisterLabel}
+                <ArrowIcon size={20} />
+              </ButtonLink>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-8 text-base font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                {waRegisterLabel}
+              </a>
+            </div>
           </div>
         </section>
       )}

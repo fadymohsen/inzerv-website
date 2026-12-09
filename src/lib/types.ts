@@ -86,6 +86,7 @@ export type ExtrasConfig = {
   authPrice: number;
   translationPrice: number;
   languages: { value: string; label: string }[];
+  whatsappNumber?: string;
 };
 
 export type Catalog = {
