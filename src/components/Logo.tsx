@@ -6,8 +6,8 @@ export function Logo({ locale, height = 44 }: { locale: Locale; height?: number 
   return (
     <Link href={`/${locale}`} aria-label="Inzerv" className="inline-flex shrink-0 items-center gap-2.5">
       <span
-        className="overflow-hidden rounded-lg bg-navy"
-        style={{ height, width: height, flexShrink: 0 }}
+        className="inline-flex shrink-0 overflow-hidden rounded-lg"
+        style={{ height, width: height, background: "#062544" }}
       >
         <Image
           src="/logo_icon.jpg"
