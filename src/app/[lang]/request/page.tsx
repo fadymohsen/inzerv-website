@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AnonStrip } from "@/components/auth/AnonStrip";
 import { ArrowIcon } from "@/components/Icons";
 import { getCatalog } from "@/lib/catalog";
+import { WHATSAPP_NUMBER } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { firstSentence, pad2, processingTime, serviceDescription, serviceName } from "@/lib/format";
 import { hasLocale } from "@/lib/i18n";
@@ -19,7 +20,8 @@ export default async function RequestPage({ params }: PageProps<"/[lang]/request
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const { services } = await getCatalog();
+  const { services, extras } = await getCatalog();
+  const waDigits = (extras.whatsappNumber || WHATSAPP_NUMBER).replace(/\D/g, "");
 
   return (
     <section className="bg-white">
@@ -45,65 +47,71 @@ export default async function RequestPage({ params }: PageProps<"/[lang]/request
           {services.map((s, i) => {
             const notices = serviceNotices(s, lang, t.checkout.rules);
             const blocked = !!s.isBlocked;
+            const displayName = serviceName(s, lang);
+            const waText = lang === "ar"
+              ? `أرغب في التسجيل في الخدمة (${s.nameAr || displayName})`
+              : `I would like to register for the service (${displayName})`;
+            const whatsappHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
             const cardClass =
               "flex w-full flex-col rounded-card border border-line bg-white p-6 lg:p-7";
-            const body = (
-              <>
-                <span className="flex items-center justify-between gap-3">
-                  <span className="tabular flex size-10 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
-                    {pad2(i + 1, lang)}
-                  </span>
-                  {blocked && (
-                    <span className="rounded-full bg-error/10 px-3 py-1 text-xs font-semibold text-error">
-                      {t.checkout.rules.blocked}
-                    </span>
-                  )}
-                </span>
-                <span className="mt-6 block text-2xl font-semibold leading-tight tracking-[-0.02em] rtl:leading-snug">
-                  {serviceName(s, lang)}
-                </span>
-                <span className="mt-3 line-clamp-3 block leading-relaxed text-ink-muted">
-                  {firstSentence(serviceDescription(s, lang))}
-                </span>
-
-                <span className="mt-auto block pt-7">
-                  <span className="flex items-end justify-between gap-4 border-t border-line pt-5">
-                    <span className="block text-sm text-ink-muted">
-                      {t.request.time}
-                      <span className="mt-0.5 block text-base font-medium text-navy">{processingTime(s, lang)}</span>
-                    </span>
-                    <span className="tabular block text-end text-3xl font-semibold leading-none tracking-tight">
-                      {money(s.servicePrice, lang)}
-                      <span className="mt-1.5 block text-xs font-normal tracking-normal text-ink-muted">
-                        {t.common.perCopy}
-                      </span>
-                    </span>
-                  </span>
-                  {blocked ? (
-                    <span className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-btn border border-line px-6 text-[0.9375rem] font-medium text-ink-muted">
-                      {t.checkout.rules.blocked}
-                    </span>
-                  ) : (
-                    <span className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-btn bg-turquoise px-6 text-[0.9375rem] font-medium text-navy transition-colors duration-150 group-hover/btn:bg-navy group-hover/btn:text-white">
-                      {t.request.select}
-                      <ArrowIcon size={18} />
-                    </span>
-                  )}
-                </span>
-              </>
-            );
             return (
               <li key={s.type} className="flex">
-                {blocked ? (
-                  <div className={`${cardClass} opacity-80`}>{body}</div>
-                ) : (
-                  <Link
-                    href={`/${lang}/checkout?service=${s.type}`}
-                    className={`group/btn ${cardClass} transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-navy hover:shadow-[0_12px_32px_-12px_rgba(6,37,68,0.25)]`}
-                  >
-                    {body}
-                  </Link>
-                )}
+                <div className={`${cardClass}${blocked ? " opacity-80" : ""}`}>
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="tabular flex size-10 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
+                      {pad2(i + 1, lang)}
+                    </span>
+                    {blocked && (
+                      <span className="rounded-full bg-error/10 px-3 py-1 text-xs font-semibold text-error">
+                        {t.checkout.rules.blocked}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-6 block text-2xl font-semibold leading-tight tracking-[-0.02em] rtl:leading-snug">
+                    {displayName}
+                  </span>
+                  <span className="mt-3 line-clamp-3 block leading-relaxed text-ink-muted">
+                    {firstSentence(serviceDescription(s, lang))}
+                  </span>
+
+                  <span className="mt-auto block pt-7">
+                    <span className="flex items-end justify-between gap-4 border-t border-line pt-5">
+                      <span className="block text-sm text-ink-muted">
+                        {t.request.time}
+                        <span className="mt-0.5 block text-base font-medium text-navy">{processingTime(s, lang)}</span>
+                      </span>
+                      <span className="tabular block text-end text-3xl font-semibold leading-none tracking-tight">
+                        {money(s.servicePrice, lang)}
+                        <span className="mt-1.5 block text-xs font-normal tracking-normal text-ink-muted">
+                          {t.common.perCopy}
+                        </span>
+                      </span>
+                    </span>
+                    {blocked ? (
+                      <span className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-btn border border-line px-6 text-[0.9375rem] font-medium text-ink-muted">
+                        {t.checkout.rules.blocked}
+                      </span>
+                    ) : (
+                      <span className="mt-5 flex flex-col gap-3 sm:flex-row">
+                        <Link
+                          href={`/${lang}/checkout?service=${s.type}`}
+                          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-turquoise px-4 text-[0.9375rem] font-medium text-navy transition-colors duration-150 hover:bg-navy hover:text-white"
+                        >
+                          {lang === "ar" ? "تسجيل عبر الويبسايت" : "Register via Website"}
+                          <ArrowIcon size={18} />
+                        </Link>
+                        <a
+                          href={whatsappHref}
+                          target="_blank"
+                          rel="noopener"
+                          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-btn border border-line px-4 text-[0.9375rem] font-medium text-navy transition-colors duration-150 hover:border-navy hover:bg-navy/5"
+                        >
+                          {lang === "ar" ? "تسجيل عبر الواتساب" : "Register via WhatsApp"}
+                        </a>
+                      </span>
+                    )}
+                  </span>
+                </div>
               </li>
             );
           })}
