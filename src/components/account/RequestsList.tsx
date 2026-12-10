@@ -17,6 +17,11 @@ const ONGOING_STATUSES = new Set([
   "in_progress", "under_delivery", "cancellation_requested",
 ]);
 
+// Direct cancel: all statuses except cancelled, in_progress, completed, under_delivery, cancellation_requested
+const CANCELLABLE = new Set(["requested", "received", "under_review", "action_required"]);
+// Request cancel: in_progress only (team reviews the request)
+const REQUEST_CANCELLABLE = new Set(["in_progress"]);
+
 const STATUS_COLOR: Record<string, string> = {
   requested: "bg-amber-100 text-amber-800",
   received: "bg-sky-100 text-sky-800",
@@ -213,6 +218,7 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
   });
   const copies = r.numberOfCopies === 1 ? t.oneCopy : t.copies.replace("{n}", String(r.numberOfCopies));
   const canCancel = CANCELLABLE.has(r.status);
+  const canRequestCancel = REQUEST_CANCELLABLE.has(r.status);
 
   return (
     <li className="overflow-hidden rounded-card border border-line bg-white transition-shadow hover:shadow-md">
@@ -243,15 +249,15 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
         </div>
       </button>
 
-      {/* Item 18: cancel button visible at card level without requiring expansion */}
-      {canCancel && (
+      {/* Cancel / request-cancel button at card level */}
+      {(canCancel || canRequestCancel) && (
         <div className="border-t border-line px-4 pb-3 pt-2 sm:px-5">
           <button
             type="button"
             onClick={() => setShowCancel(true)}
             className="text-sm font-medium text-error underline underline-offset-4 hover:no-underline"
           >
-            {t.detail.cancelButton}
+            {canRequestCancel ? t.detail.requestCancelButton : t.detail.cancelButton}
           </button>
         </div>
       )}
@@ -269,10 +275,10 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
         </div>
       )}
 
-      <Modal open={showCancel} onClose={() => !cancelling && setShowCancel(false)} label={t.detail.cancelConfirm}>
-        <h2 className="text-xl font-semibold">{t.detail.cancelConfirm}</h2>
-        <p className="mt-3 text-ink-muted">{t.detail.cancelConfirmText}</p>
-        {paidAmount > 0 && (
+      <Modal open={showCancel} onClose={() => !cancelling && setShowCancel(false)} label={canRequestCancel ? t.detail.requestCancelConfirm : t.detail.cancelConfirm}>
+        <h2 className="text-xl font-semibold">{canRequestCancel ? t.detail.requestCancelConfirm : t.detail.cancelConfirm}</h2>
+        <p className="mt-3 text-ink-muted">{canRequestCancel ? t.detail.requestCancelConfirmText : t.detail.cancelConfirmText}</p>
+        {!canRequestCancel && paidAmount > 0 && (
           <p className="mt-3 text-sm text-navy">
             {t.detail.refundAmount}: <strong>{paidAmount.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</strong>
           </p>
@@ -280,7 +286,7 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
         {cancelError && <p className="mt-3 text-sm text-error">{cancelError}</p>}
         <div className="mt-6 flex flex-col gap-3">
           <button type="button" disabled={cancelling} onClick={handleCancel} className={buttonClass("primary", "bg-error hover:bg-error/90")}>
-            {cancelling ? t.detail.cancelling : t.detail.cancelYes}
+            {cancelling ? t.detail.cancelling : (canRequestCancel ? t.detail.requestCancelYes : t.detail.cancelYes)}
           </button>
           <button type="button" disabled={cancelling} onClick={() => setShowCancel(false)} className="min-h-12 rounded-btn px-5 font-medium text-navy">
             {t.detail.cancelNo}
@@ -292,9 +298,6 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
 }
 
 /* ── Detail panel ──────────────────────────────────────────── */
-
-// requested = unpaid order (no refund due); received/under_review/action_required = paid, refund may apply
-const CANCELLABLE = new Set(["requested", "received", "under_review", "action_required"]);
 
 function DetailPanel({ detail, locale, t }: { detail: RequestDetail; locale: Locale; t: Dict["account"]["requests"] }) {
   const d = t.detail;
