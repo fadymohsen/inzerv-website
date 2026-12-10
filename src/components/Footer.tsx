@@ -95,7 +95,7 @@ export function Footer({ locale, t, nav }: { locale: Locale; t: Dict["footer"]; 
             {/* WhatsApp */}
             {WHATSAPP_CONTACTS.map((c) => (
               <a key={c.digits} href={`https://wa.me/${c.digits}`} target="_blank" rel="noopener" className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
-                <WaIcon />
+                <PhoneIcon size={15} className="shrink-0 text-white/50" />
                 <span dir="ltr">{"0" + c.digits.slice(2)}</span>
               </a>
             ))}
