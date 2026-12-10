@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dict } from "@/dictionaries/en";
-import { SUPPORT_EMAIL, SUPPORT_PHONE_LANDLINE, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_MOBILE_2, COMMERCIAL_REG_NO, TAX_NO } from "@/lib/config";
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LANDLINE, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_MOBILE_2, COMMERCIAL_REG_NO, TAX_NO, WHATSAPP_NUMBER } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 import { MailIcon, PhoneIcon, MapPinIcon } from "./Icons";
 import { Logo } from "./Logo";
@@ -97,10 +97,10 @@ export function Footer({ locale, t, nav }: { locale: Locale; t: Dict["footer"]; 
               <PhoneIcon size={15} className="shrink-0 text-white/50" />
               <span dir="ltr">{SUPPORT_PHONE_MOBILE}</span>
             </a>
-            {/* 012 — WhatsApp */}
-            <a href={waHref(SUPPORT_PHONE_MOBILE_2)} target="_blank" rel="noopener" className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
+            {/* WhatsApp */}
+            <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener" className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
               <WaIcon />
-              <span dir="ltr">{SUPPORT_PHONE_MOBILE_2}</span>
+              <span dir="ltr">{"0" + WHATSAPP_NUMBER.slice(2)}</span>
             </a>
             {/* Landline */}
             <a href={telHref(SUPPORT_PHONE_LANDLINE)} className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>

@@ -5,6 +5,7 @@ import { CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { ServiceGrid, type CardData } from "@/components/ServiceGrid";
 import { getCatalog } from "@/lib/catalog";
+import { WHATSAPP_NUMBER } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { serviceNotices } from "@/lib/service-rules";
 import { processingTime, serviceDescription, serviceName } from "@/lib/format";
@@ -58,7 +59,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
   const { services, extras, live } = await getCatalog();
-  const waDigits = (extras.whatsappNumber ?? "").replace(/\D/g, "");
+  const waDigits = (extras.whatsappNumber || WHATSAPP_NUMBER).replace(/\D/g, "");
 
   return (
     <>

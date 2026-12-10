@@ -8,6 +8,9 @@ export const SUPPORT_PHONE_MOBILE = "01070608705";
 export const SUPPORT_PHONE_MOBILE_2 = "01270917700";
 export const SUPPORT_PHONE_LANDLINE = "034234388";
 
+/** WhatsApp contact number — full international digits (no +) for wa.me links */
+export const WHATSAPP_NUMBER = "201035828728";
+
 export const COMMERCIAL_REG_NO = "35957";
 export const TAX_NO = "783661614";
 

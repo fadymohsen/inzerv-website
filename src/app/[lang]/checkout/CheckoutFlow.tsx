@@ -25,6 +25,7 @@ import { useSession } from "@/components/SessionProvider";
 import type { DeliveryDestination, ExtrasConfig, GovService, ServiceDocument, ServiceField } from "@/lib/types";
 import { canOrderMyself, canOrderOther, isCriminalAbroad, serviceNotices } from "@/lib/service-rules";
 import { clearCheckoutDraft, holdFiles, loadDraft, saveDraft, takeFiles } from "@/lib/checkout-draft";
+import { WHATSAPP_NUMBER } from "@/lib/config";
 import { nationalityOptions } from "@/lib/nationalities";
 import { applyDocRules, isCountryField, isNationalityField } from "@/lib/doc-rules";
 import { getRegions, getRegionsForZone, getCities, strictZoneRegions } from "@/lib/governorates";
@@ -972,7 +973,7 @@ export function CheckoutFlow({
       uploadedDocKeys.forEach((k) => uploaded.current.add(k));
 
       // Confirm via WhatsApp instead of Fawaterak redirect
-      const waDigits = (extras.whatsappNumber ?? "").replace(/\D/g, "");
+      const waDigits = (extras.whatsappNumber || WHATSAPP_NUMBER).replace(/\D/g, "");
       const customerName = `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim() || user?.email || "";
       const svcLabel = serviceName(service, locale);
       const waMsg = locale === "ar"

@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Catalog, DeliveryDestination, ExtrasConfig, GovService } from "./types";
 
-import { API_URL } from "./config";
+import { API_URL, WHATSAPP_NUMBER } from "./config";
 
 // Shown only when the API cannot be reached at render time. Mirrors the backend seed.
 const fallbackServices: GovService[] = [
@@ -102,7 +102,7 @@ const fallbackExtras: ExtrasConfig = {
     { value: "sw", label: "Swahili" },
     { value: "he", label: "Hebrew" },
   ],
-  whatsappNumber: "",
+  whatsappNumber: WHATSAPP_NUMBER,
 };
 
 export async function getCatalog(): Promise<Catalog> {

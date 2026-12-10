@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { ArrowIcon, DocumentIcon } from "@/components/Icons";
 import { getCatalog } from "@/lib/catalog";
+import { WHATSAPP_NUMBER } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { firstSentence, processingTime, serviceDescription, serviceName } from "@/lib/format";
 import { hasLocale } from "@/lib/i18n";
@@ -79,7 +80,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
   const dict = getDictionary(lang);
   const name = serviceName(s, lang);
-  const waDigits = (extras.whatsappNumber ?? "").replace(/\D/g, "");
+  const waDigits = (extras.whatsappNumber || WHATSAPP_NUMBER).replace(/\D/g, "");
   const waText = lang === "ar"
     ? `أرغب في التسجيل في الخدمة (${s.nameAr || name})`
     : `I would like to register for the service (${name})`;
