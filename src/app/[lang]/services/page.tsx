@@ -85,10 +85,10 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
               const waText = lang === "ar"
                 ? `أرغب في التسجيل في خدمة ${s.nameAr || displayName}`
                 : `I would like to register for the service (${displayName})`;
-              const whatsappContacts = WHATSAPP_CONTACTS.map(({ digits, name }) => ({
-                href: `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`,
-                label: lang === "ar" ? `واتساب · ${name}` : `WhatsApp · ${name}`,
-              }));
+              const whatsappContacts = [{
+                href: `https://wa.me/${WHATSAPP_CONTACTS[0].digits}?text=${encodeURIComponent(waText)}`,
+                label: lang === "ar" ? "تسجيل عبر الواتساب" : "Register via WhatsApp",
+              }];
               return {
                 id: s.type,
                 name: displayName,
