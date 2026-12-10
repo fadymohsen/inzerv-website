@@ -6,8 +6,9 @@ import { PasswordInput } from "@/components/auth/PasswordInput";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy } from "@/components/forms";
 import { CheckIcon, ChevronRightIcon } from "@/components/Icons";
+import { useSession } from "@/components/SessionProvider";
 import type { Dict } from "@/dictionaries/en";
-import { account, ApiError } from "@/lib/api-client";
+import { account, auth, ApiError } from "@/lib/api-client";
 import type { Locale } from "@/lib/i18n";
 import { AccountGate } from "./AccountGate";
 
@@ -24,6 +25,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
   const p = a.password;
   const show = t.auth.show;
   const hide = t.auth.hide;
+  const { setUser } = useSession();
   const [f, setF] = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -60,6 +62,10 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
       await account.changePassword(f.current, f.next);
       setF({ current: "", next: "", confirm: "" });
       setNotice({ kind: "ok", text: p.success });
+      // Refresh the session in case the backend issued a new token after the password change.
+      // This prevents a silent log-out on the next navigation.
+      const { user } = await auth.session();
+      setUser(user);
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) setErrors({ current: p.wrongCurrent });
       else setNotice({ kind: "err", text: t.auth.errors.generic });
