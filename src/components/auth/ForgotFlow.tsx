@@ -101,7 +101,7 @@ export function ForgotFlow({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
       setStep("done");
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) {
-        setError(/differ/i.test(err.message) ? t.errors.samePassword : err.message);
+        setError(/differ/i.test(err.message) ? t.errors.samePassword : t.errors.generic);
       } else {
         setError(mapError(err));
       }
