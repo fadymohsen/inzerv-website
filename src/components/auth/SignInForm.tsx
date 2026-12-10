@@ -32,6 +32,20 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
     if (status === "authenticated") router.replace(next);
   }, [status, router, next]);
 
+  // Clear fields whenever the browser restores this page from bfcache (back navigation).
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setEmail("");
+        setPassword("");
+        setErrors({});
+        setError("");
+      }
+    };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const found: Record<string, string> = {};
