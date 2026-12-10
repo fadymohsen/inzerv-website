@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { isSameOrigin } from "@/lib/server/backend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const ADMIN_EMAIL = "hello@inzerv.com";
 const FROM_EMAIL = "Inzerv <hello@inzerv.com>";
 
@@ -45,6 +44,11 @@ export async function POST(req: Request) {
   if (!isSameOrigin(req)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({ error: "Service unavailable." }, { status: 503 });
+  }
+  const resend = new Resend(apiKey);
   try {
     const body = await req.json();
     const { name, email, topic, orderRef, message, locale } = body ?? {};
