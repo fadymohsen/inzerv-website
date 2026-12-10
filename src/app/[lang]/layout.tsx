@@ -9,6 +9,7 @@ import { getDictionary } from "@/lib/dictionaries";
 import { SUPPORT_EMAIL, SUPPORT_PHONE_MOBILE, SUPPORT_PHONE_LANDLINE } from "@/lib/config";
 import { dirOf, hasLocale, locales } from "@/lib/i18n";
 import ScrollToTop from "@/components/ScrollToTop";
+import { FloatingContacts } from "@/components/FloatingContacts";
 import "../globals.css";
 
 const inter = Inter({
@@ -185,6 +186,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             {children}
           </main>
           <Footer locale={lang} t={t.footer} nav={t.nav} />
+          <FloatingContacts />
         </SessionProvider>
       </body>
     </html>
