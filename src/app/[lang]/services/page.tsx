@@ -83,7 +83,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
               const { fields, docs } = labels(s, lang);
               const displayName = serviceName(s, lang);
               const waText = lang === "ar"
-                ? `أرغب في التسجيل في الخدمة (${s.nameAr || displayName})`
+                ? `أرغب في التسجيل في خدمة ${s.nameAr || displayName}`
                 : `I would like to register for the service (${displayName})`;
               const whatsappContacts = WHATSAPP_CONTACTS.map(({ digits, name }) => ({
                 href: `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`,

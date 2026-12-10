@@ -48,7 +48,7 @@ export default async function RequestPage({ params }: PageProps<"/[lang]/request
             const blocked = !!s.isBlocked;
             const displayName = serviceName(s, lang);
             const waText = lang === "ar"
-              ? `أرغب في التسجيل في الخدمة (${s.nameAr || displayName})`
+              ? `أرغب في التسجيل في خدمة ${s.nameAr || displayName}`
               : `I would like to register for the service (${displayName})`;
             const whatsappContacts = WHATSAPP_CONTACTS.map(({ digits, name }) => ({
               href: `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`,
