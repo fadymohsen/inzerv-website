@@ -36,6 +36,8 @@ export const en = {
     skip: "Skip to content",
     signIn: "Sign in",
     signOut: "Sign out",
+    signOutConfirm: "Are you sure you want to sign out?",
+    cancel: "Cancel",
     hello: "Hi, {name}",
     createAccount: "Create account",
     account: "My account",

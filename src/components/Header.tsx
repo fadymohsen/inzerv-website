@@ -9,6 +9,7 @@ import { otherLocale, type Locale } from "@/lib/i18n";
 import { buttonClass } from "./Button";
 import { ArrowIcon, CloseIcon, MenuIcon, UserIcon } from "./Icons";
 import { Logo } from "./Logo";
+import { Modal } from "./Modal";
 import { Rings } from "./Rings";
 import { useSession } from "./SessionProvider";
 
@@ -41,6 +42,8 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
   const router = useRouter();
   const { status, user, signOut } = useSession();
   const [state, setState] = useState<"closed" | "open" | "closing">("closed");
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const overlay = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const openBtn = useRef<HTMLButtonElement>(null);
@@ -101,6 +104,13 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
       window.removeEventListener("keydown", onKey);
     };
   }, [isOpen, close]);
+
+  async function doSignOut() {
+    setSigningOut(true);
+    await signOut();
+    setSigningOut(false);
+    setConfirmSignOut(false);
+  }
 
   const links = [
     { href: `/${locale}/services`, label: t.services },
@@ -169,7 +179,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
               </Link>
               <button
                 type="button"
-                onClick={signOut}
+                onClick={() => setConfirmSignOut(true)}
                 className="rounded-lg px-3 py-2 text-sm font-medium text-white/75 transition-colors duration-150 hover:text-white"
               >
                 {t.signOut}
@@ -298,9 +308,9 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
                 </Link>
                 <button
                   type="button"
-                  onClick={async () => {
+                  onClick={() => {
                     close();
-                    await signOut();
+                    setConfirmSignOut(true);
                   }}
                   className="min-h-10 shrink-0 text-sm font-medium text-white underline underline-offset-4"
                 >
@@ -333,6 +343,24 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
           </div>
         </div>
       )}
+
+      <Modal open={confirmSignOut} onClose={() => !signingOut && setConfirmSignOut(false)} label={t.signOut}>
+        <h2 className="text-xl font-semibold">{t.signOut}</h2>
+        <p className="mt-3 text-ink-muted">{t.signOutConfirm}</p>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => setConfirmSignOut(false)} disabled={signingOut} className={buttonClass("outline")}>
+            {t.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={doSignOut}
+            disabled={signingOut}
+            className="inline-flex min-h-12 items-center justify-center rounded-btn bg-error px-5 text-base font-medium text-white disabled:opacity-60"
+          >
+            {signingOut ? "…" : t.signOut}
+          </button>
+        </div>
+      </Modal>
     </header>
   );
 }

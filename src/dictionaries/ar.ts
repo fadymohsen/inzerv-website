@@ -35,6 +35,8 @@ export const ar: Dict = {
     skip: "تخطَّ إلى المحتوى",
     signIn: "تسجيل الدخول",
     signOut: "تسجيل الخروج",
+    signOutConfirm: "هل أنت متأكد إنك عايز تسجل خروج؟",
+    cancel: "إلغاء",
     hello: "أهلًا، {name}",
     createAccount: "إنشاء حساب",
     account: "حسابي",
