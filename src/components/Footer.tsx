@@ -92,13 +92,16 @@ export function Footer({ locale, t, nav }: { locale: Locale; t: Dict["footer"]; 
               <MailIcon size={15} className="shrink-0 text-white/50" />
               <span dir="ltr">{SUPPORT_EMAIL}</span>
             </a>
-            {/* WhatsApp */}
-            {WHATSAPP_CONTACTS.map((c) => (
-              <a key={c.digits} href={`https://wa.me/${c.digits}`} target="_blank" rel="noopener" className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
-                <PhoneIcon size={15} className="shrink-0 text-white/50" />
-                <span dir="ltr">{"0" + c.digits.slice(2)}</span>
-              </a>
-            ))}
+            {/* WhatsApp — باستاو */}
+            <a href={`https://wa.me/${WHATSAPP_CONTACTS[0].digits}`} target="_blank" rel="noopener" className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
+              <WaIcon />
+              <span dir="ltr">{"0" + WHATSAPP_CONTACTS[0].digits.slice(2)}</span>
+            </a>
+            {/* Phone call — نوف */}
+            <a href={`tel:+${WHATSAPP_CONTACTS[1].digits}`} className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
+              <PhoneIcon size={15} className="shrink-0 text-white/50" />
+              <span dir="ltr">{"0" + WHATSAPP_CONTACTS[1].digits.slice(2)}</span>
+            </a>
             {/* Landline */}
             <a href={telHref(SUPPORT_PHONE_LANDLINE)} className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
               <PhoneIcon size={15} className="shrink-0 text-white/50" />
