@@ -328,7 +328,7 @@ export const en = {
       firstName: "First name",
       lastName: "Last name",
       phone: "Phone number",
-      country: "Country of residence (optional)",
+      country: "Country of residence",
       confirm: "Confirm password",
       hint: "At least 8 characters, one uppercase letter and one number.",
       rules: ["At least 8 characters", "At least one uppercase letter", "At least one number", "At least one symbol (!@#$...)"],

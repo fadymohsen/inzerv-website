@@ -325,7 +325,7 @@ export function SignUpForm({
         />
       </Field>
 
-      <Field id="su-country" label={t.signup.country}>
+      <Field id="su-country" label={t.signup.country} required>
         <div id="su-country" className={`${inputClass} flex items-center gap-2 opacity-70`}>
           <span>🇪🇬</span>
           <span>{new Intl.DisplayNames([locale], { type: "region" }).of("EG") ?? "Egypt"}</span>
