@@ -44,7 +44,7 @@ export function SignUpForm({
     lastName: "",
     email: "",
     phone: "",
-    country: "",
+    country: "EG",
     password: "",
     confirm: "",
   });
@@ -326,15 +326,10 @@ export function SignUpForm({
       </Field>
 
       <Field id="su-country" label={t.signup.country}>
-        <Select
-          id="su-country"
-          value={f.country}
-          options={countryOptions}
-          placeholder={locale === "ar" ? "اختر الدولة" : "Select a country"}
-          onChange={set("country")}
-          searchable
-          searchPlaceholder={searchCountryLabel}
-        />
+        <div id="su-country" className={`${inputClass} flex items-center gap-2 opacity-70`}>
+          <span>🇪🇬</span>
+          <span>{new Intl.DisplayNames([locale], { type: "region" }).of("EG") ?? "Egypt"}</span>
+        </div>
       </Field>
 
       <Field id="su-password" label={t.password} error={errors.password} required>
