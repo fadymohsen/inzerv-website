@@ -92,16 +92,11 @@ export function Footer({ locale, t, nav }: { locale: Locale; t: Dict["footer"]; 
               <MailIcon size={15} className="shrink-0 text-white/50" />
               <span dir="ltr">{SUPPORT_EMAIL}</span>
             </a>
-            {/* 010 — Call */}
-            <a href={telHref(SUPPORT_PHONE_MOBILE)} className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
-              <PhoneIcon size={15} className="shrink-0 text-white/50" />
-              <span dir="ltr">{SUPPORT_PHONE_MOBILE}</span>
-            </a>
             {/* WhatsApp */}
             {WHATSAPP_CONTACTS.map((c) => (
               <a key={c.digits} href={`https://wa.me/${c.digits}`} target="_blank" rel="noopener" className={`${link} gap-2`} dir={locale === "ar" ? undefined : "ltr"}>
                 <WaIcon />
-                <span dir="ltr">{"0" + c.digits.slice(2)} · {c.name}</span>
+                <span dir="ltr">{"0" + c.digits.slice(2)}</span>
               </a>
             ))}
             {/* Landline */}
