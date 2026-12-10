@@ -455,6 +455,8 @@ export const en = {
         cancelNo: "Keep request",
         cancelling: "Cancelling…",
         cancelFailed: "Cancellation failed. Please try again.",
+        cancelSuccess: "Your request has been cancelled.",
+        requestCancelSuccess: "Cancellation request submitted. Our team will review it shortly.",
         requestCancelButton: "Request cancellation",
         requestCancelConfirm: "Request to cancel this order?",
         requestCancelConfirmText: "Since your order is in progress, our team will review your cancellation request.",

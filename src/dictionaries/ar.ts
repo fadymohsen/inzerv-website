@@ -454,6 +454,8 @@ export const ar: Dict = {
         cancelNo: "أبقِ الطلب",
         cancelling: "جارٍ الإلغاء…",
         cancelFailed: "فشل الإلغاء. حاول مرة أخرى.",
+        cancelSuccess: "تم إلغاء طلبك بنجاح.",
+        requestCancelSuccess: "تم إرسال طلب الإلغاء. هيراجعه فريقنا قريبًا.",
         requestCancelButton: "طلب الإلغاء",
         requestCancelConfirm: "طلب إلغاء الطلب؟",
         requestCancelConfirmText: "لأن طلبك قيد التنفيذ، هيراجع فريقنا طلب الإلغاء الخاص بك.",

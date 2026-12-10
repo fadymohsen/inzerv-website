@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/Button";
 import { ChevronDownIcon, DocumentIcon } from "@/components/Icons";
 import { Modal } from "@/components/Modal";
@@ -62,6 +62,14 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
   const [data, setData] = useState<UserRequest[] | null>(null);
   const [error, setError] = useState(false);
   const [tab, setTab] = useState<Tab>("ongoing");
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showToast(msg: string) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast(msg);
+    toastTimer.current = setTimeout(() => setToast(null), 4000);
+  }
 
   function load() {
     setError(false);
@@ -166,17 +174,36 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {visible.map((r) => (
-            <RequestCard key={r.id} r={r} locale={locale} t={t} onReload={load} />
+            <RequestCard key={r.id} r={r} locale={locale} t={t} onReload={load} onCancelSuccess={showToast} />
           ))}
         </ul>
       )}
+
+      {/* Toast notification */}
+      <div
+        aria-live="polite"
+        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 transition-all duration-300 ${
+          toast ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        {toast && (
+          <div className="flex items-center gap-3 rounded-btn bg-navy px-5 py-3.5 text-sm font-medium text-white shadow-lg">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-turquoise text-navy">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            {toast}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
 /* ── Card ──────────────────────────────────────────────────── */
 
-function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Locale; t: Dict["account"]["requests"]; onReload: () => void }) {
+function RequestCard({ r, locale, t, onReload, onCancelSuccess }: { r: UserRequest; locale: Locale; t: Dict["account"]["requests"]; onReload: () => void; onCancelSuccess: (msg: string) => void }) {
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<RequestDetail | null>(null);
   const [loading, setLoading] = useState(false);
@@ -201,6 +228,7 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
       clearCheckoutDraft();
       setShowCancel(false);
       onReload();
+      onCancelSuccess(canRequestCancel ? t.detail.requestCancelSuccess : t.detail.cancelSuccess);
     } catch {
       setCancelError(t.detail.cancelFailed);
     }
@@ -255,7 +283,9 @@ function RequestCard({ r, locale, t, onReload }: { r: UserRequest; locale: Local
           <button
             type="button"
             onClick={() => setShowCancel(true)}
-            className="text-sm font-medium text-error underline underline-offset-4 hover:no-underline"
+            className={`text-sm font-medium underline underline-offset-4 hover:no-underline ${
+              canRequestCancel ? "text-navy" : "text-error"
+            }`}
           >
             {canRequestCancel ? t.detail.requestCancelButton : t.detail.cancelButton}
           </button>
