@@ -5,7 +5,7 @@ import { CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { ServiceGrid, type CardData } from "@/components/ServiceGrid";
 import { getCatalog } from "@/lib/catalog";
-import { WHATSAPP_NUMBER } from "@/lib/config";
+import { WHATSAPP_CONTACTS } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { serviceNotices } from "@/lib/service-rules";
 import { processingTime, serviceDescription, serviceName } from "@/lib/format";
@@ -59,7 +59,6 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
   const { services, extras, live } = await getCatalog();
-  const waDigits = (extras.whatsappNumber || WHATSAPP_NUMBER).replace(/\D/g, "");
 
   return (
     <>
@@ -86,9 +85,10 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
               const waText = lang === "ar"
                 ? `أرغب في التسجيل في الخدمة (${s.nameAr || displayName})`
                 : `I would like to register for the service (${displayName})`;
-              const whatsappHref = waDigits
-                ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`
-                : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+              const whatsappContacts = WHATSAPP_CONTACTS.map(({ digits, name }) => ({
+                href: `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`,
+                label: lang === "ar" ? `واتساب · ${name}` : `WhatsApp · ${name}`,
+              }));
               return {
                 id: s.type,
                 name: displayName,
@@ -99,8 +99,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
                 serviceHref: `/${lang}/services/${s.type}`,
                 checkoutHref: `/${lang}/checkout?service=${s.type}`,
                 orderLabel: lang === "ar" ? "تسجيل عبر الويبسايت" : "Register via Website",
-                whatsappHref,
-                whatsappLabel: lang === "ar" ? "تسجيل عبر الواتساب" : "Register via WhatsApp",
+                whatsappContacts,
                 isBlocked: !!s.isBlocked,
                 blockedLabel: t.checkout.rules.blocked,
                 showLabel: t.services.showDetails,
