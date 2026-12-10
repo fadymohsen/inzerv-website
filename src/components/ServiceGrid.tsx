@@ -95,7 +95,7 @@ export function ServiceGrid({ cards }: { cards: CardData[] }) {
             <li key={card.id} id={card.id}>
               <article className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-navy/20 bg-white transition-[box-shadow,border-color] hover:border-turquoise hover:shadow-md">
                 {/* Always-visible header */}
-                <div className="flex flex-col gap-4 p-5 sm:p-6">
+                <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
                   {/* Number + name */}
                   <div className="flex items-start gap-3">
                     <span
@@ -142,11 +142,11 @@ export function ServiceGrid({ cards }: { cards: CardData[] }) {
 
                   {/* Primary action */}
                   {card.isBlocked ? (
-                    <p className="inline-flex min-h-12 items-center justify-center rounded-btn border border-line px-5 text-sm font-medium text-ink-muted">
+                    <p className="mt-auto inline-flex min-h-12 items-center justify-center rounded-btn border border-line px-5 text-sm font-medium text-ink-muted">
                       {card.blockedLabel}
                     </p>
                   ) : (
-                    <div className="flex flex-col gap-2.5">
+                    <div className="mt-auto flex flex-col gap-2.5">
                       <a
                         href={card.checkoutHref}
                         className="group/btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-btn bg-turquoise px-6 text-base font-medium text-navy transition-colors duration-150 hover:bg-navy hover:text-white"
