@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy, inputClass } from "@/components/forms";
-import { ChevronRightIcon } from "@/components/Icons";
+import { ChevronRightIcon, Spinner } from "@/components/Icons";
 import { Modal } from "@/components/Modal";
 import { PhoneField } from "@/components/PhoneField";
 import { useSession } from "@/components/SessionProvider";
@@ -241,7 +241,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
 
                 {draft ? (
                   <button type="submit" disabled={busy || !dirty} className={buttonClass("primary", "w-full")}>
-                    {busy ? "…" : i.save}
+                    {busy ? <Spinner /> : i.save}
                   </button>
                 ) : (
                   <button

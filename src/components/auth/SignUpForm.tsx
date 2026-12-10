@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy, inputClass } from "@/components/forms";
-import { CheckIcon } from "@/components/Icons";
+import { CheckIcon, Spinner } from "@/components/Icons";
 import { PhoneField } from "@/components/PhoneField";
 import { Select } from "@/components/Select";
 import { useSession } from "@/components/SessionProvider";
@@ -238,7 +238,7 @@ export function SignUpForm({
         )}
 
         <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-          {busy ? "…" : t.signup.verifySubmit}
+          {busy ? <Spinner /> : t.signup.verifySubmit}
         </button>
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -248,7 +248,7 @@ export function SignUpForm({
             onClick={onResendOtp}
             className="font-medium text-navy underline decoration-turquoise decoration-2 underline-offset-4 disabled:opacity-50"
           >
-            {resending ? "…" : t.signup.resend}
+            {resending ? <Spinner /> : t.signup.resend}
           </button>
           <button
             type="button"
@@ -414,7 +414,7 @@ export function SignUpForm({
       )}
 
       <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-        {busy ? "…" : t.signup.submit}
+        {busy ? <Spinner /> : t.signup.submit}
       </button>
 
       <p className="text-center text-sm text-ink-muted">

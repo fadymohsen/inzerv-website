@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/Button";
-import { CheckIcon } from "@/components/Icons";
+import { CheckIcon, Spinner } from "@/components/Icons";
 import { useSession } from "@/components/SessionProvider";
 import type { Dict } from "@/dictionaries/en";
 import { ApiError, isSafePaymentUrl, orders, payments, type PaymentView } from "@/lib/api-client";
@@ -155,7 +155,7 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
         <p className="mx-auto mt-6 max-w-[48ch] leading-relaxed text-ink-muted">{r.awaitingText}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button type="button" disabled={busy} onClick={retryPayment} className={buttonClass("primary")}>
-            {busy ? "…" : r.continuePay}
+            {busy ? <Spinner /> : r.continuePay}
           </button>
           <Link href={`/${locale}/account/requests`} className={buttonClass("outline")}>
             {r.myRequests}
@@ -173,7 +173,7 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         {failed ? (
           <button type="button" disabled={busy} onClick={retryPayment} className={buttonClass("primary")}>
-            {busy ? "…" : r.retry}
+            {busy ? <Spinner /> : r.retry}
           </button>
         ) : (
           <button type="button" onClick={again} className={buttonClass("primary")}>

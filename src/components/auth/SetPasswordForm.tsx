@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy } from "@/components/forms";
-import { CheckIcon } from "@/components/Icons";
+import { CheckIcon, Spinner } from "@/components/Icons";
 import type { Dict } from "@/dictionaries/en";
 import { ApiError, auth } from "@/lib/api-client";
 import type { Locale } from "@/lib/i18n";
@@ -112,7 +112,7 @@ export function SetPasswordForm({ locale, t }: { locale: Locale; t: Dict["auth"]
         </p>
       )}
       <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-        {busy ? "…" : t.setPassword.button}
+        {busy ? <Spinner /> : t.setPassword.button}
       </button>
     </form>
   );

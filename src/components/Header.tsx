@@ -7,7 +7,7 @@ import type { Dict } from "@/dictionaries/en";
 import { fmt } from "@/lib/dictionaries";
 import { otherLocale, type Locale } from "@/lib/i18n";
 import { buttonClass } from "./Button";
-import { ArrowIcon, CloseIcon, MenuIcon, UserIcon } from "./Icons";
+import { ArrowIcon, CloseIcon, MenuIcon, Spinner, UserIcon } from "./Icons";
 import { Logo } from "./Logo";
 import { Modal } from "./Modal";
 import { Rings } from "./Rings";
@@ -357,7 +357,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
             disabled={signingOut}
             className="inline-flex min-h-12 items-center justify-center rounded-btn bg-error px-5 text-base font-medium text-white disabled:opacity-60"
           >
-            {signingOut ? "…" : t.signOut}
+            {signingOut ? <Spinner /> : t.signOut}
           </button>
         </div>
       </Modal>

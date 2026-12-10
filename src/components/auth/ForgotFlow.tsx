@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy, inputClass } from "@/components/forms";
-import { CheckIcon } from "@/components/Icons";
+import { CheckIcon, Spinner } from "@/components/Icons";
 import type { Dict } from "@/dictionaries/en";
 import { ApiError, auth } from "@/lib/api-client";
 import { fmt } from "@/lib/dictionaries";
@@ -154,7 +154,7 @@ export function ForgotFlow({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
           </Field>
           {alertBox}
           <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-            {busy ? "…" : t.forgot.send}
+            {busy ? <Spinner /> : t.forgot.send}
           </button>
         </form>
       )}
@@ -179,7 +179,7 @@ export function ForgotFlow({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
           {alertBox}
           {noteBox}
           <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-            {busy ? "…" : t.forgot.verify}
+            {busy ? <Spinner /> : t.forgot.verify}
           </button>
           <button
             type="button"
@@ -231,7 +231,7 @@ export function ForgotFlow({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
           </Field>
           {alertBox}
           <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-            {busy ? "…" : t.forgot.reset}
+            {busy ? <Spinner /> : t.forgot.reset}
           </button>
         </form>
       )}

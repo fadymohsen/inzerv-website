@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Spinner } from "@/components/Icons";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy, inputClass } from "@/components/forms";
 import { useSession } from "@/components/SessionProvider";
@@ -122,7 +123,7 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
       )}
 
       <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-        {busy ? "…" : t.signin.submit}
+        {busy ? <Spinner /> : t.signin.submit}
       </button>
 
       <div className="mt-2 rounded-card border-2 border-turquoise/50 bg-turquoise/10 p-6 text-center">

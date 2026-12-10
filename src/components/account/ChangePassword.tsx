@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy } from "@/components/forms";
-import { CheckIcon, ChevronRightIcon } from "@/components/Icons";
+import { CheckIcon, ChevronRightIcon, Spinner } from "@/components/Icons";
 import { useSession } from "@/components/SessionProvider";
 import type { Dict } from "@/dictionaries/en";
 import { account, auth, ApiError } from "@/lib/api-client";
@@ -118,7 +118,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
           )}
 
           <button type="submit" disabled={busy} className={buttonClass("primary", "w-full")}>
-            {busy ? "…" : p.title}
+            {busy ? <Spinner /> : p.title}
           </button>
         </form>
       </div>

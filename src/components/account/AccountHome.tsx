@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { buttonClass } from "@/components/Button";
-import { ChevronRightIcon, ClipboardListIcon, DocumentIcon, GlobeIcon, HeadsetIcon, LockIcon, LogoutIcon, ShieldIcon, UserIcon, CheckIcon } from "@/components/Icons";
+import { ChevronRightIcon, ClipboardListIcon, DocumentIcon, GlobeIcon, HeadsetIcon, LockIcon, LogoutIcon, ShieldIcon, UserIcon, CheckIcon, Spinner } from "@/components/Icons";
 import { Modal } from "@/components/Modal";
 import { Rings } from "@/components/Rings";
 import { useSession } from "@/components/SessionProvider";
@@ -152,7 +152,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
             disabled={busy}
             className="inline-flex min-h-12 items-center justify-center rounded-btn bg-error px-5 text-base font-medium text-white disabled:opacity-60"
           >
-            {busy ? "…" : a.signOut}
+            {busy ? <Spinner /> : a.signOut}
           </button>
         </div>
       </Modal>
