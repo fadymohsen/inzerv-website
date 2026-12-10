@@ -24,7 +24,7 @@ export function AccountGate({
   if (status === "loading") return <div className="min-h-[50vh]" aria-busy="true" />;
   if (status === "anonymous" || !user) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20 text-center">
+      <div className="mx-auto max-w-md px-5 py-20 pb-28 text-center">
         <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.account.title}</h1>
         <p className="mt-4 text-ink-muted">{t.account.signInPrompt}</p>
         <Link href={`/${locale}/signin?next=${next}`} className={buttonClass("primary", "mt-8 w-full")}>
