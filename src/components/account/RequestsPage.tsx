@@ -19,7 +19,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
   const r = t.account.requests;
 
   return (
-    <div className="bg-bg-light pb-32">
+    <div className="bg-bg-light pb-48">
       <div className="mx-auto max-w-2xl px-5 pt-6 lg:pt-10">
         <Link
           href={`/${locale}/account`}
