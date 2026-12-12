@@ -172,7 +172,7 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
       {visible.length === 0 ? (
         <p className="py-8 text-center text-sm text-ink-muted">{t.empty}</p>
       ) : (
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="mt-4 mb-16 flex flex-col gap-3">
           {visible.map((r) => (
             <RequestCard key={r.id} r={r} locale={locale} t={t} onReload={load} onCancelSuccess={showToast} />
           ))}
