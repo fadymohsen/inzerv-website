@@ -657,8 +657,8 @@ export function CheckoutFlow({
     return { min, max: m[2] ? Number(m[2]) : min };
   })();
   const authDays = extraAuth ? 1 : 0;
-  const deliveryDaysMin = wantsDelivery && destination?.minDays ? Number(destination.minDays) : 0;
-  const deliveryDaysMax = wantsDelivery && destination ? Number(destination.maxDays ?? destination.minDays ?? 0) : 0;
+  const deliveryDaysMin = wantsDelivery && destination ? Number(destination.minDays || destination.maxDays || 0) : 0;
+  const deliveryDaysMax = wantsDelivery && destination ? Number(destination.maxDays || destination.minDays || 0) : 0;
   const totalDaysMin = parsedProc.min + authDays + deliveryDaysMin;
   const totalDaysMax = parsedProc.max + authDays + deliveryDaysMax;
   const fmtDays = (a: number, b: number) => {
@@ -790,6 +790,21 @@ export function CheckoutFlow({
       if (!delivery.recipientName.trim()) next.recipientName = t.errors.required;
       else if (!isValidFullName(delivery.recipientName, 2)) next.recipientName = t.errors.fullName;
       if (!delivery.recipientPhone.trim()) next.recipientPhone = t.errors.required;
+      else if (countryCode === "EG" || recipientPhoneCountry === "EG") {
+        const cleanEg = delivery.recipientPhone.trim().replace(/[\s\-()]/g, "");
+        const egLocal = cleanEg.startsWith("+20")
+          ? cleanEg.slice(3)
+          : cleanEg.startsWith("20") && cleanEg.length === 12
+            ? cleanEg.slice(2)
+            : cleanEg.startsWith("0")
+              ? cleanEg.slice(1)
+              : cleanEg;
+        if (!/^1[0125]\d{8}$/.test(egLocal)) {
+          next.recipientPhone = locale === "ar"
+            ? "أدخل رقم موبايل مصري صحيح مكوّن من ١١ رقمًا ويبدأ بـ 010 أو 011 أو 012 أو 015 (يمكن كتابة +2 قبله)."
+            : "Enter a valid 11-digit Egyptian mobile number starting with 010, 011, 012, or 015 (optional +2 prefix).";
+        }
+      }
       else if (!isPhoneLengthValid(delivery.recipientPhone, recipientPhoneCountry)) next.recipientPhone = t.errors.phoneInvalid;
       if (restrictByCity) {
         /* city already checked against the allowed list */
@@ -1209,7 +1224,11 @@ export function CheckoutFlow({
             <Select
               id={id}
               value={values[f.keyName] ?? ""}
-              placeholder={t.details.choose}
+              placeholder={
+                isRelationshipField(f.keyName)
+                  ? (locale === "ar" ? "اختار صلة قرابتك بصاحب الوثيقة" : "Select your relationship to the document holder")
+                  : t.details.choose
+              }
               options={[
                 ...(f.options ?? []),
                 ...(serviceType === "passport" && f.keyName === "holder_category"
@@ -1457,7 +1476,6 @@ export function CheckoutFlow({
             {relationshipField && (
               <div className="flex flex-col gap-2">
                 {renderField(relationshipField)}
-                {requestFor === "another_person" && <p className="text-sm text-ink-muted">{t.rules.kinshipHint}</p>}
               </div>
             )}
 
@@ -2244,7 +2262,7 @@ export function CheckoutFlow({
                   )}
                   {wantsDelivery && deliveryDaysMin > 0 && (
                     <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3">
-                      <dt className="text-sm text-ink-muted">{locale === "ar" ? "التوصيل" : "Delivery"}</dt>
+                      <dt className="text-sm text-ink-muted">{locale === "ar" ? "مدة التوصيل المتوقعة" : "Estimated delivery time"}</dt>
                       <dd className="font-medium">{fmtDays(deliveryDaysMin, deliveryDaysMax)}</dd>
                     </div>
                   )}
@@ -2432,7 +2450,7 @@ export function CheckoutFlow({
                   )}
                   {wantsDelivery && deliveryDaysMin > 0 && (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-ink-muted">{locale === "ar" ? "التوصيل" : "Delivery"}</dt>
+                      <dt className="text-ink-muted">{locale === "ar" ? "مدة التوصيل المتوقعة" : "Estimated delivery time"}</dt>
                       <dd className="font-medium">{fmtDays(deliveryDaysMin, deliveryDaysMax)}</dd>
                     </div>
                   )}

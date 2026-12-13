@@ -349,7 +349,7 @@ function DetailPanel({ detail, locale, t }: { detail: RequestDetail; locale: Loc
         <div className="rounded-btn border border-orange-300 bg-orange-50 px-4 py-3">
           <p className="text-xs font-semibold text-orange-800">{d.actionRequired}</p>
           {detail.actionRequiredMessage && (
-            <p className="mt-1 text-sm text-orange-700">{detail.actionRequiredMessage}</p>
+            <p className="mt-1 whitespace-pre-line text-sm text-orange-700">{detail.actionRequiredMessage}</p>
           )}
           <Link
             href={`/${locale}/contact?topic=${encodeURIComponent(locale === "ar" ? "بخصوص طلب قائم" : "Regarding an Existing Order")}&ref=${encodeURIComponent(detail.referenceNumber)}`}
@@ -462,7 +462,7 @@ function Timeline({ history, locale, statusLabels }: { history: StatusHistoryEnt
 
             <p className={`text-sm font-semibold ${isLast ? "text-navy" : "text-ink-muted"}`}>{label}</p>
             <p className="mt-0.5 text-xs text-ink-muted">{time}</p>
-            {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
+            {note && <p className="mt-1 whitespace-pre-line text-sm text-ink-muted">{note}</p>}
           </li>
         );
       })}
