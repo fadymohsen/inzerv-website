@@ -2512,7 +2512,7 @@ export function CheckoutFlow({
               )}
               {extraTranslation && translationLang && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-ink-muted">{t.details.translation} ({extras.languages.find((l) => l.value === translationLang)?.label})</dt>
+                  <dt className="text-ink-muted">{t.details.translation}</dt>
                   <dd className="tabular font-medium">{money(translationFee, locale)}</dd>
                 </div>
               )}
