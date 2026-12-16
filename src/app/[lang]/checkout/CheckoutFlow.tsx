@@ -644,8 +644,8 @@ export function CheckoutFlow({
   const deliveryFee = wantsDelivery ? (destination?.deliveryFee ?? 0) : 0;
   const effectiveAuthPrice = service?.authPrice != null ? Number(service.authPrice) : extras.authPrice;
   const effectiveTranslationPrice = service?.translationPrice != null ? Number(service.translationPrice) : extras.translationPrice;
-  const authFee = extraAuth ? effectiveAuthPrice : 0;
-  const translationFee = extraTranslation && translationLang ? effectiveTranslationPrice : 0;
+  const authFee = extraAuth ? effectiveAuthPrice * copies : 0;
+  const translationFee = extraTranslation && translationLang ? effectiveTranslationPrice * copies : 0;
   const extrasFee = authFee + translationFee;
   const total = serviceFee + deliveryFee + extrasFee;
 
@@ -1561,14 +1561,14 @@ export function CheckoutFlow({
                   <input type="checkbox" checked={extraAuth} onChange={(e) => setExtraAuth(e.target.checked)} className="size-4 accent-navy" />
                   {t.details.authentication}
                 </span>
-                <span dir="ltr" className="text-sm font-semibold text-navy">{effectiveAuthPrice.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
+                <span dir="ltr" className="text-sm font-semibold text-navy">{(effectiveAuthPrice * copies).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
               </label>
               <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraTranslation ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
                   <input type="checkbox" checked={extraTranslation} onChange={(e) => { setExtraTranslation(e.target.checked); if (!e.target.checked) { setTranslationLang(""); setFiles((prev) => { const n = { ...prev }; delete n[TRANSLATION_PASSPORT_DOC.keyName]; delete n[TRANSLATION_PASSPORT_HUSBAND_DOC.keyName]; delete n[TRANSLATION_PASSPORT_WIFE_DOC.keyName]; return n; }); } }} className="size-4 accent-navy" />
                   {t.details.translation}
                 </span>
-                <span dir="ltr" className="text-sm font-semibold text-navy">{effectiveTranslationPrice.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
+                <span dir="ltr" className="text-sm font-semibold text-navy">{(effectiveTranslationPrice * copies).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
               </label>
               {extraTranslation && (
                 <Field id="d-lang" label={t.details.selectLanguage} error={errors.translationLang} required>
