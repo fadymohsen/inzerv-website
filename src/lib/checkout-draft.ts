@@ -14,6 +14,8 @@ export type CheckoutDraft = {
   extraAuth: boolean;
   extraTranslation: boolean;
   translationLang: string;
+  authCopies?: number;
+  translationLangs?: string[];
   values: Record<string, string>;
   otherText: Record<string, string>;
   fieldPhoneCountries: Record<string, string>;
