@@ -49,7 +49,7 @@ export const en = {
     explore: "Explore",
     legal: "Legal",
     contactTitle: "Contact",
-    address: "8 Green Towers Compound, Smouha, Alexandria, Egypt",
+    address: "Shop 5, Ground Floor, Tower 8, Green Towers, Sidi Gaber, Smouha, Alexandria",
     mobile: "Mobile",
     landline: "Landline",
     rights: "Inzerv for Digital Marketing Services and Brokerage. All rights reserved.",
