@@ -1457,7 +1457,6 @@ export function CheckoutFlow({
             {relationshipField && (
               <div className="flex flex-col gap-2">
                 {renderField(relationshipField)}
-                {requestFor === "another_person" && <p className="text-sm text-ink-muted">{t.rules.kinshipHint}</p>}
               </div>
             )}
 
