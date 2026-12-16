@@ -329,9 +329,8 @@ export function CheckoutFlow({
       setRequestFor("myself");
       setResidence({ country: "", city: "" });
       setCopies(1);
-      setExtraAuth(false);
-      setExtraTranslation(false);
-      setTranslationLang("");
+      setAuthCopies(0);
+      setTranslationLangs([]);
       setDeliveryCountry("");
       setDeliveryChoice("");
       setDelivery({ destinationId: "", recipientName: "", recipientPhone: "", city: "", governorate: "", address: "" });
@@ -355,9 +354,12 @@ export function CheckoutFlow({
     else if (!canOrderOther(sv)) setRequestFor("myself");
   }, [serviceType, services]);
   const [copies, setCopies] = useState(1);
-  const [extraAuth, setExtraAuth] = useState(false);
-  const [extraTranslation, setExtraTranslation] = useState(false);
-  const [translationLang, setTranslationLang] = useState("");
+  const [authCopies, setAuthCopies] = useState(0);
+  const [translationLangs, setTranslationLangs] = useState<string[]>([]);
+  // Derived for backward-compat with the rest of the component
+  const extraAuth = authCopies > 0;
+  const extraTranslation = translationLangs.length > 0;
+  const translationLang = translationLangs[0] ?? "";
   const [values, setValues] = useState<Record<string, string>>({});
   const [otherText, setOtherText] = useState<Record<string, string>>({});
   const [fieldPhoneCountries, setFieldPhoneCountries] = useState<Record<string, CountryCode>>({});
@@ -572,6 +574,12 @@ export function CheckoutFlow({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveDocs]);
 
+  // Trim auth/translation extras when the user lowers the copy count
+  useEffect(() => {
+    setAuthCopies(prev => prev > copies ? copies : prev);
+    setTranslationLangs(prev => prev.length > copies ? prev.slice(0, copies) : prev);
+  }, [copies]);
+
   // Where this service may be used / delivered (admin console)
   const residenceRule = service?.residenceRule?.length ? service.residenceRule : null;
   const residenceEntry = residenceRule?.find((r) => r.code === residence.country);
@@ -644,8 +652,8 @@ export function CheckoutFlow({
   const deliveryFee = wantsDelivery ? (destination?.deliveryFee ?? 0) : 0;
   const effectiveAuthPrice = service?.authPrice != null ? Number(service.authPrice) : extras.authPrice;
   const effectiveTranslationPrice = service?.translationPrice != null ? Number(service.translationPrice) : extras.translationPrice;
-  const authFee = extraAuth ? effectiveAuthPrice * copies : 0;
-  const translationFee = extraTranslation && translationLang ? effectiveTranslationPrice * copies : 0;
+  const authFee = authCopies * effectiveAuthPrice;
+  const translationFee = translationLangs.filter(Boolean).length * effectiveTranslationPrice;
   const extrasFee = authFee + translationFee;
   const total = serviceFee + deliveryFee + extrasFee;
 
@@ -694,7 +702,7 @@ export function CheckoutFlow({
     if (key === "details") {
       if (!service) next.service = t.errors.select;
       if (!Number.isInteger(copies) || copies < 1 || copies > 19) next.copies = t.errors.required;
-      if (extraTranslation && !translationLang) next.translationLang = t.errors.select;
+      if (translationLangs.length > 0 && translationLangs.some(l => !l)) next.translationLang = t.errors.select;
       if (openResidence) {
         if (!residence.country) next.residenceCountry = t.errors.select;
       } else if (residenceRule) {
@@ -914,8 +922,11 @@ export function CheckoutFlow({
                 else if (f.fieldType === "select" && isOtherOption(raw) && otherText[f.keyName]?.trim()) value = otherText[f.keyName].trim();
                 return { fieldKey: f.keyName, value };
               }),
-            ...(extraAuth ? [{ fieldKey: "extra_authentication", value: "yes" }] : []),
-            ...(extraTranslation && translationLang ? [{ fieldKey: "extra_translation", value: translationLang }] : []),
+            ...(authCopies > 0 ? [
+              { fieldKey: "extra_authentication", value: "yes" },
+              ...(copies > 1 ? [{ fieldKey: "extra_authentication_copies", value: String(authCopies) }] : []),
+            ] : []),
+            ...translationLangs.flatMap((lang, i) => lang ? [{ fieldKey: i === 0 ? "extra_translation" : `extra_translation_${i + 1}`, value: lang }] : []),
             ...(showHardcodedEgyptRelative
               ? [
                   ...(iAmTheRelative ? [{ fieldKey: "egypt_relative_is_applicant", value: "true" }] : [
@@ -1067,9 +1078,8 @@ export function CheckoutFlow({
     setServiceType(d.serviceType);
     setRequestFor(d.requestFor);
     setCopies(d.copies);
-    setExtraAuth(d.extraAuth);
-    setExtraTranslation(d.extraTranslation);
-    setTranslationLang(d.translationLang);
+    setAuthCopies(d.authCopies ?? (d.extraAuth ? d.copies : 0));
+    setTranslationLangs(d.translationLangs ?? (d.extraTranslation && d.translationLang ? [d.translationLang] : []));
     setValues(d.values);
     setOtherText(d.otherText);
     setFieldPhoneCountries(d.fieldPhoneCountries as Record<string, CountryCode>);
@@ -1135,6 +1145,8 @@ export function CheckoutFlow({
       extraAuth,
       extraTranslation,
       translationLang,
+      authCopies,
+      translationLangs,
       values,
       otherText,
       fieldPhoneCountries,
@@ -1555,34 +1567,104 @@ export function CheckoutFlow({
             {/* Extras — hidden for services that don't support them */}
             {serviceType !== "passport" && <fieldset className="flex min-w-0 w-full flex-col gap-4 border-t border-line pt-7">
               <legend className="mb-1 text-lg font-semibold">{t.details.extras}</legend>
+
+              {/* ── توثيق الخارجية ── */}
               <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraAuth ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
-                  <input type="checkbox" checked={extraAuth} onChange={(e) => setExtraAuth(e.target.checked)} className="size-4 accent-navy" />
+                  <input type="checkbox" checked={extraAuth} onChange={(e) => setAuthCopies(e.target.checked ? copies : 0)} className="size-4 accent-navy" />
                   {t.details.authentication}
                 </span>
-                <span dir="ltr" className="text-sm font-semibold text-navy">{(effectiveAuthPrice * copies).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
+                <span dir="ltr" className="text-sm font-semibold text-navy">
+                  {(effectiveAuthPrice * (authCopies > 0 ? authCopies : copies)).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
+                </span>
               </label>
+              {extraAuth && copies > 1 && (
+                <div className="flex items-center justify-between gap-3 rounded-btn border border-navy/20 bg-bg-light px-4 py-3">
+                  <span className="text-sm text-ink-muted">
+                    {locale === "ar" ? "عدد النسخ المطلوب توثيقها" : "Copies to authenticate"}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button type="button" onClick={() => setAuthCopies(n => Math.max(1, n - 1))} disabled={authCopies <= 1}
+                      className="flex size-7 items-center justify-center rounded-full border border-navy text-navy transition-opacity disabled:opacity-30">−</button>
+                    <span className="min-w-[3rem] text-center text-sm font-semibold tabular-nums">
+                      {locale === "ar" ? `${authCopies} / ${copies}` : `${authCopies} / ${copies}`}
+                    </span>
+                    <button type="button" onClick={() => setAuthCopies(n => Math.min(copies, n + 1))} disabled={authCopies >= copies}
+                      className="flex size-7 items-center justify-center rounded-full border border-navy text-navy transition-opacity disabled:opacity-30">+</button>
+                  </div>
+                </div>
+              )}
+
+              {/* ── الترجمة ── */}
               <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraTranslation ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
-                  <input type="checkbox" checked={extraTranslation} onChange={(e) => { setExtraTranslation(e.target.checked); if (!e.target.checked) { setTranslationLang(""); setFiles((prev) => { const n = { ...prev }; delete n[TRANSLATION_PASSPORT_DOC.keyName]; delete n[TRANSLATION_PASSPORT_HUSBAND_DOC.keyName]; delete n[TRANSLATION_PASSPORT_WIFE_DOC.keyName]; return n; }); } }} className="size-4 accent-navy" />
+                  <input type="checkbox" checked={extraTranslation} onChange={(e) => {
+                    if (e.target.checked) {
+                      setTranslationLangs([""]);
+                    } else {
+                      setTranslationLangs([]);
+                      setFiles((prev) => { const n = { ...prev }; delete n[TRANSLATION_PASSPORT_DOC.keyName]; delete n[TRANSLATION_PASSPORT_HUSBAND_DOC.keyName]; delete n[TRANSLATION_PASSPORT_WIFE_DOC.keyName]; return n; });
+                    }
+                  }} className="size-4 accent-navy" />
                   {t.details.translation}
                 </span>
-                <span dir="ltr" className="text-sm font-semibold text-navy">{(effectiveTranslationPrice * copies).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}</span>
+                <span dir="ltr" className="text-sm font-semibold text-navy">
+                  {(effectiveTranslationPrice * Math.max(1, translationLangs.length)).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
+                </span>
               </label>
-              {extraTranslation && (
+              {extraTranslation && (copies === 1 ? (
                 <Field id="d-lang" label={t.details.selectLanguage} error={errors.translationLang} required>
                   <Select
                     id="d-lang"
-                    value={translationLang}
+                    value={translationLangs[0] ?? ""}
                     placeholder={t.details.selectLanguage}
                     options={extras.languages.map((l) => ({ value: l.value, label: l.label }))}
-                    onChange={setTranslationLang}
+                    onChange={(v) => setTranslationLangs([v])}
                     searchable
                     aria-invalid={!!errors.translationLang}
                     aria-describedby={describedBy("d-lang", !!errors.translationLang, false)}
                   />
                 </Field>
-              )}
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {translationLangs.map((lang, i) => (
+                    <div key={i} className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <Field
+                          id={`d-lang-${i}`}
+                          label={locale === "ar" ? `نسخة ${i + 1}` : `Copy ${i + 1}`}
+                          error={errors.translationLang && !lang ? errors.translationLang : undefined}
+                          required
+                        >
+                          <Select
+                            id={`d-lang-${i}`}
+                            value={lang}
+                            placeholder={t.details.selectLanguage}
+                            options={extras.languages.map((l) => ({ value: l.value, label: l.label }))}
+                            onChange={(v) => setTranslationLangs(prev => prev.map((l, j) => j === i ? v : l))}
+                            searchable
+                            aria-invalid={!!errors.translationLang && !lang}
+                          />
+                        </Field>
+                      </div>
+                      {translationLangs.length > 1 && (
+                        <button type="button"
+                          onClick={() => setTranslationLangs(prev => prev.filter((_, j) => j !== i))}
+                          className="mb-1 pb-2 text-sm text-red-500 hover:underline">
+                          {locale === "ar" ? "حذف" : "Remove"}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {translationLangs.length < copies && (
+                    <button type="button"
+                      onClick={() => setTranslationLangs(prev => [...prev, ""])}
+                      className="self-start text-sm font-medium text-navy hover:underline">
+                      + {locale === "ar" ? "أضف نسخة أخرى" : "Add another copy"}
+                    </button>
+                  )}
+                </div>
+              ))}
             </fieldset>}
 
             {otherFields.length > 0 && serviceType === "copy_of_criminal_record_certificate" ? (() => {
@@ -2160,10 +2242,17 @@ export function CheckoutFlow({
                 <div className="border-t border-line px-5 py-3">
                   <dt className="text-sm text-ink-muted">{t.details.extras}</dt>
                   <dd className="mt-1 flex flex-col gap-1 font-medium">
-                    {extraAuth && <span>{t.details.authentication}</span>}
-                    {extraTranslation && translationLang && (
-                      <span>{t.details.translation}: {extras.languages.find((l) => l.value === translationLang)?.label}</span>
+                    {extraAuth && (
+                      <span>
+                        {t.details.authentication}
+                        {copies > 1 ? ` (${authCopies} ${locale === "ar" ? `من ${copies}` : `of ${copies}`})` : ""}
+                      </span>
                     )}
+                    {translationLangs.filter(Boolean).map((lang, i) => (
+                      <span key={i}>
+                        {t.details.translation}{copies > 1 ? ` — ${locale === "ar" ? `نسخة ${i + 1}` : `copy ${i + 1}`}` : ""}: {extras.languages.find((l) => l.value === lang)?.label}
+                      </span>
+                    ))}
                   </dd>
                 </div>
               )}
