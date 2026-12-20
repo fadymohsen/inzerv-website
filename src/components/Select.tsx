@@ -36,6 +36,21 @@ export function Select({
   const searchRef = useRef<HTMLInputElement>(null);
   const selected = options.find((o) => o.value === value);
 
+  // Single-option: auto-select and render as a read-only pre-filled field.
+  useEffect(() => {
+    if (options.length === 1 && value !== options[0].value) {
+      onChange(options[0].value);
+    }
+  }, [options, value, onChange]);
+
+  if (options.length === 1) {
+    return (
+      <div id={id} className="flex min-h-12 w-full items-center rounded-btn border border-line bg-bg-light px-4 text-navy">
+        {options[0].label}
+      </div>
+    );
+  }
+
   const close = useCallback(() => setOpen(false), []);
   const toggle = useCallback(() => {
     setOpen((o) => !o);
