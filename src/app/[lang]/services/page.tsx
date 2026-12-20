@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/PageHero";
-import { CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
+import { ArrowIcon, CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { ServiceGrid, type CardData } from "@/components/ServiceGrid";
-import { getCatalog } from "@/lib/catalog";
+import { getCatalog, getLimousineCategories } from "@/lib/catalog";
 import { WHATSAPP_CONTACTS } from "@/lib/config";
-import { getDictionary, money } from "@/lib/dictionaries";
+import { getDictionary, fmt, money } from "@/lib/dictionaries";
 import { serviceNotices } from "@/lib/service-rules";
 import { processingTime, serviceDescription, serviceName } from "@/lib/format";
 import { hasLocale } from "@/lib/i18n";
-import type { GovService } from "@/lib/types";
+import type { GovService, LimousineCategory } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">): Promise<Metadata> {
   const { lang } = await params;
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
   };
 }
 
-const categoryIcons = [HomeIcon, CarIcon, HeartIcon];
+const categoryIcons = [HomeIcon, HeartIcon];
 
 
 function labels(s: GovService, lang: "en" | "ar") {
@@ -59,6 +59,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
   const { services, extras, live } = await getCatalog();
+  const limousineCategories = await getLimousineCategories();
 
   return (
     <>
@@ -116,6 +117,62 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         </div>
       </section>
 
+
+      {/* Limousine & Transportation — live section */}
+      <section className="bg-bg-light">
+        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
+          <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:mb-14">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-turquoise/40 bg-turquoise/10 px-4 py-1.5 text-sm font-medium text-turquoise">
+                <span className="size-2 animate-pulse rounded-full bg-turquoise" />
+                {t.common.live}
+              </span>
+              <h2 className="mt-4 text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] rtl:leading-snug">
+                {t.services.limousineTitle}
+              </h2>
+              <p className="mt-3 max-w-[52ch] text-ink-muted">{t.services.limousineSub}</p>
+            </div>
+            <a
+              href={`/${lang}/limousine`}
+              className="inline-flex shrink-0 items-center gap-2 font-medium text-navy underline decoration-turquoise decoration-2 underline-offset-8"
+            >
+              {t.services.limousineLearnMore}
+              <ArrowIcon size={18} />
+            </a>
+          </div>
+
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {limousineCategories.slice(0, 3).map((c: LimousineCategory) => (
+              <li key={c.slug} className="flex flex-col gap-4 rounded-2xl border border-navy/10 bg-white p-6">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-turquoise/15 text-turquoise">
+                  <CarIcon size={22} />
+                </span>
+                <div>
+                  <p className="font-semibold leading-snug">{lang === "ar" ? c.nameAr : c.nameEn}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                    {lang === "ar" ? (c.useCaseAr ?? c.descriptionAr) : (c.useCaseEn ?? c.descriptionEn)}
+                  </p>
+                </div>
+                <p className="text-xs text-ink-muted">
+                  {fmt(t.limousine.passengerLabel, { n: c.maxPassengers })}
+                  {" · "}
+                  {fmt(t.limousine.largeBagLabel, { n: c.maxLargeBags })}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex justify-start">
+            <a
+              href={`/${lang}/limousine`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-btn border border-navy/20 px-6 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+            >
+              {t.services.limousineLearnMore}
+              <ArrowIcon size={18} />
+            </a>
+          </div>
+        </div>
+      </section>
 
       <section className="relative overflow-hidden bg-navy text-white">
         <div aria-hidden className="pointer-events-none absolute -end-[18rem] top-1/2 w-[56rem] -translate-y-1/2 opacity-60">

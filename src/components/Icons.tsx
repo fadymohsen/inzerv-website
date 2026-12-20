@@ -192,6 +192,31 @@ export const MapPinIcon = (p: P) => (
   </Svg>
 );
 
+export const PlaneIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M22 16.01V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-.99" />
+    <path d="M12 2L2 7l3.5 2L12 6l6.5 3L22 7z" />
+    <path d="M2 7v10M22 7v10M7 9v8M17 9v8M12 6v13" />
+  </Svg>
+);
+
+export const UsersIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+  </Svg>
+);
+
+export const BriefcaseIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="2" y="7" width="20" height="14" rx="2" />
+    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+    <line x1="12" y1="12" x2="12" y2="16" />
+    <line x1="10" y1="14" x2="14" y2="14" />
+  </Svg>
+);
+
 export const LogoutIcon = (p: P) => (
   <Svg {...p} className={`rtl:-scale-x-100 ${p.className ?? ""}`}>
     <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
