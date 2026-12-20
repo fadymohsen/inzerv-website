@@ -199,7 +199,7 @@ export const en = {
   services: {
     title: "Services",
     metaTitle: "Egyptian Government Documents & Services",
-    sub: "Government Documents and Airport Reception & Limousine are live. More categories are on the way, each under the same account.",
+    sub: "Government Documents is live. More categories are on the way, each under the same account.",
     liveNote: "",
     staleNote:
       "The live price list could not be reached just now. These amounts may be out of date; the exact total is always shown at checkout.",
@@ -218,55 +218,9 @@ export const en = {
     comingSub: "These categories are planned. None of them can be ordered yet.",
     categories: [
       { name: "Real Estate", text: "Brokerage support for buying and investing." },
+      { name: "Limousine & Transportation", text: "Scheduled rides and reliable transport." },
       { name: "Healthcare", text: "Access to medical services." },
     ],
-
-    limousineTitle: "Airport Reception & Limousine",
-    limousineSub: "Professional chauffeur-driven transfers for city trips, intercity routes and all airport runs.",
-    limousineBookCta: "Book via WhatsApp",
-    limousineLearnMore: "View categories",
-  },
-
-  limousine: {
-    metaTitle: "Airport Reception & Limousine | Inzerv",
-    metaDescription: "Book professional chauffeur-driven transfers in Egypt — airport reception, within-city rides, intercity trips and VIP transport. Vehicle categories with upfront capacity information.",
-    heroTitle: "Airport Reception &",
-    heroTitleAccent: "Limousine Service",
-    heroSub: "Professional chauffeur-driven transfers for every trip type — airport pickup or drop-off, within-city rides and intercity routes. Book via WhatsApp and our team will confirm your vehicle.",
-    heroCta: "Book via WhatsApp",
-
-    tripTypesTitle: "Every trip, one booking",
-    tripTypes: [
-      {
-        name: "Airport Pickup",
-        text: "Meet and greet at arrivals. We monitor your flight and wait for you at the terminal.",
-      },
-      {
-        name: "Airport Drop-off",
-        text: "On-time departure transfer to any Egyptian airport, with luggage assistance.",
-      },
-      {
-        name: "Within-City",
-        text: "Comfortable, professional rides anywhere inside the city — meetings, events, hotels.",
-      },
-      {
-        name: "Intercity",
-        text: "Long-distance transfers between Egyptian cities in a vehicle suited to your group.",
-      },
-    ],
-
-    galleryTitle: "Vehicle categories",
-    gallerySub: "Categories are illustrative. Suitable vehicles with real availability are confirmed when you book.",
-    passengerLabel: "Up to {n} passengers",
-    largeBagLabel: "{n} large bags",
-    smallBagLabel: "{n} small bags",
-
-    bookTitle: "Ready to book?",
-    bookSub: "Send us your trip details on WhatsApp and our team will confirm availability, vehicle and price.",
-    bookCta: "Book via WhatsApp",
-    bookNote: "Available 9 AM – 9 PM Cairo time",
-
-    airportNotice: "For airport pickups, share your flight number and we will monitor arrival time.",
   },
 
   about: {

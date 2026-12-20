@@ -106,19 +106,3 @@ export type AuthUser = {
   firstName: string;
   lastName: string;
 };
-
-export type LimousineCategory = {
-  id: string;
-  slug: string;
-  nameEn: string;
-  nameAr: string;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-  maxPassengers: number;
-  maxLargeBags: number;
-  maxSmallBags: number;
-  imageUrl: string | null;
-  useCaseEn: string | null;
-  useCaseAr: string | null;
-  sortOrder: number;
-};

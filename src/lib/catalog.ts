@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { Catalog, DeliveryDestination, ExtrasConfig, GovService, LimousineCategory } from "./types";
+import type { Catalog, DeliveryDestination, ExtrasConfig, GovService } from "./types";
 
 import { API_URL } from "./config";
 
@@ -104,96 +104,6 @@ const fallbackExtras: ExtrasConfig = {
   ],
   whatsappNumber: "",
 };
-
-const fallbackLimousineCategories: LimousineCategory[] = [
-  {
-    id: "",
-    slug: "economy_sedan",
-    nameEn: "Economy Sedan",
-    nameAr: "سيدان اقتصادي",
-    descriptionEn: "Comfortable and affordable for everyday city trips and airport transfers.",
-    descriptionAr: "مريح وبأسعار معقولة للتنقلات اليومية ورحلات المطار.",
-    maxPassengers: 3,
-    maxLargeBags: 2,
-    maxSmallBags: 2,
-    imageUrl: null,
-    useCaseEn: "City trips · Airport transfers",
-    useCaseAr: "تنقلات داخل المدينة · المطار",
-    sortOrder: 1,
-  },
-  {
-    id: "",
-    slug: "business_sedan",
-    nameEn: "Business Sedan",
-    nameAr: "سيدان بيزنس",
-    descriptionEn: "Premium executive sedan for business travel and VIP airport reception.",
-    descriptionAr: "سيدان تنفيذي فاخر لرحلات الأعمال واستقبال كبار الشخصيات.",
-    maxPassengers: 3,
-    maxLargeBags: 2,
-    maxSmallBags: 2,
-    imageUrl: null,
-    useCaseEn: "Business travel · VIP airport reception",
-    useCaseAr: "سفر الأعمال · استقبال كبار الشخصيات",
-    sortOrder: 2,
-  },
-  {
-    id: "",
-    slug: "standard_suv",
-    nameEn: "Standard SUV",
-    nameAr: "SUV عادي",
-    descriptionEn: "Spacious SUV for families and groups with extra luggage.",
-    descriptionAr: "SUV واسع للعائلات والمجموعات مع أمتعة إضافية.",
-    maxPassengers: 5,
-    maxLargeBags: 3,
-    maxSmallBags: 3,
-    imageUrl: null,
-    useCaseEn: "Families · Groups · Intercity",
-    useCaseAr: "العائلات · المجموعات · بين المدن",
-    sortOrder: 3,
-  },
-  {
-    id: "",
-    slug: "business_suv",
-    nameEn: "Business SUV",
-    nameAr: "SUV بيزنس",
-    descriptionEn: "Luxury full-size SUV for executive travel and group VIP transfers.",
-    descriptionAr: "SUV فاخر بالحجم الكامل لرحلات الأعمال ونقل كبار الشخصيات.",
-    maxPassengers: 6,
-    maxLargeBags: 4,
-    maxSmallBags: 4,
-    imageUrl: null,
-    useCaseEn: "Executive groups · VIP transfers",
-    useCaseAr: "مجموعات تنفيذية · نقل كبار الشخصيات",
-    sortOrder: 4,
-  },
-  {
-    id: "",
-    slug: "van_sprinter",
-    nameEn: "Van / Sprinter",
-    nameAr: "ميني باص / سبرينتر",
-    descriptionEn: "High-capacity van for large groups, delegations and corporate team transfers.",
-    descriptionAr: "سيارة ميني باص للمجموعات الكبيرة والوفود ونقل فرق الشركات.",
-    maxPassengers: 9,
-    maxLargeBags: 7,
-    maxSmallBags: 7,
-    imageUrl: null,
-    useCaseEn: "Large groups · Delegations · Corporate",
-    useCaseAr: "مجموعات كبيرة · وفود · شركات",
-    sortOrder: 5,
-  },
-];
-
-export async function getLimousineCategories(): Promise<LimousineCategory[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("limousine");
-
-  try {
-    return await getJson<LimousineCategory[]>("/limousine/categories");
-  } catch {
-    return fallbackLimousineCategories;
-  }
-}
 
 export async function getCatalog(): Promise<Catalog> {
   "use cache";
