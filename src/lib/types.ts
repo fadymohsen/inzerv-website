@@ -64,6 +64,10 @@ export type GovService = {
   pickupNoteAr?: string | null;
   /** null/undefined = unlimited copies. 1 = hide copies selector, lock to 1. */
   maxCopies?: number | null;
+  /** When false, the translation extra is hidden in the checkout and excluded from the total. */
+  allowTranslation?: boolean;
+  /** When false, the notarization/authentication extra is hidden in the checkout and excluded from the total. */
+  allowDocumentation?: boolean;
   fields: ServiceField[];
   requiredDocuments: ServiceDocument[];
 };
