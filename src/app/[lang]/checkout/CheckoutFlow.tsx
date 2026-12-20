@@ -1632,7 +1632,7 @@ export function CheckoutFlow({
                 <span dir="ltr" className="text-sm font-semibold text-navy">
                   {(effectiveTranslationPrice * Math.max(1, translationLangs.length)).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
                 </span>
-              </label>
+              </label>}
               {showTranslationExtra && extraTranslation && (copies === 1 ? (
                 <Field id="d-lang" label={t.details.selectLanguage} error={errors.translationLang} required>
                   <Select
