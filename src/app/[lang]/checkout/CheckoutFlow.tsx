@@ -650,10 +650,12 @@ export function CheckoutFlow({
   })();
   const serviceFee = unitPrice * copies;
   const deliveryFee = wantsDelivery ? (destination?.deliveryFee ?? 0) : 0;
+  const showAuthExtra = service?.allowDocumentation !== false;
+  const showTranslationExtra = service?.allowTranslation !== false;
   const effectiveAuthPrice = service?.authPrice != null ? Number(service.authPrice) : extras.authPrice;
   const effectiveTranslationPrice = service?.translationPrice != null ? Number(service.translationPrice) : extras.translationPrice;
-  const authFee = authCopies * effectiveAuthPrice;
-  const translationFee = translationLangs.filter(Boolean).length * effectiveTranslationPrice;
+  const authFee = showAuthExtra ? authCopies * effectiveAuthPrice : 0;
+  const translationFee = showTranslationExtra ? translationLangs.filter(Boolean).length * effectiveTranslationPrice : 0;
   const extrasFee = authFee + translationFee;
   const total = serviceFee + deliveryFee + extrasFee;
 
@@ -1565,11 +1567,11 @@ export function CheckoutFlow({
             )}
 
             {/* Extras — hidden for services that don't support them */}
-            {serviceType !== "passport" && <fieldset className="flex min-w-0 w-full flex-col gap-4 border-t border-line pt-7">
+            {serviceType !== "passport" && (showAuthExtra || showTranslationExtra) && <fieldset className="flex min-w-0 w-full flex-col gap-4 border-t border-line pt-7">
               <legend className="mb-1 text-lg font-semibold">{t.details.extras}</legend>
 
               {/* ── توثيق الخارجية ── */}
-              <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraAuth ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
+              {showAuthExtra && <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraAuth ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
                   <input type="checkbox" checked={extraAuth} onChange={(e) => setAuthCopies(e.target.checked ? copies : 0)} className="size-4 accent-navy" />
                   {t.details.authentication}
@@ -1577,8 +1579,8 @@ export function CheckoutFlow({
                 <span dir="ltr" className="text-sm font-semibold text-navy">
                   {(effectiveAuthPrice * (authCopies > 0 ? authCopies : copies)).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
                 </span>
-              </label>
-              {extraAuth && copies > 1 && (
+              </label>}
+              {showAuthExtra && extraAuth && copies > 1 && (
                 <div className="flex items-center justify-between gap-3 rounded-btn border border-navy/20 bg-bg-light px-4 py-3">
                   <span className="text-sm text-ink-muted">
                     {locale === "ar" ? "عدد النسخ المطلوب توثيقها" : "Copies to authenticate"}
@@ -1596,7 +1598,7 @@ export function CheckoutFlow({
               )}
 
               {/* ── الترجمة ── */}
-              <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraTranslation ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
+              {showTranslationExtra && <label className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-btn border px-4 transition-colors duration-150 ${extraTranslation ? "border-navy bg-bg-light" : "border-line hover:border-navy/40"}`}>
                 <span className="flex items-center gap-3">
                   <input type="checkbox" checked={extraTranslation} onChange={(e) => {
                     if (e.target.checked) {
@@ -1612,7 +1614,7 @@ export function CheckoutFlow({
                   {(effectiveTranslationPrice * Math.max(1, translationLangs.length)).toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
                 </span>
               </label>
-              {extraTranslation && (copies === 1 ? (
+              {showTranslationExtra && extraTranslation && (copies === 1 ? (
                 <Field id="d-lang" label={t.details.selectLanguage} error={errors.translationLang} required>
                   <Select
                     id="d-lang"
@@ -2238,11 +2240,11 @@ export function CheckoutFlow({
                     </div>
                   );
                 })}
-              {(extraAuth || extraTranslation) && (
+              {((showAuthExtra && extraAuth) || (showTranslationExtra && extraTranslation)) && (
                 <div className="border-t border-line px-5 py-3">
                   <dt className="text-sm text-ink-muted">{t.details.extras}</dt>
                   <dd className="mt-1 flex flex-col gap-1 font-medium">
-                    {extraAuth && (
+                    {showAuthExtra && extraAuth && (
                       <span>
                         {t.details.authentication}
                         {copies > 1 ? ` (${authCopies} ${locale === "ar" ? `من ${copies}` : `of ${copies}`})` : ""}
@@ -2485,13 +2487,13 @@ export function CheckoutFlow({
                 <dt className="text-ink-muted">{t.review.deliveryFee}</dt>
                 <dd className="tabular font-medium">{!wantsDelivery ? money(0, locale) : destination ? money(deliveryFee, locale) : "-"}</dd>
               </div>
-              {extraAuth && (
+              {showAuthExtra && extraAuth && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-ink-muted">{t.details.authentication}</dt>
                   <dd className="tabular font-medium">{money(authFee, locale)}</dd>
                 </div>
               )}
-              {extraTranslation && translationLang && (
+              {showTranslationExtra && extraTranslation && translationLang && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-ink-muted">{t.details.translation}</dt>
                   <dd className="tabular font-medium">{money(translationFee, locale)}</dd>
