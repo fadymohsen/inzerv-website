@@ -272,24 +272,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <Rings className="w-full" />
         </div>
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-32">
-          {/* Logo mark */}
-          <div className="flex items-center justify-center">
-            <div className="relative flex h-52 w-52 items-center justify-center sm:h-64 sm:w-64">
-              <div className="absolute inset-0 rounded-full border border-white/10" />
-              <div className="absolute inset-6 rounded-full border border-white/10" />
-              <div className="absolute inset-12 rounded-full border border-white/10" />
-              <div className="relative h-24 w-24 overflow-hidden rounded-[1.6rem] shadow-lg ring-2 ring-white/15 sm:h-28 sm:w-28">
-                <Image
-                  src="/logo_icon.jpg"
-                  alt="Inzerv"
-                  fill
-                  className="object-cover"
-                  sizes="112px"
-                />
-              </div>
-            </div>
-          </div>
-          {/* Text */}
+          {/* Text — left in EN (col 1 LTR), right in AR (col 1 RTL) */}
           <div className="reveal-start">
             <span className="text-sm font-semibold uppercase tracking-widest text-turquoise">
               {h.aboutTeaser.tag}
@@ -307,6 +290,23 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               {h.aboutTeaser.cta}
               <ArrowIcon size={20} />
             </ButtonLink>
+          </div>
+          {/* Logo — right in EN (col 2 LTR), left in AR (col 2 RTL) */}
+          <div className="flex items-center justify-center">
+            <div className="relative flex h-52 w-52 items-center justify-center sm:h-64 sm:w-64">
+              <div className="absolute inset-0 rounded-full border border-white/10" />
+              <div className="absolute inset-6 rounded-full border border-white/10" />
+              <div className="absolute inset-12 rounded-full border border-white/10" />
+              <div className="relative h-24 w-24 overflow-hidden rounded-[1.6rem] shadow-lg ring-2 ring-white/15 sm:h-28 sm:w-28">
+                <Image
+                  src="/logo_icon.jpg"
+                  alt="Inzerv"
+                  fill
+                  className="object-cover"
+                  sizes="112px"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
