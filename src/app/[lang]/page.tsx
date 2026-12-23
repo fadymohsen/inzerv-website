@@ -133,11 +133,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     <p className="mt-4 max-w-[42ch] text-lg leading-relaxed text-ink-muted">
                       {item.text}
                     </p>
-                    {/* CTA text link on the last item */}
+                    {/* CTA — desktop only (also shown below visual on mobile) */}
                     {i === h.whyUs.items.length - 1 && (
                       <Link
                         href={`/${lang}/services`}
-                        className="group/btn mt-6 inline-flex items-center gap-2 font-medium text-turquoise"
+                        className="group/btn mt-6 hidden items-center gap-2 font-medium text-turquoise lg:inline-flex"
                       >
                         <ArrowIcon size={18} className="rtl:-scale-x-100" />
                         {h.whyUs.cta}
@@ -200,9 +200,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                       </div>
                     )}
                     {i === 2 && (
-                      <div className="flex h-56 w-full max-w-sm items-center justify-center rounded-2xl border border-navy/10 bg-white">
-                        <GlobeIcon size={88} className="text-turquoise opacity-70" />
-                      </div>
+                      <>
+                        <div className="flex h-56 w-full max-w-sm items-center justify-center rounded-2xl border border-navy/10 bg-white">
+                          <GlobeIcon size={88} className="text-turquoise opacity-70" />
+                        </div>
+                        {/* CTA below globe on mobile */}
+                        <Link
+                          href={`/${lang}/services`}
+                          className="group/btn mt-5 inline-flex items-center gap-2 font-medium text-turquoise lg:hidden"
+                        >
+                          <ArrowIcon size={18} className="rtl:-scale-x-100" />
+                          {h.whyUs.cta}
+                        </Link>
+                      </>
                     )}
                   </div>
                 </article>
@@ -225,26 +235,39 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           </div>
 
           <div className="relative mt-14">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute top-5 hidden h-px w-full bg-navy/10 md:block"
-            />
-            <div
-              aria-hidden
-              className="grow-x pointer-events-none absolute top-5 hidden h-[2px] w-full bg-turquoise md:block"
-              style={vars({ "--grow-delay": "300ms" })}
-            />
-            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
+            {/* Desktop number row with arrow connectors */}
+            <div className="mb-6 hidden items-center md:flex">
+              {h.steps.items.map((step, i) => (
+                <div key={step.title} className="flex flex-1 items-center">
+                  <div className="flex flex-1 justify-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/10 text-lg font-bold text-turquoise">
+                      {pad2(i + 1, lang)}
+                    </div>
+                  </div>
+                  {i < h.steps.items.length - 1 && (
+                    <div className="flex shrink-0 items-center gap-1 text-navy/25">
+                      <div className="h-px w-5 bg-current" />
+                      <ArrowIcon size={14} className="rtl:-scale-x-100" />
+                      <div className="h-px w-5 bg-current" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Step content grid */}
+            <ol className="grid gap-10 md:grid-cols-4 md:gap-6">
               {h.steps.items.map((step, i) => (
                 <li
                   key={step.title}
-                  className="reveal flex flex-col items-center text-center md:items-start md:text-start"
+                  className="reveal flex flex-col items-center text-center"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-turquoise bg-white text-sm font-bold text-turquoise">
+                  {/* Circle on mobile */}
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/10 text-lg font-bold text-turquoise md:hidden">
                     {pad2(i + 1, lang)}
                   </div>
-                  <h3 className="mt-4 text-base font-semibold leading-snug">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{step.text}</p>
+                  <h3 className="text-base font-bold leading-snug">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{step.text}</p>
                 </li>
               ))}
             </ol>
@@ -385,33 +408,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* Customer Reviews — hidden until real reviews are available */}
-
-      {/* ── Support ── */}
-      <section className="layer bg-bg-light">
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-          <div className="reveal grid items-center gap-10 lg:grid-cols-2">
-            {/* Support person — left in EN, right in AR */}
-            <div className={`flex justify-center ${lang === "ar" ? "lg:order-2" : ""}`}>
-              <div className="relative h-56 w-56 overflow-hidden rounded-full sm:h-64 sm:w-64">
-                <Image
-                  src="/support-agent.png"
-                  alt={lang === "ar" ? "موظفة دعم العملاء" : "Customer support agent"}
-                  fill
-                  className="object-cover object-top"
-                  sizes="(max-width: 640px) 224px, 256px"
-                />
-              </div>
-            </div>
-            {/* Text — right in EN, left in AR */}
-            <div className={`text-center lg:text-end ${lang === "ar" ? "lg:order-1 lg:text-start" : ""}`}>
-              <h2 className="text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-[-0.03em] rtl:leading-[1.3]">
-                {h.support.title}
-              </h2>
-              <p className="mt-4 text-lg text-ink-muted">{h.support.text}</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ── Trust ── */}
       <section className="layer bg-white">
