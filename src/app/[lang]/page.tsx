@@ -35,23 +35,45 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       {/* ── Hero ── */}
       <section id="hero" className="relative overflow-hidden bg-navy text-white">
+        {/* Background rings */}
         <div className="hero-rings pointer-events-none absolute -end-[16rem] top-[48%] w-[62rem] -translate-y-1/2 sm:-end-[10rem] lg:end-[-4rem] lg:w-[68rem]">
           <Rings className="w-full" />
         </div>
+        {/* Soft glow left */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -start-[8rem] top-[30%] h-[28rem] w-[28rem] -translate-y-1/2 rounded-full bg-turquoise/5 blur-3xl"
+        />
 
-        <div className="relative mx-auto grid max-w-7xl gap-6 px-5 pt-14 lg:min-h-[47rem] lg:grid-cols-[1.08fr_1fr] lg:px-8 lg:pt-24">
-          <div className="flex flex-col pb-10 lg:justify-center lg:pb-16">
-            <h1 className="text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.2]">
+        <div className="relative mx-auto grid max-w-7xl gap-6 px-5 pt-14 lg:min-h-[52rem] lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pt-24">
+          {/* ── Left: text ── */}
+          <div className="flex flex-col pb-10 lg:justify-center lg:pb-20">
+
+            {/* Eyebrow badge */}
+            <div
+              className="fade-up mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-turquoise/30 bg-turquoise/10 px-4 py-1.5 text-sm font-medium text-turquoise"
+              style={vars({ "--d": "200ms" })}
+            >
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-turquoise" />
+              {lang === "ar" ? "متاح ٩ ص – ٩ م كل أيام الأسبوع" : "Available 9AM – 9PM, 7 days a week"}
+            </div>
+
+            {/* Title */}
+            <h1 className="text-[clamp(2.8rem,5.5vw,5rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.2]">
               <HeroWords text={h.hero.title} />
               <br />
               <HeroWords text={h.hero.titleAccent} accent startDelay={titleWords * 80} />
             </h1>
+
+            {/* Subtitle */}
             <p
-              className="fade-up mt-6 max-w-[46ch] text-base leading-relaxed text-white/80 sm:mt-8 sm:text-xl"
+              className="fade-up mt-6 max-w-[44ch] text-base leading-relaxed text-white/75 sm:mt-8 sm:text-lg"
               style={vars({ "--d": "650ms" })}
             >
               {h.hero.sub}
             </p>
+
+            {/* Primary CTA */}
             <div className="fade-up mt-10 flex flex-wrap gap-3" style={vars({ "--d": "800ms" })}>
               <ButtonLink
                 href={`/${lang}/services`}
@@ -61,11 +83,61 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <ArrowIcon size={22} />
               </ButtonLink>
             </div>
+
+            {/* Stats strip */}
+            <div
+              className="fade-up mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8"
+              style={vars({ "--d": "950ms" })}
+            >
+              {h.hero.stats.map((stat) => (
+                <div key={stat.label}>
+                  <p className="text-2xl font-bold tracking-tight text-turquoise sm:text-3xl">
+                    {stat.value}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-snug text-white/55 sm:text-sm">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Hero phone cluster SVG */}
-          <div className="relative -mx-5 flex h-[25rem] items-end justify-center overflow-hidden pb-6 sm:mx-0 sm:h-[36rem] sm:overflow-visible sm:pb-10 lg:h-auto lg:items-center lg:pb-0">
+          {/* ── Right: visual cluster ── */}
+          <div className="relative -mx-5 flex h-[26rem] items-center justify-center overflow-hidden sm:mx-0 sm:h-[38rem] sm:overflow-visible lg:h-auto">
             <HeroPhones className="w-full max-w-[36rem] lg:max-w-none" />
+
+            {/* Floating card – live status */}
+            <div
+              className="fade-up float-1 absolute start-[0%] top-[18%] z-10 max-w-[11.5rem] rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 shadow-xl backdrop-blur-md sm:start-[-2%]"
+              style={vars({ "--d": "900ms" })}
+            >
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                <span className="text-xs font-semibold">{h.hero.chipStatus}</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-white/55">
+                {h.hero.chipStatusSub}
+              </p>
+            </div>
+
+            {/* Floating chip – price first */}
+            <div
+              className="fade-up float-2 absolute bottom-[28%] end-[0%] z-10 rounded-xl bg-turquoise px-4 py-2 shadow-xl sm:end-[2%]"
+              style={vars({ "--d": "1050ms" })}
+            >
+              <p className="text-xs font-bold text-navy">{h.hero.chipPrice}</p>
+            </div>
+
+            {/* Floating chip – countries */}
+            <div
+              className="fade-up float-3 absolute top-[8%] end-[8%] z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 shadow-md backdrop-blur-md"
+              style={vars({ "--d": "1150ms" })}
+            >
+              <GlobeIcon size={14} className="text-turquoise" />
+              <span className="text-xs font-medium">
+                {h.hero.stats[0].value} {h.hero.stats[0].label}
+              </span>
+            </div>
           </div>
         </div>
       </section>

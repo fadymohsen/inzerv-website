@@ -105,6 +105,11 @@ export const ar: Dict = {
       factCountries: "توصيل إلى {n} دول",
       factTracking: "تتبع مباشر للطلب",
       factLang: "بالعربية والإنجليزية",
+      stats: [
+        { value: "+١٦", label: "دولة نخدم فيها" },
+        { value: "+٤", label: "خدمات متاحة" },
+        { value: "٧ أيام", label: "متاح كل الأسبوع" },
+      ],
     },
     showcase: {
       step: "الشاشتان {a} و{b}",

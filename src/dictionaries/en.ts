@@ -106,6 +106,11 @@ export const en = {
       factCountries: "Delivery to {n} countries",
       factTracking: "Live order tracking",
       factLang: "Arabic and English",
+      stats: [
+        { value: "+16", label: "countries served" },
+        { value: "+4", label: "services available" },
+        { value: "7 days", label: "every week" },
+      ],
     },
     showcase: {
       step: "Screens {a} and {b}",

@@ -313,6 +313,14 @@ details[open]::details-content {
   }
 }
 
+@keyframes float-y {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+.float-1 { animation: float-y 3.6s ease-in-out infinite; }
+.float-2 { animation: float-y 4.4s ease-in-out infinite 0.8s; }
+.float-3 { animation: float-y 3.0s ease-in-out infinite 1.4s; }
+
 [dir="rtl"] {
   --sx: 2.5rem;
 }
@@ -380,7 +388,10 @@ details[open]::details-content {
   .grow-x,
   .hero-par,
   .hero-rings,
-  .progress {
+  .progress,
+  .float-1,
+  .float-2,
+  .float-3 {
     animation: none !important;
   }
   .tilt {
