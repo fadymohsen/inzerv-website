@@ -235,38 +235,28 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           </div>
 
           <div className="relative mt-14">
-            {/* Desktop number row with arrow connectors */}
-            <div className="mb-6 hidden items-center md:flex">
-              {h.steps.items.map((step, i) => (
-                <div key={step.title} className="flex flex-1 items-center">
-                  <div className="flex flex-1 justify-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/10 text-lg font-bold text-turquoise">
-                      {pad2(i + 1, lang)}
-                    </div>
-                  </div>
-                  {i < h.steps.items.length - 1 && (
-                    <div className="flex shrink-0 items-center gap-1 text-navy/25">
-                      <div className="h-px w-5 bg-current" />
-                      <ArrowIcon size={14} className="rtl:-scale-x-100" />
-                      <div className="h-px w-5 bg-current" />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+            {/* Animated connecting line */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute top-7 hidden h-px w-full bg-navy/10 md:block"
+            />
+            <div
+              aria-hidden
+              className="grow-x pointer-events-none absolute top-7 hidden h-[2px] w-full bg-turquoise/40 md:block"
+              style={vars({ "--grow-delay": "300ms" })}
+            />
 
-            {/* Step content grid */}
-            <ol className="grid gap-10 md:grid-cols-4 md:gap-6">
+            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
               {h.steps.items.map((step, i) => (
                 <li
                   key={step.title}
                   className="reveal flex flex-col items-center text-center"
+                  style={vars({ "--d": `${i * 80}ms` })}
                 >
-                  {/* Circle on mobile */}
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/10 text-lg font-bold text-turquoise md:hidden">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/10 text-lg font-bold text-turquoise">
                     {pad2(i + 1, lang)}
                   </div>
-                  <h3 className="text-base font-bold leading-snug">{step.title}</h3>
+                  <h3 className="mt-5 text-base font-bold leading-snug">{step.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">{step.text}</p>
                 </li>
               ))}
