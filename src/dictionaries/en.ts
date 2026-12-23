@@ -211,10 +211,28 @@ export const en = {
         { num: "03", title: "Egypt's services, closer to you", text: "Whether you are in Egypt or abroad, see available services, presence requirements and pickup or delivery options before ordering." },
       ],
     },
+    serviceGrid: {
+      title: "Start with the service you need",
+      allServices: "All services",
+      cards: [
+        { name: "Birth Certificate", desc: "First issue or renewal", cta: "Birth Certificate details", type: "birth_certificate" },
+        { name: "Family Record", desc: "Review conditions and documents", cta: "Family Record details", type: "family_record" },
+        { name: "Criminal Record", desc: "Inside Egypt or from abroad", cta: "Criminal Record details", type: "criminal_record" },
+        { name: "Limousine", desc: "Choose destination and time", cta: "Explore Limousine", type: "limousine" },
+      ],
+    },
     howItWorks: {
       title: "How does Inzerv work?",
       tagline: "You just point… and we handle the rest",
-      cta: "Start a request",
+      cta: "Choose a service",
+    },
+    reviews: {
+      title: "Customer Reviews",
+      sub: "Customer experiences after completing their requests",
+      serviceName: "Service Name",
+      rating: "Published Rating",
+      comment: "Customer comment will appear here.",
+      cta: "Explore service",
     },
     aboutTeaser: {
       tag: "About us",
