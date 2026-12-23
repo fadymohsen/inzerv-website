@@ -94,13 +94,13 @@ export const en = {
 
   home: {
     hero: {
-      title: "Get your Egyptian documents",
-      titleAccent: "without leaving where you are",
+      title: "Many services…",
+      titleAccent: "one door",
       chipStatus: "In progress",
       chipStatusSub: "Status updates as they happen",
       chipPrice: "Price shown first",
-      sub: "Order birth certificates, family records, marriage certificates and more online. We follow up on issuance and arrange delivery to your door, in Egypt or a supported country.",
-      primary: "Start a request",
+      sub: "Inzerv brings together Egypt's services in one place. Choose from a range of services and track your request from anywhere.",
+      primary: "Explore our services",
       secondary: "How does it work?",
       factDocs: "{n} official documents",
       factCountries: "Delivery to {n} countries",
@@ -194,6 +194,75 @@ export const en = {
       button: "Start a request",
     },
     stickyCta: "Order yours now",
+    serviceCards: {
+      title: "From our services",
+      limo: { name: "Limousine", desc: "Set your destination, schedule and vehicle category.", cta: "Explore Limousine" },
+      docs: { name: "Government Documents", desc: "Extract, register, translate and certify your documents.", cta: "Explore Documents" },
+    },
+    whyUs: {
+      title: "Why choose Inzerv?",
+      cta: "Start a request",
+      trackLabel: "Request status",
+      costItems: ["Service fee", "Additional services", "Total before confirmation"],
+      trackStates: ["Received", "In Progress", "Completed"],
+      items: [
+        { num: "01", title: "Know the cost before you commit", text: "Review service details, price and expected timeline. Add extras and see the updated total before confirming." },
+        { num: "02", title: "With you, every step of the way", text: "Open \"My Requests\" and pick any order to see the latest update. If an extra document is needed, all details are shown there." },
+        { num: "03", title: "Egypt's services, closer to you", text: "Whether you are in Egypt or abroad, see available services, presence requirements and pickup or delivery options before ordering." },
+      ],
+    },
+    howItWorks: {
+      title: "How does Inzerv work?",
+      tagline: "You just point… and we handle the rest",
+      cta: "Start a request",
+    },
+    aboutTeaser: {
+      tag: "About us",
+      title: "Our story began with a question",
+      text: "Why go to more than one place to get what you need? Inzerv connects you with specialist service providers in Egypt. Licensed offices handle the paperwork, and our team follows up with you until your request is complete.",
+      cta: "Learn more",
+    },
+    myOrders: {
+      title: "All your requests in one place",
+      text: "From \"My Account\" open \"My Requests\", then select \"View Details\". You will find the request status and any step required from you, and can go back to previous requests or contact the support team.",
+      cta: "Track your request",
+      mockLabel: "Sample view",
+      mockViewDetails: "View details",
+      mockOrders: [
+        { name: "Birth Certificate", status: "under_review" },
+        { name: "Limousine Booking", status: "received" },
+        { name: "Family Record", status: "completed" },
+      ],
+      mockStatuses: { under_review: "Under Review", received: "Received", completed: "Completed" } as Record<string, string>,
+    },
+    comingSoon: {
+      title: "And more is on the way",
+      sub: "Inzerv is expanding. These categories are under preparation — all under the same account.",
+      cta: "Tell us you're interested",
+      items: [
+        { name: "Real Estate", text: "Brokerage support for buying and investing in Egypt." },
+        { name: "Healthcare", text: "Access to medical services and specialists." },
+      ],
+    },
+    support: {
+      title: "Need help?",
+      text: "Talk to the Inzerv team if you need to choose a service or have a question about your request.",
+      ctaCall: "Call us",
+      ctaWhatsapp: "WhatsApp",
+    },
+    trust: {
+      title: "Your trust is our responsibility",
+      items: [
+        "Clear cost before confirmation",
+        "Specialist service providers",
+        "Privacy of your data and documents",
+        "Follow-up until your request is complete",
+      ],
+    },
+    finalCta: {
+      title: "Everything you need from Egypt… closer than you think.",
+      cta: "Start your service now",
+    },
   },
 
   services: {
