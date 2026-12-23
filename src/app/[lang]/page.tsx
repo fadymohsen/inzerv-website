@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { Faq } from "@/components/Faq";
 import { HeroPhones } from "@/components/HeroPhones";
-import { SupportPerson } from "@/components/SupportPerson";
 import {
   ArrowIcon,
   CheckIcon,
@@ -392,7 +391,15 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <div className="reveal grid items-center gap-10 lg:grid-cols-2">
             {/* Support person — left in EN, right in AR */}
             <div className={`flex justify-center ${lang === "ar" ? "lg:order-2" : ""}`}>
-              <SupportPerson className="h-56 w-56 sm:h-64 sm:w-64" />
+              <div className="relative h-56 w-56 overflow-hidden rounded-full sm:h-64 sm:w-64">
+                <Image
+                  src="/support-agent.png"
+                  alt={lang === "ar" ? "موظفة دعم العملاء" : "Customer support agent"}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 640px) 224px, 256px"
+                />
+              </div>
             </div>
             {/* Text — right in EN, left in AR */}
             <div className={`text-center lg:text-end ${lang === "ar" ? "lg:order-1 lg:text-start" : ""}`}>
