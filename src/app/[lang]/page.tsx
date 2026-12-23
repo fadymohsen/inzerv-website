@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { Faq } from "@/components/Faq";
@@ -11,9 +10,7 @@ import {
   HeartIcon,
   HomeIcon,
 } from "@/components/Icons";
-import { IPhone } from "@/components/IPhone";
 import { HeroWords, ScrollWords } from "@/components/Motion";
-import { PointerStage } from "@/components/PointerStage";
 import { Rings } from "@/components/Rings";
 import { StickyCta } from "@/components/StickyCta";
 import { WHATSAPP_CONTACTS } from "@/lib/config";
@@ -72,62 +69,23 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
 
-          {/* iPhone cluster */}
-          <PointerStage className="relative -mx-5 h-[25rem] overflow-hidden sm:mx-0 sm:h-[36rem] sm:overflow-visible lg:h-auto">
-            <div
-              className="rise absolute left-1/2 top-0 z-20 w-[13.25rem] -translate-x-1/2 sm:w-[17.5rem] lg:w-[15.5rem] xl:w-[19rem]"
-              style={vars({ "--rise-from": "90px", "--rise-delay": "250ms" })}
-            >
-              <div className="hero-par" style={vars({ "--par": "5rem" })}>
-                <div className="tilt">
-                  <IPhone
-                    shot="track"
-                    locale={lang}
-                    t={t.app}
-                    priority
-                    sizes="(min-width: 1280px) 19rem, 17.5rem"
-                    className="drop-shadow-[0_2.5rem_3rem_rgba(0,0,0,0.45)]"
-                  />
-                </div>
+          {/* Phone placeholder cluster */}
+          <div className="relative -mx-5 flex h-[25rem] items-end justify-center overflow-hidden pb-6 sm:mx-0 sm:h-[36rem] sm:pb-10 sm:overflow-visible lg:h-auto lg:items-center lg:pb-0">
+            <div className="flex items-end justify-center gap-3 sm:gap-5">
+              {/* Left phone */}
+              <div className="w-[8.5rem] -rotate-[7deg] origin-bottom opacity-60 sm:w-[11.5rem] lg:w-[10rem] xl:w-[13rem]">
+                <div className="aspect-[9/19.5] rounded-[2rem] border-2 border-white/25 bg-white/5 sm:rounded-[2.5rem]" />
+              </div>
+              {/* Center phone */}
+              <div className="z-10 w-[12.5rem] -translate-y-8 sm:w-[16.5rem] lg:w-[15rem] xl:w-[18.5rem]">
+                <div className="aspect-[9/19.5] rounded-[2.5rem] border-2 border-white/35 bg-white/8 shadow-[0_2.5rem_3rem_rgba(0,0,0,0.45)] sm:rounded-[3rem]" />
+              </div>
+              {/* Right phone */}
+              <div className="w-[8.5rem] rotate-[7deg] origin-bottom opacity-60 sm:w-[11.5rem] lg:w-[10rem] xl:w-[13rem]">
+                <div className="aspect-[9/19.5] rounded-[2rem] border-2 border-white/25 bg-white/5 sm:rounded-[2.5rem]" />
               </div>
             </div>
-            <div
-              className="rise absolute start-[-1.75rem] top-[5.5rem] z-10 w-[8.75rem] sm:start-[-1rem] sm:top-[8rem] sm:w-[12.5rem] lg:start-[0.5rem] lg:top-[9rem] lg:w-[10.5rem] xl:start-[-2.5rem] xl:w-[14rem]"
-              style={vars({ "--rise-from": "70px", "--rise-delay": "450ms" })}
-            >
-              <div className="hero-par" style={vars({ "--par": "9rem" })}>
-                <div className="depth-a">
-                  <div className="-rotate-[7deg] origin-bottom">
-                    <IPhone
-                      shot="home"
-                      locale={lang}
-                      t={t.app}
-                      sizes="14rem"
-                      className="drop-shadow-[0_2rem_2.5rem_rgba(0,0,0,0.4)]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div
-              className="rise absolute end-[-1.75rem] top-[7.5rem] z-10 w-[8.75rem] sm:end-[-1rem] sm:top-[11rem] sm:w-[12.5rem] lg:end-[-0.5rem] lg:top-[12rem] lg:w-[10.5rem] xl:end-[-2.5rem] xl:w-[14rem]"
-              style={vars({ "--rise-from": "70px", "--rise-delay": "550ms" })}
-            >
-              <div className="hero-par" style={vars({ "--par": "7rem" })}>
-                <div className="depth-b">
-                  <div className="rotate-[7deg] origin-bottom">
-                    <IPhone
-                      shot="catalog"
-                      locale={lang}
-                      t={t.app}
-                      sizes="14rem"
-                      className="drop-shadow-[0_2rem_2.5rem_rgba(0,0,0,0.4)]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </PointerStage>
+          </div>
         </div>
       </section>
 
@@ -326,13 +284,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <div className="absolute inset-6 rounded-full border border-white/10" />
               <div className="absolute inset-12 rounded-full border border-white/10" />
               <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-turquoise/20 ring-1 ring-turquoise/40">
-                <Image
-                  src="/logo_mark.jpg"
-                  alt="Inzerv"
-                  width={52}
-                  height={52}
-                  className="rounded-full"
-                />
+                <span className="text-2xl font-bold tracking-tight text-turquoise">iz</span>
               </div>
             </div>
           </div>
