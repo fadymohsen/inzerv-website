@@ -42,7 +42,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="relative mx-auto grid max-w-7xl gap-6 px-5 pt-14 lg:min-h-[47rem] lg:grid-cols-[1.08fr_1fr] lg:px-8 lg:pt-24">
           <div className="flex flex-col pb-10 lg:justify-center lg:pb-16">
             <h1 className="text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.2]">
-              <HeroWords text={h.hero.title} />{" "}
+              <HeroWords text={h.hero.title} />
+              <br />
               <HeroWords text={h.hero.titleAccent} accent startDelay={titleWords * 80} />
             </h1>
             <p
