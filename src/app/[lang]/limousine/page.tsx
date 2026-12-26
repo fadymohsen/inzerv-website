@@ -5,6 +5,7 @@ import { ArrowIcon, CarIcon, MapPinIcon, CheckIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { WHATSAPP_CONTACTS } from "@/lib/config";
 import { hasLocale } from "@/lib/i18n";
+import { LimousineBookingForm } from "./LimousineBookingForm";
 
 const t = {
   en: {
@@ -589,24 +590,56 @@ export default async function LimousinePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="border-t border-line bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-20">
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-navy">
+      {/* ── Book ── */}
+      <section className="border-t border-line bg-white" id="book">
+        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
+          <div className="mb-10 max-w-[44ch] lg:mb-14">
+            <h2 className="text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] rtl:leading-snug">
               {d.ctaTitle}
-            </p>
-            <p className="mt-2 max-w-[48ch] text-ink-muted">{d.ctaSub}</p>
+            </h2>
+            <p className="mt-3 text-ink-muted">{d.ctaSub}</p>
           </div>
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 rounded-btn bg-[#25D366] px-8 text-base font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <WhatsAppIcon />
-            {d.ctaBtn}
-          </a>
+
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
+            {/* WhatsApp option */}
+            <div className="flex flex-col gap-6">
+              <div className="rounded-2xl border border-[#25D366]/30 bg-[#25D366]/5 p-6">
+                <p className="mb-1 font-semibold text-navy">
+                  {lang === "ar" ? "الحجز عبر واتساب" : "Book via WhatsApp"}
+                </p>
+                <p className="mb-5 text-sm leading-relaxed text-ink-muted">
+                  {lang === "ar"
+                    ? "تواصل معنا مباشرة وسيساعدك فريقنا في إتمام حجزك."
+                    : "Chat with our team directly and we'll arrange your booking."}
+                </p>
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-btn bg-[#25D366] px-6 text-base font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  <WhatsAppIcon />
+                  {d.ctaBtn}
+                </a>
+              </div>
+
+              <div className="rounded-2xl border border-line bg-bg-light p-6 text-sm text-ink-muted leading-relaxed">
+                {lang === "ar" ? (
+                  <p>بعد الإرسال سيتواصل معك فريقنا للتأكيد وإرسال تفاصيل السائق والمركبة.</p>
+                ) : (
+                  <p>After submitting, our team will get in touch to confirm and share driver and vehicle details.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Website form */}
+            <div>
+              <p className="mb-5 font-semibold text-navy">
+                {lang === "ar" ? "أو احجز عبر الموقع" : "Or book via the website"}
+              </p>
+              <LimousineBookingForm locale={lang} />
+            </div>
+          </div>
         </div>
       </section>
 
