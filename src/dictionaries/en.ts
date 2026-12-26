@@ -49,7 +49,7 @@ export const en = {
     explore: "Explore",
     legal: "Legal",
     contactTitle: "Contact",
-    address: "Shop 5, Ground Floor, Tower 8, Green Towers, Sidi Gaber, Smouha, Alexandria",
+    address: "Tower 8, Green Towers, Sidi Gaber, Smouha, Alexandria",
     mobile: "Mobile",
     landline: "Landline",
     rights: "Inzerv for Digital Marketing Services and Brokerage. All rights reserved.",
@@ -94,13 +94,13 @@ export const en = {
 
   home: {
     hero: {
-      title: "Get your Egyptian documents",
-      titleAccent: "without leaving where you are",
+      title: "Many services…",
+      titleAccent: "one door",
       chipStatus: "In progress",
       chipStatusSub: "Status updates as they happen",
       chipPrice: "Price shown first",
-      sub: "Order birth certificates, family records, marriage certificates and more online. We follow up on issuance and arrange delivery to your door, in Egypt or a supported country.",
-      primary: "Start a request",
+      sub: "Inzerv brings together Egypt's services in one place. Choose from a range of services and track your request from anywhere.",
+      primary: "Explore our services",
       secondary: "How does it work?",
       factDocs: "{n} official documents",
       factCountries: "Delivery to {n} countries",
@@ -152,10 +152,10 @@ export const en = {
       title: "Four simple steps… and your documents will be with you",
       sub: "",
       items: [
-        { title: "Create your account", text: "Enter your email and phone number, and choose a password for your account." },
-        { title: "Choose your document and complete the details", text: "Enter the required information, upload the necessary documents, and choose your delivery address." },
-        { title: "We handle the process for you", text: "We review your request and follow up on document issuance. If we need clarification, we will get in touch." },
-        { title: "Track your request and receive your documents", text: "Check progress in your account and receive your documents at your chosen address." },
+        { title: "Choose your service", text: "Browse services and review terms and cost." },
+        { title: "Submit your request", text: "Enter the required details and review before confirming." },
+        { title: "Track progress", text: "Open 'My Requests' to follow the latest updates." },
+        { title: "Get your service", text: "Receive your document or start your journey at the scheduled time." },
       ],
     },
     faq: {
@@ -163,28 +163,24 @@ export const en = {
       sub: "Cannot find an answer? Get in touch.",
       items: [
         {
-          q: "What documents can I order?",
-          a: "See all available services on the services page, with the required documents, cost and expected processing time for each.",
+          q: "Can I request a service from outside Egypt?",
+          a: "Yes, depending on the service and where it is processed. Check the service page for coverage areas, in-person requirements, and available pick-up or delivery options.",
         },
         {
-          q: "Can I order a document for someone else?",
-          a: "Yes. You can request a document for yourself or an eligible relative, subject to the requirements of each service. Select your relationship when submitting the request, and the required documents proving that relationship will be displayed. We review the information and supporting documents before processing begins.",
+          q: "How do I find out the cost and expected time?",
+          a: "Each service has a details page showing the price and expected processing time upfront. You can add extras and see the full total before confirming.",
         },
         {
-          q: "How long will my documents take?",
-          a: "The expected time is listed for each service and starts once the required details, documents and payment are complete. Delivery time is added based on your chosen address.",
+          q: "How do I track my request status?",
+          a: "After submitting, open \"My Requests\" in your account to follow every step in real time.",
         },
         {
-          q: "How much will it cost?",
-          a: "Each service page shows its price. Before payment, you will see the total including your selected extras and delivery.",
+          q: "If a document is missing, where do I upload it?",
+          a: "You will get a notification in your account requesting the missing document. Upload it directly from the request details page.",
         },
         {
-          q: "What if my uploaded document needs correcting?",
-          a: "We will explain why it was not accepted and what to change. Upload the replacement from your request details.",
-        },
-        {
-          q: "Can I cancel my request?",
-          a: "You can cancel before execution begins, subject to the cancellation and refund policy. If execution has started and there is a problem, contact us so we can review your case and explain the available options.",
+          q: "Can I modify or cancel my request?",
+          a: "Some requests can be modified or cancelled before execution begins. Check the cancellation and refund policy on the service page or contact support.",
         },
       ],
     },
@@ -194,6 +190,93 @@ export const en = {
       button: "Start a request",
     },
     stickyCta: "Order yours now",
+    serviceCards: {
+      title: "From our services",
+      limo: { name: "Limousine", desc: "Set your destination, schedule and vehicle category.", cta: "Explore Limousine" },
+      docs: { name: "Government Documents", desc: "Extract, register, translate and certify your documents.", cta: "Explore Documents" },
+    },
+    whyUs: {
+      title: "Why choose Inzerv?",
+      cta: "Explore our services",
+      trackLabel: "Request status",
+      costItems: ["Service fee", "Additional services", "Total before confirmation"],
+      trackStates: ["Received", "In Progress", "Completed"],
+      items: [
+        { num: "01", title: "Know the cost before you commit", text: "Review service details, price and expected timeline. Add extras and see the updated total before confirming." },
+        { num: "02", title: "With you, every step of the way", text: "Open \"My Requests\" and pick any order to see the latest update. If an extra document is needed, all details are shown there." },
+        { num: "03", title: "Egypt's services, closer to you", text: "Whether you are in Egypt or abroad, see available services, presence requirements and pickup or delivery options before ordering." },
+      ],
+    },
+    serviceGrid: {
+      title: "Start with the service you need",
+      allServices: "All services",
+      cards: [
+        { name: "Birth Certificate", desc: "First issue or renewal", cta: "Birth Certificate details", type: "birth_certificate" },
+        { name: "Family Record", desc: "Review conditions and documents", cta: "Family Record details", type: "family_record" },
+        { name: "Criminal Record", desc: "Inside Egypt or from abroad", cta: "Criminal Record details", type: "criminal_record" },
+        { name: "Limousine", desc: "Choose destination and time", cta: "Explore Limousine", type: "limousine" },
+      ],
+    },
+    howItWorks: {
+      title: "How does Inzerv work?",
+      tagline: "You just point… and we handle the rest",
+      cta: "Choose a service",
+    },
+    reviews: {
+      title: "Customer Reviews",
+      sub: "Customer experiences after completing their requests",
+      serviceName: "Service Name",
+      rating: "Published Rating",
+      comment: "Customer comment will appear here.",
+      cta: "Explore service",
+    },
+    aboutTeaser: {
+      tag: "About us",
+      title: "Our story began with a question",
+      text: "Why go to more than one place to get what you need? Inzerv connects you with specialist service providers in Egypt. Licensed offices handle the paperwork, and our team follows up with you until your request is complete.",
+      cta: "Learn more",
+    },
+    myOrders: {
+      title: "All your requests in one place",
+      text: "From \"My Account\" open \"My Requests\", then select \"View Details\". You will find the request status and any step required from you, and can go back to previous requests or contact the support team.",
+      cta: "Track your request",
+      mockLabel: "Sample view",
+      mockViewDetails: "View details",
+      mockOrders: [
+        { name: "Birth Certificate", status: "under_review" },
+        { name: "Limousine Booking", status: "received" },
+        { name: "Family Record", status: "completed" },
+      ],
+      mockStatuses: { under_review: "Under Review", received: "Received", completed: "Completed" } as Record<string, string>,
+    },
+    comingSoon: {
+      title: "And more is on the way",
+      sub: "Inzerv is expanding. These categories are under preparation — all under the same account.",
+      cta: "Tell us you're interested",
+      items: [
+        { name: "Real Estate", text: "Brokerage support for buying and investing in Egypt." },
+        { name: "Healthcare", text: "Access to medical services and specialists." },
+      ],
+    },
+    support: {
+      title: "Need help?",
+      text: "Talk to the Inzerv team if you need to choose a service or have a question about your request.",
+      ctaCall: "Call us",
+      ctaWhatsapp: "WhatsApp",
+    },
+    trust: {
+      title: "Your trust is our responsibility",
+      items: [
+        "Clear cost before confirmation",
+        "Specialist service providers",
+        "Privacy of your data and documents",
+        "Follow-up until your request is complete",
+      ],
+    },
+    finalCta: {
+      title: "Everything you need from Egypt… closer than you think.",
+      cta: "Start your service now",
+    },
   },
 
   services: {

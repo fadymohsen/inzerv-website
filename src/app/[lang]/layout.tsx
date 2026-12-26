@@ -170,7 +170,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           }}
         />
       </head>
-      <body suppressHydrationWarning className="flex min-h-dvh flex-col bg-white text-navy">
+      <body suppressHydrationWarning className="flex min-h-dvh flex-col bg-white pb-20 text-navy">
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-PLLSNHRL"
