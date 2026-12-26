@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Field, inputClass, selectClass, describedBy } from "@/components/forms";
 import { buttonClass } from "@/components/Button";
 import { Spinner } from "@/components/Icons";
@@ -185,11 +185,17 @@ const defaultPayload = (): BookingPayload => ({
 
 export function LimousineBookingForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
+  const [today, setToday] = useState("");
   const [form, setForm] = useState<BookingPayload>(defaultPayload);
   const [errors, setErrors] = useState<Partial<Record<keyof BookingPayload, string>>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
+
+  // Deferred to client — avoids blocking prerender with new Date()
+  useEffect(() => {
+    setToday(new Date().toISOString().split("T")[0]);
+  }, []);
 
   const set = <K extends keyof BookingPayload>(key: K, value: BookingPayload[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -322,7 +328,7 @@ export function LimousineBookingForm({ locale }: { locale: Locale }) {
             aria-invalid={!!errors.tripDate}
             aria-describedby={describedBy("tripDate", !!errors.tripDate, false)}
             value={form.tripDate}
-            min={new Date().toISOString().split("T")[0]}
+            min={today}
             onChange={(e) => { set("tripDate", e.target.value); clearError("tripDate"); }}
           />
         </Field>
