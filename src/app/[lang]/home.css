@@ -1,0 +1,250 @@
+.story-art {
+  filter: drop-shadow(0 20px 15px #031a3066);
+}
+
+@keyframes story-arrival {
+  from { opacity: 0; transform: translateY(24px) scale(.9) rotate(-4deg); }
+}
+@keyframes story-unfold {
+  from { transform: translateY(100px) scale(.77); }
+  70% { transform: translateY(-9px); }
+}
+@keyframes story-stamp {
+  from { opacity: 0; transform: translateY(-35px) scale(1.5) rotate(20deg); }
+  65% { transform: scale(.89); }
+}
+@keyframes story-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes home-drift {
+  from { translate: 0 var(--drift); rotate: -5deg; }
+  to { translate: 0 calc(-1 * var(--drift)); rotate: 5deg; }
+}
+@keyframes home-pop {
+  from { opacity: 0; transform: scale(.65) rotate(-15deg); }
+  75% { transform: scale(1.06); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-enter, .story-pop, .story-badge {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: story-arrival .6s var(--ease-out-quart) backwards;
+  }
+  .story-pop { animation: story-unfold .8s .15s var(--ease-out-quart) backwards; }
+  .story-badge { animation: story-stamp .55s .48s ease-out backwards; }
+  .story-draw {
+    stroke-dasharray: 1;
+    animation: story-trace .8s .52s ease-in-out backwards;
+  }
+  .inzerv-home :is(a, summary, .order-line, li > div, .group > span, .benefit-art > div) {
+    transition: translate .32s, scale .32s, background-color .32s, color .32s, box-shadow .32s;
+  }
+  .inzerv-home a:hover { translate: 0 -3px; }
+  .inzerv-home a:active { scale: .97; }
+  .inzerv-home :is(summary, .order-line):hover {
+    translate: 5px 0;
+    color: #07747c;
+  }
+  .inzerv-home :is(summary, .order-line):dir(rtl):hover { translate: -5px 0; }
+  .inzerv-home :is(li:hover > div, .group:hover > span, .benefit-art:hover > div) {
+    scale: 1.04;
+  }
+  .inzerv-home details[open] p { animation: reveal-in .35s var(--ease-out-quart); }
+
+  @supports (animation-timeline: view()) {
+    .inzerv-home :is(details, .order-line, .benefit-art > div > .flex > div:not(.absolute)) {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .inzerv-home :is(.benefit-art, .brand-orbit, .story-art) {
+      animation: home-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    .inzerv-home :is(.brand-orbit > div, li > :first-child, .benefit-art svg) {
+      animation: home-pop linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    .inzerv-home .brand-orbit > div:nth-child(2) { animation-range-end: cover 32%; }
+    .inzerv-home .brand-orbit > div:nth-child(3) { animation-range-end: cover 38%; }
+    .inzerv-home .brand-orbit > div:last-child { animation-range-end: cover 44%; }
+
+    @media (min-width: 768px) {
+      .inzerv-home .grid > .reveal:nth-child(2) { animation-range: entry 8% cover 28%; }
+      .inzerv-home .grid > .reveal:nth-child(3) { animation-range: entry 12% cover 32%; }
+      .inzerv-home .grid > .reveal:nth-child(4) { animation-range: entry 16% cover 36%; }
+    }
+  }
+}
+
+.scene { opacity: 0; }
+.scene.is-current { opacity: 1; }
+.scene:not(.is-current) :is(.story-pop, .story-badge, .story-draw) {
+  animation: none;
+}
+@keyframes story-countdown {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@keyframes heading-mask {
+  from { clip-path: inset(-10% -5% 100%); translate: 0 var(--lift); }
+  to { clip-path: inset(-10% -5% -15%); translate: 0 0; }
+}
+@keyframes panel-open {
+  from { clip-path: inset(0 0 100% round 16px); }
+  to { clip-path: inset(0 0 0 round 16px); }
+}
+@keyframes orbit-turn {
+  to { rotate: 65deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    transform-origin: center;
+    transform: translateX(-50px) scale(.85) rotate(-9deg);
+    transition: opacity .42s ease, transform .65s var(--ease-out-quart);
+  }
+  .scene.is-current {
+    transform: none;
+    transition: opacity .55s .14s ease, transform .85s .08s var(--ease-out-quart);
+    animation: story-arrival .85s var(--ease-out-quart) backwards;
+  }
+  .story-clock {
+    position: absolute;
+    inset: auto 15% 4px;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left;
+    animation: story-countdown 5s linear both;
+  }
+  .story-clock:dir(rtl) { transform-origin: right; }
+  .inzerv-home a svg {
+    transition: transform .45s var(--ease-out-quart);
+  }
+  .inzerv-home a:is(:hover, :focus-visible) svg { transform: translateX(4px); }
+  .inzerv-home a:dir(rtl):is(:hover, :focus-visible) svg { transform: translateX(-4px); }
+  .inzerv-home .brand-orbit > div:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: .65rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-turquoise);
+    box-shadow: 0 0 16px #10b7be;
+  }
+  @supports (animation-timeline: view()) {
+    .inzerv-home :is(h2,h3), .benefit-art > div,
+    .inzerv-home .reveal-scale > div {
+      animation: heading-mask linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .benefit-art > div, .inzerv-home .reveal-scale > div {
+      animation-name: panel-open;
+      animation-range-end: cover 36%;
+    }
+    .inzerv-home .brand-orbit > div:not(:last-child) {
+      animation-name: orbit-turn;
+      animation-range: cover;
+    }
+    .brand-orbit > div:nth-child(2) { animation-direction: reverse; }
+  }
+}
+
+/* Reserve the overlap below content so the next panel never covers an action. */
+.inzerv-home {
+  --lift: clamp(48px, 7vw, 96px);
+  --drift: clamp(32px, 6vw, 88px);
+  --panel-rise: 72px;
+  --panel-radius: 9vw;
+  --panel-overlap: calc(var(--panel-rise) + var(--layer-overlap));
+}
+.inzerv-home > :is(#hero, .layer:not(:last-of-type)) {
+  padding-bottom: var(--panel-overlap);
+}
+.inzerv-home > .layer {
+  margin-top: calc(-1 * var(--panel-overlap));
+  box-shadow: 0 -16px 36px -24px rgb(3 26 48 / 24%);
+}
+
+.inzerv-home .layer:last-of-type { padding-bottom: var(--layer-overlap); }
+main > .inzerv-home:last-child { padding-bottom: 0; }
+@keyframes panel-rise {
+  from {
+    translate: 0 var(--panel-rise);
+    border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  }
+  to { translate: 0 0; border-radius: var(--layer-overlap) var(--layer-overlap) 0 0; }
+}
+@keyframes content-recede {
+  to { scale: .92; translate: 0 3vh; opacity: .76; }
+}
+@keyframes card-rise {
+  from { opacity: .12; transform: translateY(var(--lift)) scale(.9) rotate(var(--angle, -2deg)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes read-progress {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@media (max-width: 767px) {
+  .inzerv-home {
+    --panel-rise: 38px;
+    --panel-radius: 22vw;
+    --lift: 42px;
+    --drift: 26px;
+  }
+  .inzerv-home #hero h1 { text-wrap: balance; }
+  .inzerv-home .story-art { max-height: 36svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-progress {
+      position: fixed;
+      z-index: 55;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--color-turquoise);
+      transform-origin: left;
+      animation: read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    .home-progress:dir(rtl) { transform-origin: right; }
+    .inzerv-home > .layer {
+      animation: panel-rise linear both;
+      animation-timeline: view();
+      animation-range: entry-crossing 0% entry-crossing 46%;
+    }
+    .inzerv-home > section:not(:has(.sticky)) > .mx-auto {
+      transform-origin: center bottom;
+      animation: content-recede linear both;
+      animation-timeline: view();
+      animation-range: exit 48% exit 100%;
+    }
+    .inzerv-home :is(.services-panel .group, li.reveal, details, .order-line) {
+      animation: card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .inzerv-home :is(.group, li, details, .order-line):nth-child(even) { --angle: 2deg; }
+    .inzerv-home .layer article.reveal {
+      animation-range: entry 0% cover 26%;
+    }
+    @media (max-width: 767px) {
+      .inzerv-home > .layer { animation-range-end: entry-crossing 35%; }
+      .inzerv-home :is(.services-panel .group, li.reveal, details, .order-line, h2, h3) {
+        animation-range-end: cover 24%;
+      }
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .inzerv-home .home-arrived { animation: card-rise .6s var(--ease-out-quart) backwards; }
+    .inzerv-home .layer.home-arrived { animation-name: panel-rise; }
+    .inzerv-home h2.home-arrived { animation-name: heading-mask; }
+  }
+}

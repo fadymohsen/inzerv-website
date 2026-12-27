@@ -94,6 +94,13 @@ export const en = {
 
   home: {
     hero: {
+      pause: "Pause slideshow",
+      play: "Play slideshow",
+      stages: [
+        { name: "Services", caption: "Choose the service you need in one place." },
+        { name: "Documents", caption: "Check the paperwork and price before you start." },
+        { name: "Tracking", caption: "Follow each step of your request through delivery." },
+      ],
       title: "Many services…",
       titleAccent: "one door",
       chipStatus: "In progress",
