@@ -5,7 +5,7 @@ const bodies = {
 };
 
 export function Vehicle({ name, id }: { name: string; id: string }) {
-  const kind = /van|sprinter|bus/i.test(name) ? "van" : /suv/i.test(name) ? "suv" : "sedan";
+  const kind = /\b(?:van|sprinter|mini\s?bus|bus)\b/i.test(name) ? "van" : /suv/i.test(name) ? "suv" : "sedan";
   const premium = /business|premium|luxury/i.test(name);
   const [body, windows] = bodies[kind];
   const paint = premium ? ["#638398","#122c45","#41617b","#07192b"] : ["#ffffff","#afc4d5","#f5ffff","#7b98ae"];

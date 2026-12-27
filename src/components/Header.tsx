@@ -7,10 +7,10 @@ import type { Dict } from "@/dictionaries/en";
 import { fmt } from "@/lib/dictionaries";
 import { otherLocale, type Locale } from "@/lib/i18n";
 import { buttonClass } from "./Button";
-import { ArrowIcon, CloseIcon, MenuIcon, Spinner, UserIcon } from "./Icons";
+import { ArrowIcon, CarIcon, ChevronRightIcon, ClipboardListIcon, CloseIcon, DocumentIcon, HeadsetIcon, HomeIcon, MenuIcon, ShieldIcon, Spinner, UserIcon } from "./Icons";
 import { Logo } from "./Logo";
 import { Modal } from "./Modal";
-import { Rings } from "./Rings";
+import "./mobile-menu.css";
 import { useSession } from "./SessionProvider";
 
 const vars = (d: number) => ({ ["--d" as string]: `${d}ms` }) as React.CSSProperties;
@@ -44,7 +44,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
   const [state, setState] = useState<"closed" | "open" | "closing">("closed");
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const overlay = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDialogElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const openBtn = useRef<HTMLButtonElement>(null);
   const [openPath, setOpenPath] = useState(pathname);
@@ -59,9 +59,10 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
   useEffect(() => {
     if (state !== "closing") return;
     const id = window.setTimeout(() => {
+      overlay.current?.close();
       setState("closed");
-      openBtn.current?.focus();
-    }, 300);
+      openBtn.current?.focus({ preventScroll: true });
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250);
     return () => window.clearTimeout(id);
   }, [state]);
 
@@ -73,37 +74,19 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // scroll lock, focus handling, Escape, focus trap
+  // Native modal isolation also covers the fixed contact bar and page controls.
   useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    const prevHtml = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
+    const dialog = overlay.current;
+    if (!isOpen || !dialog) return;
+    const previous = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    closeBtn.current?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key !== "Tab" || !overlay.current) return;
-      const f = overlay.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
-      if (!f.length) return;
-      const first = f[0];
-      const last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
+    dialog.showModal();
+    closeBtn.current?.focus({ preventScroll: true });
     return () => {
-      document.body.style.overflow = prev;
-      document.documentElement.style.overflow = prevHtml;
-      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = previous;
+      dialog.close();
     };
-  }, [isOpen, close]);
+  }, [isOpen]);
 
   async function doSignOut() {
     setSigningOut(true);
@@ -117,6 +100,18 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
     ...(status === "authenticated" ? [{ href: `/${locale}/account/requests`, label: t.myOrders }] : []),
     { href: `/${locale}/about`, label: t.about },
     { href: `/${locale}/contact`, label: t.contact },
+  ];
+
+  const ar = locale === "ar";
+  const menuLinks = [
+    { href: `/${locale}`, label: ar ? "الرئيسية" : "Home", Icon: HomeIcon },
+    ...(status === "authenticated" ? [{ href: `/${locale}/account/requests`, label: t.myOrders, Icon: ClipboardListIcon }] : []),
+    { href: `/${locale}/about`, label: t.about, Icon: ShieldIcon },
+    { href: `/${locale}/contact`, label: t.contact, Icon: HeadsetIcon },
+  ];
+  const shortcuts = [
+    { href: `/${locale}/services/government-documents`, label: ar ? "الأوراق الحكومية" : "Government documents", Icon: DocumentIcon },
+    { href: `/${locale}/limousine`, label: ar ? "الليموزين والمطار" : "Airport & limousine", Icon: CarIcon },
   ];
 
   const swap = (l: Locale) => pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${l}`) || `/${l}`;
@@ -145,7 +140,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
         {t.skip}
       </a>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 lg:h-18 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 lg:h-18 xl:gap-6 xl:px-8">
         <Logo locale={locale} />
 
         <nav aria-label={t.primary} className="hidden items-center gap-1 lg:flex">
@@ -156,7 +151,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2 lg:flex xl:gap-3">
           <Link
             href={switchHref}
             onClick={keepPlace(switchHref)}
@@ -219,129 +214,84 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           aria-label={t.openMenu}
-          className="-me-2 inline-flex size-11 items-center justify-center rounded-lg text-white lg:hidden"
+          className="menu-trigger inline-flex size-11 items-center justify-center rounded-xl text-white lg:hidden"
         >
           <MenuIcon size={26} />
         </button>
       </div>
 
       {isOpen && (
-        <div
+        <dialog
           ref={overlay}
-          role="dialog"
-          aria-modal="true"
           aria-label={t.primary}
           data-state={state}
-          className="menu-overlay fixed inset-0 z-[60] flex w-full max-w-full touch-pan-y flex-col overflow-y-auto overflow-x-clip overscroll-contain bg-navy text-white lg:hidden"
+          className="mobile-menu"
+          onCancel={event => { event.preventDefault(); close(); }}
+          onClick={event => { if (event.target === event.currentTarget) close(); }}
         >
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            <Rings className="absolute -end-[22rem] top-[28%] w-[52rem] opacity-90" />
-          </div>
-
-          {/* top bar, same position as the header so nothing jumps */}
-          <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-line-navy px-5">
-            <Logo locale={locale} />
-            <button
-              ref={closeBtn}
-              type="button"
-              onClick={close}
-              aria-label={t.closeMenu}
-              className="-me-2 inline-flex size-11 items-center justify-center rounded-lg text-white"
-            >
-              <CloseIcon size={26} />
-            </button>
-          </div>
-
-          <nav aria-label={t.primary} className="relative flex-1 px-5 pt-6">
-            <ul>
-              {links.map((l, i) => {
-                const current = pathname === l.href.split("#")[0] && !l.href.includes("#");
-                return (
-                  <li key={l.href} className="fade-up border-b border-white/12" style={vars(120 + i * 70)}>
-                    <Link
-                      href={l.href}
-                      onClick={close}
-                      aria-current={current ? "page" : undefined}
-                      className={`group/link flex min-h-[4.5rem] items-center justify-between gap-4 text-[2.25rem] font-semibold leading-none tracking-[-0.03em] rtl:leading-[1.3] ${
-                        current ? "text-turquoise" : "text-white"
-                      }`}
-                    >
-                      <span className="flex items-baseline gap-4">
-                        <span className="tabular w-6 text-sm font-medium tracking-normal text-white/50">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {l.label}
-                      </span>
-                      <ArrowIcon size={22} className="shrink-0 text-white/50 group-hover/link:text-turquoise" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <div className="fade-up relative px-5 pb-8 pt-8" style={vars(420)}>
-            <div role="group" aria-label={t.languageLabel} className="flex rounded-full border border-white/25 p-1 text-sm font-medium">
-              {(["en", "ar"] as Locale[]).map((l) => (
-                <Link
-                  key={l}
-                  href={swap(l)}
-                  onClick={keepPlace(swap(l))}
-                  hrefLang={l}
-                  lang={l}
-                  aria-current={l === locale ? "true" : undefined}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 transition-colors duration-150 ${
-                    l === locale ? "bg-white text-navy font-semibold" : "text-white/80"
-                  }`}
-                >
-                  <LangFlag code={l === "en" ? "gb" : "eg"} />
-                  <span>{l === "en" ? "English" : "العربية"}</span>
+          <div className="menu-sheet">
+            <div className="menu-top">
+              <div onClickCapture={close}><Logo locale={locale} height={36} /></div>
+              <Link href={switchHref} hrefLang={otherLocale(locale)} aria-label={t.languageLabel}
+                onClick={event => { keepPlace(switchHref)(event); close(); }} className="menu-language">
+                <LangFlag code={ar ? "gb" : "eg"} />
+                <span lang={otherLocale(locale)}>{ar ? "EN" : "العربية"}</span>
+              </Link>
+              <button ref={closeBtn} type="button" onClick={close} aria-label={t.closeMenu}>
+                <CloseIcon size={23} />
+              </button>
+            </div>
+            <nav aria-label={t.primary} className="menu-links">
+              <Link href={`/${locale}/services`} onClick={close} className="menu-services"
+                aria-current={pathname === `/${locale}/services` ? "page" : undefined}>
+                {t.services}<ArrowIcon size={20} />
+              </Link>
+              <div className="menu-shortcuts">
+                {shortcuts.map(({ href, label, Icon }) => (
+                  <Link key={href} href={href} onClick={close}
+                    aria-current={pathname === href ? "page" : undefined}>
+                    <Icon size={28} />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </div>
+              {menuLinks.map(({ href, label, Icon }, i) => (
+                <Link key={href} href={href} onClick={close} className="menu-row"
+                  style={vars(65 + i * 35)} aria-current={pathname === href ? "page" : undefined}>
+                  <Icon size={22} />
+                  {label}
+                  <ChevronRightIcon size={18} className="ms-auto" />
                 </Link>
               ))}
+            </nav>
+            <div className="menu-actions">
+              {status === "authenticated" && user ? (
+                <div className="flex items-center justify-between gap-3">
+                  <Link href={`/${locale}/account`} onClick={close} className="flex min-h-12 min-w-0 items-center gap-2">
+                    <UserIcon size={19} className="shrink-0" />
+                    <span className="truncate">{fmt(t.hello, { name: user.firstName })}</span>
+                  </Link>
+                  <button type="button" onClick={() => { setState("closed"); setConfirmSignOut(true); }}
+                    className="min-h-12 shrink-0 text-sm underline underline-offset-4">
+                    {t.signOut}
+                  </button>
+                </div>
+              ) : status === "anonymous" && (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link href={`/${locale}/signin`} onClick={close} className={buttonClass("outline")}>
+                    {t.signIn}
+                  </Link>
+                  <Link href={`/${locale}/signup`} onClick={close} className={buttonClass("navy")}>
+                    {t.createAccount}
+                  </Link>
+                </div>
+              )}
+              <Link href={`/${locale}/request`} onClick={close} className={buttonClass("primary", "w-full")}>
+                {t.cta}<ArrowIcon size={20} />
+              </Link>
             </div>
-
-            {status === "authenticated" && user ? (
-              <div className="mt-6 flex items-center justify-between gap-4 rounded-btn border border-white/20 px-4 py-2">
-                <Link href={`/${locale}/account`} onClick={close} className="inline-flex min-h-10 items-center gap-2 truncate text-white">
-                  <UserIcon size={20} className="shrink-0" />
-                  <span className="truncate">{fmt(t.hello, { name: user.firstName })}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    setConfirmSignOut(true);
-                  }}
-                  className="min-h-10 shrink-0 text-sm font-medium text-white underline underline-offset-4"
-                >
-                  {t.signOut}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                <Link href={`/${locale}/signin`} onClick={close} className={buttonClass("outline-light", "w-full")}>
-                  {t.signIn}
-                </Link>
-                <Link
-                  href={`/${locale}/signup`}
-                  onClick={close}
-                  className={buttonClass("outline-light", "w-full border-turquoise font-semibold text-turquoise")}
-                >
-                  {t.createAccount}
-                </Link>
-              </div>
-            )}
-
-            <Link
-              href={`/${locale}/request`}
-              onClick={close}
-              className={buttonClass("primary", "group/btn mt-3 min-h-14 w-full text-lg")}
-            >
-              {t.cta}
-              <ArrowIcon size={22} />
-            </Link>
           </div>
-        </div>
+        </dialog>
       )}
 
       <Modal open={confirmSignOut} onClose={() => !signingOut && setConfirmSignOut(false)} label={t.signOut}>

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
-import { PageHero } from "@/components/PageHero";
-import { ArrowIcon, CarIcon, DocumentIcon, GlobeIcon, HeartIcon, HomeIcon, ShieldIcon, ClipboardListIcon } from "@/components/Icons";
-import { Rings } from "@/components/Rings";
+import Link from "next/link";
+import { HeroWords } from "@/components/Motion";
+import { AboutScene } from "./AboutScene";
+import "./about.css";
+import { ArrowIcon, CarIcon, DocumentIcon, GlobeIcon, HeartIcon, HomeIcon, TagIcon, ClipboardListIcon } from "@/components/Icons";
+
 import { getDictionary } from "@/lib/dictionaries";
 import { hasLocale } from "@/lib/i18n";
 
@@ -34,142 +37,91 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
   };
 }
 
-const valueIcons = [ShieldIcon, ClipboardListIcon, GlobeIcon];
-const roadmapIcons = [DocumentIcon, CarIcon, HomeIcon, HeartIcon];
+const valueIcons = [TagIcon, ClipboardListIcon, GlobeIcon];
+const services = [
+  { Icon: DocumentIcon, path: "services/government-documents" },
+  { Icon: CarIcon, path: "limousine" },
+];
+const plannedIcons = [HomeIcon, HeartIcon];
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const t = dict.about;
-  const app = dict.app;
-
   return (
-    <>
-      <PageHero title={t.title} sub={t.lead} shot="track" locale={lang} app={app} />
-
-
-      {/* Mission */}
-      <section className="bg-navy text-white">
-        <div className="mx-auto max-w-7xl px-5 pb-20 lg:px-8 lg:pb-28">
-          <div className="border-t border-white/10 pt-16 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:pt-20">
-            <h2 className="mb-8 max-w-[14ch] text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-turquoise lg:mb-0 rtl:leading-[1.35]">
-              {t.missionTitle}
-            </h2>
-            <div className="flex max-w-[62ch] flex-col gap-6 text-lg leading-relaxed text-white/80">
-              {t.mission.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
+    <div className="about-page">
+      <section className="about-hero">
+        <div className="about-wrap">
+          <div>
+            <p className="about-label">{t.title}</p>
+            <h1><HeroWords text={t.headline} /><br />
+              <span><HeroWords text={t.accent} startDelay={180} /></span>
+            </h1>
+            <p className="about-lead">{t.lead}</p>
+            <div className="about-actions">
+              <ButtonLink href="#about-services">{dict.nav.services}<ArrowIcon size={18} /></ButtonLink>
             </div>
           </div>
+          <AboutScene />
         </div>
       </section>
 
-      {/* Values */}
-      <section className="bg-bg-light">
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-          <div className="mb-12 lg:mb-16">
-            <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] rtl:leading-[1.35]">
-              {t.valuesTitle}
-            </h2>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-3">
-            {t.values.map((v, i) => {
-              const Icon = valueIcons[i] ?? ShieldIcon;
+      <section id="our-story" className="about-wrap">
+        <div className="about-story">
+          <h2>{t.missionTitle}</h2>
+          <div>{t.mission.map(text => <p key={text}>{text}</p>)}</div>
+        </div>
+        <h2 className="about-values-title">{t.valuesTitle}</h2>
+        <div className="about-values">
+          {t.values.map((value, i) => {
+            const Icon = valueIcons[i];
+            return (
+              <article key={value.title}>
+                <Icon size={32} />
+                <h3>{value.title}</h3>
+                <p>{value.text}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="about-services" id="about-services">
+        <div className="about-wrap">
+          <h2>{t.roadmapTitle}</h2>
+          <p>{t.roadmapSub}</p>
+          <div className="about-live">
+            {t.roadmap.map((service, i) => {
+              const { Icon, path } = services[i];
               return (
-                <div
-                  key={v.title}
-                  className="flex flex-col gap-6 rounded-2xl border border-navy/8 bg-white p-7 transition-shadow hover:shadow-md"
-                >
-                  <span className="flex size-12 items-center justify-center rounded-xl bg-navy text-turquoise">
-                    <Icon size={22} />
-                  </span>
-                  <div>
-                    <h3 className="text-xl font-semibold leading-snug">{v.title}</h3>
-                    <p className="mt-3 leading-relaxed text-ink-muted">{v.text}</p>
-                  </div>
+                <Link key={path} className="group/btn" href={`/${lang}/${path}`}>
+                  <div><Icon size={30} /><span>{t.statusLive}</span></div>
+                  <h3>{service.name}</h3>
+                  <p>{service.text}</p>
+                  <strong>{service.link}<ArrowIcon size={19} /></strong>
+                </Link>
+              );
+            })}
+          </div>
+          <h3 className="about-planned-title">{t.statusPlanned}</h3>
+          <div className="about-planned">
+            {t.planned.map((item, i) => {
+              const Icon = plannedIcons[i];
+              return (
+                <div key={item.name}>
+                  <Icon size={25} />
+                  <div><h4>{item.name}</h4><p>{item.text}</p></div>
                 </div>
               );
             })}
           </div>
         </div>
       </section>
-
-      {/* Roadmap */}
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div aria-hidden className="pointer-events-none absolute -end-[16rem] top-1/2 w-[52rem] -translate-y-1/2 opacity-50">
-          <Rings className="w-full" />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-          <div className="mb-12 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:mb-16">
-            <div>
-              <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] rtl:leading-[1.35]">
-                {t.roadmapTitle}
-              </h2>
-              <p className="mt-4 max-w-[38ch] text-white/65">{t.roadmapSub}</p>
-            </div>
-          </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {t.roadmap.map((r, i) => {
-              const Icon = roadmapIcons[i] ?? DocumentIcon;
-              const isLive = r.status === "live";
-              const isSoon = r.status === "soon";
-              const statusLabel = isLive ? t.statusLive : isSoon ? t.statusSoon : t.statusPlanned;
-              return (
-                <li
-                  key={r.name}
-                  className={`flex flex-col gap-5 rounded-2xl border p-6 ${
-                    isLive
-                      ? "border-turquoise/30 bg-turquoise/10"
-                      : "border-white/10 bg-white/5"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={`flex size-11 items-center justify-center rounded-xl ${
-                        isLive ? "bg-turquoise text-navy" : "bg-white/10 text-white/50"
-                      }`}
-                    >
-                      <Icon size={22} />
-                    </span>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        isLive
-                          ? "bg-turquoise/20 text-turquoise"
-                          : "border border-white/15 text-white/40"
-                      }`}
-                    >
-                      {statusLabel}
-                    </span>
-                  </div>
-                  <div>
-                    <p className={`font-semibold leading-snug ${isLive ? "text-white" : "text-white/60"}`}>
-                      {r.name}
-                    </p>
-                    <p className={`mt-1.5 text-sm leading-relaxed ${isLive ? "text-white/75" : "text-white/40"}`}>
-                      {r.text}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="relative overflow-hidden bg-turquoise">
-        <div aria-hidden className="pointer-events-none absolute -start-[14rem] top-1/2 w-[48rem] -translate-y-1/2 opacity-20">
-          <Rings className="w-full" />
-        </div>
-        <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 py-16 lg:flex-row lg:items-center lg:px-8 lg:py-20">
-          <h2 className="max-w-[18ch] text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-navy rtl:leading-[1.3]">
-            {t.ctaTitle}
-          </h2>
-          <ButtonLink href={`/${lang}/request`} variant="navy" className="group/btn min-h-14 shrink-0 px-8 text-base">
-            {t.ctaButton}
-            <ArrowIcon size={20} />
-          </ButtonLink>
+      <section className="about-contact">
+        <div className="about-wrap">
+          <h2>{t.ctaTitle}</h2>
+          <ButtonLink href={`/${lang}/contact`} variant="navy">{t.ctaButton}<ArrowIcon size={18} /></ButtonLink>
         </div>
       </section>
 
@@ -186,6 +138,6 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           }),
         }}
       />
-    </>
+    </div>
   );
 }

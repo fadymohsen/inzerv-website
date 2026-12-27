@@ -62,7 +62,7 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
 
   return (
     <>
-      <PageHero title={heroTitle} sub={heroSub} shot="catalog" locale={lang} app={t.app}>
+      <PageHero title={heroTitle} sub={heroSub}>
         {!live && (
           <p role="status" className="mt-8 max-w-[60ch] rounded-btn border border-warning/60 bg-white px-4 py-3 text-sm text-warning">
             {t.services.staleNote}
@@ -70,16 +70,16 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
         )}
       </PageHero>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-          <div className="mb-10 lg:mb-14">
+      <section className="bg-bg-light">
+        <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8 lg:py-16">
+          <div className="mb-6">
             <h2 className="text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] rtl:leading-snug">
-              {t.services.docsTitle}
+              {lang === "ar" ? "اختار المستند اللي محتاجه" : "Find your document"}
             </h2>
             <p className="mt-3 max-w-[52ch] text-ink-muted">{t.services.docsSub}</p>
           </div>
 
-          <ServiceGrid
+          <ServiceGrid locale={lang}
             cards={services.map((s): CardData => {
               const { fields, docs } = labels(s, lang);
               const displayName = serviceName(s, lang);
@@ -88,7 +88,7 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
                 : `I would like to register for the service (${displayName})`;
               const whatsappContacts = [{
                 href: `https://wa.me/${WHATSAPP_CONTACTS[0].digits}?text=${encodeURIComponent(waText)}`,
-                label: lang === "ar" ? "تسجيل عبر الواتساب" : "Register via WhatsApp",
+                label: lang === "ar" ? "عبر واتساب" : "WhatsApp",
               }];
               return {
                 id: s.type,
@@ -99,7 +99,7 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
                 time: processingTime(s, lang),
                 serviceHref: `/${lang}/services/${s.type}`,
                 checkoutHref: `/${lang}/checkout?service=${s.type}`,
-                orderLabel: lang === "ar" ? "تسجيل عبر الويبسايت" : "Register via Website",
+                orderLabel: lang === "ar" ? "اطلب أونلاين" : "Order online",
                 whatsappContacts,
                 isBlocked: !!s.isBlocked,
                 blockedLabel: t.checkout.rules.blocked,

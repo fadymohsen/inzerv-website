@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
-import { ArrowIcon, CarIcon, MapPinIcon } from "@/components/Icons";
+import "./rides.css";
+import { AirportScene, Vehicle } from "./Fleet";
+import { RideIcon } from "./RideIcon";
+import { ArrowIcon, CarIcon, MapPinIcon, ShieldIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { getDictionary } from "@/lib/dictionaries";
 import { hasLocale } from "@/lib/i18n";
@@ -83,37 +86,33 @@ export default async function LimousinePage({ params }: Props) {
     (lang === "ar" ? illustrativeNoticeAr : illustrativeNoticeEn) || d.galleryNotice;
 
   const bookHref = `/${lang}/limousine/book`;
-  const tripTypeIcons = [PlaneIcon, PlaneIcon, CityIcon, MapPinIcon];
+  const tripIcons = [<RideIcon key="in" name="arrival" />, <RideIcon key="out" name="departure" />, <CityIcon key="city" size={25} />, <RideIcon key="route" name="route" />];
+  const stepIcons = [MapPinIcon, CarIcon, ShieldIcon];
+  const features = ["terminal", "sign", "ticket", "time"] as const;
 
   return (
-    <>
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -end-[14rem] top-1/2 hidden w-[56rem] -translate-y-1/2 opacity-70 lg:block"
-        >
-          <Rings className="w-full" />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-32">
-          <div className="max-w-[24ch]">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-turquoise/40 bg-turquoise/10 px-4 py-1.5 text-sm font-medium text-turquoise">
-              <span className="size-2 animate-pulse rounded-full bg-turquoise" />
+    <div className="rides">
+      <section className="bg-navy text-white">
+        <div className="ride-intro mx-auto grid max-w-7xl items-center px-5 lg:grid-cols-2 lg:gap-10 lg:px-8">
+          <div>
+            <span className="inline-flex items-center gap-2 text-sm font-medium text-[#7be8e5]">
+              <span className="size-2 rounded-full bg-turquoise ring-4 ring-turquoise/20" />
               {d.liveBadge}
             </span>
-            <h1 className="whitespace-pre-line text-[clamp(2.6rem,5.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] rtl:leading-[1.2]">
-              {d.heroTitle}
+            <h1>
+              {d.heroTitle.split("\n").map((line) => <span key={line}>{line}</span>)}
             </h1>
-            <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-white/80">
-              {d.heroSub}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={bookHref} variant="primary" className="min-h-14 px-8 text-base">
-                {d.bookNow}
-                <ArrowIcon size={18} />
+            <p className="mt-5 max-w-[48ch] leading-relaxed text-white/85 sm:text-lg">{d.heroSub}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <ButtonLink href={bookHref} className="min-h-14 flex-1 sm:flex-none">
+                {d.bookNow}<ArrowIcon size={18} />
+              </ButtonLink>
+              <ButtonLink href="#fleet" variant="outline-light" className="min-h-14 flex-1 sm:flex-none">
+                <CarIcon size={21} />{d.galleryTitle}
               </ButtonLink>
             </div>
           </div>
+          <AirportScene />
         </div>
       </section>
 
@@ -126,16 +125,14 @@ export default async function LimousinePage({ params }: Props) {
             </h2>
             <p className="mt-3 text-ink-muted">{d.tripTypesSub}</p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {d.tripTypes.map((trip, i) => {
-              const Icon = tripTypeIcons[i] ?? CarIcon;
-              return (
+          <ul className="ride-trips grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {d.tripTypes.map((trip, i) => (
                 <li
                   key={i}
-                  className="flex flex-col gap-4 rounded-2xl border border-line bg-bg-light p-6"
+                  className="ride-trip"
                 >
-                  <span className="flex size-12 items-center justify-center rounded-xl bg-navy/8 text-navy">
-                    <Icon size={22} />
+                  <span className="ride-icon">
+                    {tripIcons[i]}
                   </span>
                   <div>
                     <p className="font-semibold text-navy">{trip.title}</p>
@@ -144,14 +141,13 @@ export default async function LimousinePage({ params }: Props) {
                     </p>
                   </div>
                 </li>
-              );
-            })}
+            ))}
           </ul>
         </div>
       </section>
 
       {/* ── Informational Vehicle-Category Gallery (NO selection allowed) ── */}
-      <section className="bg-bg-light">
+      <section id="fleet" className="bg-bg-light">
         <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
           <div className="mb-10 max-w-[56ch] lg:mb-14">
             <h2 className="text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] rtl:leading-snug">
@@ -160,8 +156,8 @@ export default async function LimousinePage({ params }: Props) {
             <p className="mt-3 text-ink-muted">{d.gallerySub}</p>
           </div>
 
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((cat) => {
+          <ul className="ride-gallery grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((cat, index) => {
               const name = lang === "ar" ? cat.nameAr : cat.nameEn;
               const desc = (lang === "ar" ? cat.descriptionAr : cat.descriptionEn) ?? "";
               const paxText = d.upToPax.replace("{n}", String(cat.maxPassengers));
@@ -172,9 +168,9 @@ export default async function LimousinePage({ params }: Props) {
               return (
                 <li
                   key={cat.id}
-                  className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6 shadow-[0_1px_3px_rgba(6,37,68,0.05)]"
+                  className="ride-vehicle"
                 >
-                  <div className="flex h-40 items-center justify-center overflow-hidden rounded-xl bg-navy/5 text-navy/30">
+                  <div className="ride-image">
                     {cat.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- external admin-managed vehicle category photo
                       <img
@@ -184,16 +180,16 @@ export default async function LimousinePage({ params }: Props) {
                         loading="lazy"
                       />
                     ) : (
-                      <CarIcon size={52} />
+                      <Vehicle name={cat.nameEn} id={`fleet-paint-${index}`} />
                     )}
                   </div>
 
-                  <div className="flex flex-1 flex-col gap-2">
-                    <h3 className="text-lg font-semibold text-navy">{name}</h3>
+                  <div className="flex flex-1 flex-col gap-2 p-5">
+                    <h3 className="flex items-center gap-2 text-xl font-semibold text-navy"><CarIcon size={23} className="text-[#087679]" />{name}</h3>
                     {desc && (
                       <p className="text-sm leading-relaxed text-ink-muted">{desc}</p>
                     )}
-                    <div className="mt-auto flex flex-col gap-1.5 pt-3">
+                    <div className="ride-capacity mt-auto flex flex-col gap-2 pt-3">
                       <div className="flex items-center gap-2 text-sm text-ink-muted">
                         <UsersIcon size={15} />
                         <span className="tabular">{paxText}</span>
@@ -210,9 +206,9 @@ export default async function LimousinePage({ params }: Props) {
           </ul>
 
           {/* Mandatory illustrative notice */}
-          <div className="mt-8 rounded-xl border border-turquoise/35 bg-white px-5 py-4 text-sm text-ink-muted shadow-[0_1px_2px_rgba(6,37,68,0.04)]">
-            <span className="me-1.5 font-semibold text-navy">{d.galleryNoticeLabel}</span>
-            {noticeText}
+          <div className="mt-7 flex items-start gap-3 rounded-2xl bg-[#dcf3f1] p-5 text-sm leading-relaxed text-navy">
+            <span className="shrink-0"><RideIcon name="info" /></span>
+            <p><strong>{d.galleryNoticeLabel}</strong> {noticeText}</p>
           </div>
 
           {/* Single primary CTA under gallery */}
@@ -240,15 +236,17 @@ export default async function LimousinePage({ params }: Props) {
             </h2>
             <p className="mt-3 text-white/70">{d.howSub}</p>
           </div>
-          <ol className="grid gap-5 md:grid-cols-3">
-            {d.stepsOverview.map((step, i) => (
+          <ol className="ride-steps grid gap-5 md:grid-cols-3">
+            {d.stepsOverview.map((step, i) => {
+              const Icon = stepIcons[i];
+              return (
               <li
                 key={i}
                 className="relative flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm"
               >
-                <span className="text-4xl font-bold tabular-nums text-white/15">
+                <div className="flex items-center justify-between"><span className="ride-icon"><Icon size={25} /></span><span className="text-4xl font-semibold tabular-nums text-white/50">
                   {String(i + 1).padStart(2, "0")}
-                </span>
+                </span></div>
                 <div>
                   <p className="font-semibold text-white">{step.title}</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-white/70">
@@ -256,7 +254,8 @@ export default async function LimousinePage({ params }: Props) {
                   </p>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </section>
@@ -265,7 +264,7 @@ export default async function LimousinePage({ params }: Props) {
       <section className="bg-bg-light">
         <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
           <div className="mb-10 max-w-[48ch] lg:mb-14">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-turquoise/40 bg-turquoise/10 px-4 py-1.5 text-sm font-medium text-turquoise">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-turquoise/40 bg-turquoise/10 px-4 py-1.5 text-sm font-medium text-[#07696c]">
               <PlaneIcon size={14} />
               {lang === "ar" ? "خاص بالمطار" : "Airport specific"}
             </span>
@@ -274,14 +273,14 @@ export default async function LimousinePage({ params }: Props) {
             </h2>
             <p className="mt-3 text-ink-muted">{d.airportSub}</p>
           </div>
-          <ul className="grid gap-5 sm:grid-cols-2">
+          <ul className="ride-features grid gap-5 sm:grid-cols-2">
             {d.airportFeatures.map((feature, i) => (
               <li
                 key={i}
                 className="flex gap-4 rounded-2xl border border-line bg-white p-6"
               >
-                <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-turquoise/10 text-turquoise">
-                  <PlaneIcon size={18} />
+                <span className="ride-icon">
+                  <RideIcon name={features[i]} />
                 </span>
                 <div>
                   <p className="font-semibold text-navy">{feature.title}</p>
@@ -296,10 +295,10 @@ export default async function LimousinePage({ params }: Props) {
       </section>
 
       {/* ── Bottom CTA ── */}
-      <section className="border-t border-line bg-white">
+      <section className="ride-end bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-20">
           <div>
-            <p className="text-2xl font-semibold tracking-tight text-navy">
+            <p className="text-2xl font-semibold text-navy">
               {d.ctaTitle}
             </p>
             <p className="mt-2 max-w-[48ch] text-ink-muted">{d.ctaSub}</p>
@@ -352,6 +351,6 @@ export default async function LimousinePage({ params }: Props) {
           }).replace(/</g, "\\u003c"),
         }}
       />
-    </>
+    </div>
   );
 }

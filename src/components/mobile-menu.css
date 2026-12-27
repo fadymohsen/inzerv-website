@@ -1,0 +1,116 @@
+.menu-trigger, .menu-top button {
+  background: #ffffff0e;
+  border: 1px solid #ffffff36;
+  cursor: pointer;
+}
+.menu-trigger:hover, .menu-top button:hover { background: #ffffff22; }
+.mobile-menu {
+  --edge: 100%;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: none;
+  overflow: hidden;
+  color: var(--color-navy);
+  background: transparent;
+}
+.mobile-menu:dir(rtl) { --edge: -100%; }
+.mobile-menu::backdrop { background: rgb(3 20 39 / 55%); backdrop-filter: blur(5px); }
+.menu-sheet {
+  margin-inline-start: auto;
+  width: min(100%, 27rem);
+  height: 100%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 0 60px #031a3055;
+}
+.menu-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  background: var(--color-navy);
+  color: white;
+  padding: max(.85rem, env(safe-area-inset-top)) 1.25rem .85rem;
+}
+.menu-top > div { display: flex; }
+.menu-top button, .menu-language {
+  display: inline-flex;
+  gap: .5rem;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: .8rem;
+}
+.menu-language { margin-inline-start: auto; font-size: .875rem; padding-inline: .4rem; }
+.menu-links { flex: 1; padding: 1.15rem 1.25rem 1.5rem; }
+.menu-services, .menu-row {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  font-weight: 600;
+}
+.menu-services { justify-content: space-between; min-height: 48px; font-size: 1.32rem; }
+.menu-services svg { color: #057478; }
+.menu-shortcuts { display: grid; grid-template-columns: repeat(2,1fr); gap: .75rem; margin-block: .65rem 1rem; }
+.menu-shortcuts a {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: start;
+  border-radius: 1.15rem;
+  background: linear-gradient(145deg,#d4f7ef,#b7ede8);
+  padding: 1.1rem .9rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.menu-shortcuts a:last-child { background: linear-gradient(140deg,#104562,#062544); color: #fff; }
+.menu-shortcuts a:last-child svg { color: #6ee7df; }
+.menu-shortcuts a[aria-current] { outline: 2px solid #07858b; outline-offset: 2px; }
+.menu-row { min-height: 3.75rem; border-bottom: 1px solid #e4ecef; padding-inline: .55rem; font-size: 1.08rem; }
+.menu-row svg { color: #087479; }
+.menu-row:is(:hover,[aria-current]) { background: #ecf9f8; border-radius: .85rem; color: #075e64; }
+.menu-services[aria-current] { color: #07686a; }
+.menu-actions {
+  display: grid;
+  gap: .75rem;
+  padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  background: #f5f8fa;
+  border-top: 1px solid #dde7ec;
+}
+.menu-actions a { padding-inline: .4rem; font-size: .95rem; }
+.menu-actions > a { min-height: 3.4rem; font-size: 1.05rem; }
+.mobile-menu :focus-visible { outline: 3px solid #10b7be; outline-offset: 2px; }
+@media (max-width: 359px), (max-height: 710px) {
+  .menu-links { padding: .65rem 1rem; }
+  .menu-top { padding-inline: 1rem; gap: .4rem; }
+  .menu-row { min-height: 3.2rem; }
+  .menu-shortcuts a { padding: .8rem; gap: .6rem; font-size: .92rem; }
+  .menu-actions { padding: .8rem 1rem max(.8rem, env(safe-area-inset-bottom)); }
+  .menu-actions a { font-size: .875rem; }
+}
+@keyframes drawer-enter { from { transform: translateX(var(--edge)); } }
+@keyframes drawer-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu[open] .menu-sheet { animation: drawer-enter .36s var(--ease-out-quart) both; }
+  .mobile-menu[open]::backdrop { animation: drawer-dim .24s ease-out both; }
+  .mobile-menu[data-state="closing"] .menu-sheet { animation: drawer-enter .25s ease-in reverse both; }
+  .mobile-menu[data-state="closing"]::backdrop { animation: drawer-dim .25s ease-in reverse both; }
+  .menu-row { animation: fade-up .32s var(--ease-out-quart) var(--d) both; }
+  .menu-shortcuts a { transition: transform .2s; }
+  .menu-shortcuts a:active { transform: scale(.96); }
+}

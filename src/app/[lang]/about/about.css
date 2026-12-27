@@ -1,0 +1,104 @@
+.about-wrap { width: min(100%, 78rem); margin-inline: auto; padding: clamp(3rem,6vw,6rem) clamp(1.2rem,4vw,3rem); }
+.about-page :is(h1,h2,h3,h4) { font-weight: 650; text-wrap: balance; line-height: 1.2; }
+.about-page :is(h1,h2,h3,h4):dir(rtl) { line-height: 1.4; }
+.about-page :is(h1,h2):dir(ltr) { letter-spacing: -.04em; }
+.about-page h2 { font-size: clamp(1.8rem,3.5vw,3.1rem); }
+.about-page h3 { font-size: clamp(1.2rem,2vw,1.5rem); }
+.about-page p { line-height: 1.78; }
+.about-hero, .about-services { background: #062544; color: white; }
+.about-hero { overflow: hidden; }
+.about-hero .about-wrap, .about-story { display: grid; align-items: center; gap: 2rem; }
+.about-hero h1 { font-size: clamp(2.5rem,5.2vw,4.65rem); }
+.about-hero h1 > span:last-child { color: #67e7df; }
+.about-label { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; font-weight: 600; }
+.about-label::before { content: ""; width: 2rem; height: 2px; background: #56dbd4; }
+.about-lead { max-width: 38ch; font-size: clamp(1.05rem,1.7vw,1.3rem); margin-top: 1.2rem; color: #d8e7f2; }
+.about-actions { display: flex; margin-top: 1.7rem; }
+.about-actions a { width: min(100%, 24rem); display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; gap: .6rem; }
+.about-scene { width: min(100%,36rem); margin-inline: auto; position: relative; isolation: isolate; }
+.about-scene::before { content: ""; position: absolute; inset: -25%; background: radial-gradient(ellipse,#10b7be55,transparent 69%); z-index: -1; pointer-events: none; }
+.about-scene svg { display: block; width: 100%; overflow: visible; }
+.about-page #our-story { background: white; }
+.about-story { padding-bottom: clamp(2.5rem,5vw,5rem); border-bottom: 1px solid #dbe6ec; }
+.about-story p { color: #40576b; font-size: clamp(1.03rem,1.4vw,1.18rem); }
+.about-story p + p { margin-top: 1rem; }
+.about-values-title { margin-block: clamp(2.5rem,5vw,5rem) 2rem; }
+.about-values, .about-live, .about-planned { display: grid; gap: 1.25rem; }
+.about-values article { padding: clamp(1.3rem,2.4vw,2rem); border-radius: 1.5rem; background: #f2f6f9; }
+.about-values article:nth-child(2) { background: #d5f5ef; }
+.about-values svg { color: #057176; }
+.about-values h3 { margin: 1.4rem 0 .55rem; }
+.about-values p { color: #40576b; }
+.about-services { border-radius: clamp(2rem,4vw,4rem) clamp(2rem,4vw,4rem) 0 0; }
+.about-services p { color: #d2e1eb; margin-top: .6rem; }
+.about-live { margin: 2.2rem 0 3rem; }
+.about-live a {
+  display: flex; flex-direction: column; border: 1px solid #27727f;
+  background: linear-gradient(135deg,#0c455e,#0a304d);
+  padding: clamp(1.35rem,3vw,2.2rem); border-radius: 1.5rem;
+}
+.about-live a > div { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.about-live a > div svg { background: #58ddd5; color: #062544; padding: .8rem; width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
+.about-live a > div span { color: #92eee3; font-weight: 600; font-size: .9rem; }
+.about-live a > div span::before { display: inline-block; content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; margin-inline-end: .5rem; }
+.about-live p { flex: 1; }
+.about-live strong { display: flex; align-items: center; gap: .6rem; border-top: 1px solid #ffffff33; margin-top: 1.4rem; padding-top: 1rem; color: #75eae0; }
+.about-live a:is(:hover,:focus-visible) { border-color: #75eae0; background: #104861; }
+.about-live a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.about-planned { margin-top: 1.25rem; }
+.about-planned > div { display: flex; align-items: start; gap: 1rem; }
+.about-planned svg { flex: none; color: #aad1da; }
+.about-planned h4 { font-size: 1.1rem; }
+.about-planned p { margin-top: .25rem; }
+.about-contact { background: #dcf7f4; padding-bottom: var(--layer-overlap); }
+.about-contact .about-wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.about-contact h2 { font-size: clamp(1.6rem,3vw,2.5rem); }
+@media (min-width: 760px) {
+  .about-values { grid-template-columns: repeat(3,1fr); }
+  .about-live, .about-planned { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .about-hero .about-wrap { grid-template-columns: 1fr 1.08fr; }
+  .about-story { grid-template-columns: 1fr 1.35fr; gap: 5rem; }
+}
+@media (max-width: 959px) {
+  .about-hero { text-align: center; }
+  .about-hero .about-wrap { padding-block: 2.25rem; }
+  .about-label, .about-actions { justify-content: center; }
+  .about-label::after { content: ""; width: 2rem; height: 2px; background: #56dbd4; }
+  .about-lead { margin-inline: auto; }
+  .about-scene { max-width: 26rem; }
+}
+@media (max-width: 759px) {
+  .about-story { gap: 1rem; }
+  .about-contact .about-wrap { flex-direction: column; text-align: center; }
+  .about-contact a { width: 100%; }
+  .about-values article { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; }
+  .about-values h3 { margin: 0; align-self: center; }
+  .about-values p { grid-column: 2; }
+}
+@keyframes cairo-stamp { from { transform: scale(1.8) rotate(-20deg); opacity: 0; } 75% { transform: scale(.9); } }
+@keyframes cairo-plane { from { transform: translate(-115px,48px); opacity: 0; } }
+@keyframes cairo-crossing { from { translate: -44px 0; } to { translate: 48px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .about-scene { animation: rise .85s var(--ease-out-quart) both; }
+  .about-stamp { transform-box: fill-box; transform-origin: center; animation: cairo-stamp .55s .6s ease-out backwards; }
+  .about-plane { animation: cairo-plane 1.15s .25s var(--ease-out-quart) backwards; }
+  .about-lead, .about-actions { animation: fade-up .55s .3s var(--ease-out-quart) backwards; }
+  .about-live a, .about-values article svg { transition: translate .35s, rotate .35s, border-color .35s; }
+  .about-live a:is(:hover,:focus-visible) { translate: 0 -5px; }
+  .about-live a:active { translate: 0 2px; }
+  .about-values article:hover svg { rotate: -9deg; translate: 0 -4px; }
+  @supports (animation-timeline: view()) {
+    .about-story > *, .about-values article, .about-live a, .about-planned > div, .about-contact h2 {
+      animation: reveal-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 27%;
+    }
+    .about-boat {
+      animation: cairo-crossing linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}

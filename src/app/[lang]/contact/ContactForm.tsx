@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Dict } from "@/dictionaries/en";
 import { buttonClass } from "@/components/Button";
-import { Select } from "@/components/Select";
+import { ArrowIcon } from "@/components/Icons";
 import type { Locale } from "@/lib/i18n";
 
 type Errors = Partial<Record<"name" | "email" | "topic" | "message", string>>;
@@ -35,12 +35,12 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
 
     const next: Errors = {};
     if (!name) next.name = t.errors.name;
-    if (!/^\S+@\S+\.\S+$/.test(email)) next.email = t.errors.email;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = t.errors.email;
     if (!topic) next.topic = t.errors.topic;
     if (!message) next.message = t.errors.message;
     setErrors(next);
     if (Object.keys(next).length) {
-      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      form.querySelector<HTMLElement>(`#c-${Object.keys(next)[0]}`)?.focus();
       return;
     }
 
@@ -72,7 +72,7 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
 
   if (status === "sent") {
     return (
-      <div className="flex flex-col items-center gap-4 py-10 text-center">
+      <div role="status" className="flex flex-col items-center gap-4 py-10 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/15 text-turquoise">
           <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
         </div>
@@ -92,13 +92,22 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+    <form onSubmit={onSubmit} noValidate aria-busy={status === "sending"}
+      onChange={event => {
+        const field = event.target.getAttribute("name");
+        if (!field) return;
+        setErrors(previous => ({ ...previous, [field]: undefined }));
+        if (status === "error") setStatus("idle");
+      }}>
+      <p className="contact-note">{t.note}</p>
       <div>
         <label htmlFor="c-name" className="text-sm font-medium">
           {t.name} <span className="text-error">*</span>
         </label>
         <input
           id="c-name"
+          maxLength={100}
+          required
           name="name"
           autoComplete="name"
           aria-invalid={!!errors.name}
@@ -116,6 +125,8 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
         </label>
         <input
           id="c-email"
+          maxLength={254}
+          required
           name="email"
           type="email"
           inputMode="email"
@@ -134,15 +145,19 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
         <label htmlFor="c-topic" className="mb-2 block text-sm font-medium">
           {t.topic} <span className="text-error">*</span>
         </label>
-        <Select
+        <select
           id="c-topic"
+          name="topic"
+          required
+          className={inputClass}
           value={topic}
-          placeholder={t.topicPlaceholder}
-          options={t.topics.map((tp) => ({ value: tp, label: tp }))}
-          onChange={setTopic}
+          onChange={event => setTopic(event.target.value)}
           aria-invalid={!!errors.topic}
           aria-describedby={errors.topic ? "c-topic-err" : undefined}
-        />
+        >
+          <option value="" disabled>{t.topicPlaceholder}</option>
+          {t.topics.map(option => <option key={option}>{option}</option>)}
+        </select>
         {errors.topic && (
           <p id="c-topic-err" role="alert" className="mt-2 text-sm text-error">{errors.topic}</p>
         )}
@@ -155,6 +170,7 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
           </label>
           <input
             id="c-orderref"
+          maxLength={40}
             dir="ltr"
             value={orderRef}
             onChange={(e) => setOrderRef(e.target.value)}
@@ -170,8 +186,11 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
         </label>
         <textarea
           id="c-message"
+          maxLength={4000}
+          required
           name="message"
-          rows={6}
+          rows={4}
+          dir="auto"
           placeholder={t.messagePlaceholder}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "c-message-err" : undefined}
@@ -183,13 +202,14 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
       </div>
 
       <div>
-        <button type="submit" disabled={status === "sending"} className={buttonClass("primary", "w-full sm:w-auto")}>
+        <button type="submit" disabled={status === "sending"} className={buttonClass("primary", "w-full min-h-14")}>
           {status === "sending" ? t.sending : t.send}
+          <ArrowIcon size={19} />
         </button>
         {status === "error" && (
           <p role="alert" className="mt-3 text-sm text-error">{t.errorText}</p>
         )}
-        <p className="mt-3 max-w-[52ch] text-sm text-ink-muted">{t.note}</p>
+
       </div>
     </form>
   );

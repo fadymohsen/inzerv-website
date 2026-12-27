@@ -1,0 +1,92 @@
+.rides { background: white; }
+.ride-intro { padding-block: clamp(2.5rem, 6vw, 6rem); }
+.ride-intro h1 {
+  margin-top: 1rem;
+  font-size: clamp(2.2rem, 4.5vw, 4.1rem);
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -.04em;
+}
+.ride-intro h1:dir(rtl) { line-height: 1.27; letter-spacing: 0; }
+.ride-intro h1 span { display: block; }
+.ride-intro h1 span:last-child { color: #52ded7; }
+.ride-scene { position: relative; width: 100%; max-width: 38rem; margin: auto; }
+.ride-scene .ride-car { position: absolute; bottom: 4%; left: 6%; width: 88%; }
+.rides h2:dir(rtl) { letter-spacing: 0; }
+.rides section > .mx-auto > div:has(> h2) { max-width: 46rem; margin-bottom: 2rem; }
+.rides li p.font-semibold { font-size: 1.15rem; line-height: 1.45; }
+.rides li p.text-sm { font-size: .96rem; line-height: 1.7; }
+.ride-trip, .ride-vehicle, .ride-features li {
+  border: 1px solid #dbe7eb;
+  border-radius: 1.4rem;
+  background: white;
+  box-shadow: 0 10px 28px -20px #06254440;
+}
+.ride-trip { display: flex; flex-direction: column; gap: 1.15rem; padding: 1.45rem; background: linear-gradient(155deg,#ecfafa,white 70%); }
+.ride-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: #062544;
+  color: #66e6df;
+}
+.ride-vehicle { display: flex; flex-direction: column; overflow: hidden; }
+.ride-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2.18;
+  background: linear-gradient(155deg,#e2f4f6,#c7dce7);
+}
+.ride-vehicle:nth-child(even) .ride-image { background: linear-gradient(155deg,#d7e3ee,#a8c2d7); }
+.ride-image img { position: absolute; inset: 0; }
+.ride-image .ride-car { width: 81%; }
+.ride-capacity::before { content: ""; height: 1px; margin-bottom: .4rem; background: #dde7ed; }
+.ride-capacity svg { color: #057579; width: 19px; height: 19px; }
+.ride-steps .ride-icon { background: #4dded6; color: #062544; }
+.ride-features .ride-icon { background: #def6f3; color: #07676d; }
+.ride-end { padding: 2rem 1rem 5rem; }
+.ride-end > div { background: #def6f3; border-radius: 1.5rem; padding: clamp(1.5rem,4vw,3.5rem); }
+.ride-end a { background: #062544; color: white; }
+.ride-end a:hover { background: #103d5c; }
+@media (max-width: 1023px) {
+  .ride-intro { text-align: center; padding-bottom: 1.5rem; }
+  .ride-intro p { margin-inline: auto; }
+  .ride-intro .flex { justify-content: center; }
+  .ride-scene { margin-top: 1.25rem; max-width: 26rem; }
+  .ride-trip { flex-direction: row; }
+}
+@media (max-width: 639px) {
+  .rides section > .mx-auto:not(.ride-intro) { padding-block: 2.5rem; }
+  .ride-intro { padding-top: 2rem; }
+  .ride-intro a { padding-inline: .65rem; font-size: .93rem; }
+  .ride-trip, .ride-features li, .ride-steps li { gap: .9rem; padding: 1.12rem; }
+  .ride-icon { width: 2.75rem; height: 2.75rem; border-radius: .85rem; }
+  .ride-end a, #fleet a { width: 100%; }
+  .rides h2 { font-size: 1.7rem; }
+}
+@keyframes ride-arrive {
+  from { opacity: 0; transform: translateX(-12%); }
+}
+@keyframes ride-lift {
+  from { opacity: 0; transform: translate(-12%, 10%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ride-scene .ride-car { animation: ride-arrive 1s var(--ease-out-quart) both; }
+  .ride-flight { animation: ride-lift 1.3s .15s var(--ease-out-quart) both; }
+  .rides li, .ride-icon, .ride-image > * { transition: translate .4s, scale .45s, box-shadow .4s; }
+  @media (hover: hover) {
+    .rides li:hover { translate: 0 -4px; box-shadow: 0 16px 30px -20px #06254455; }
+    .rides li:hover .ride-icon, .ride-vehicle:hover .ride-image > * { scale: 1.06; }
+  }
+  @supports (animation-timeline: view()) {
+    .rides li, .rides h2 {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}

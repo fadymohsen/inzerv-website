@@ -12,9 +12,11 @@ export function AccountGate({
   locale,
   t,
   children,
+  prompt,
 }: {
   locale: Locale;
   t: Dict;
+  prompt?: { title: string; login: string };
   children: (user: { id: string; email: string; firstName: string; lastName: string }) => React.ReactNode;
 }) {
   const { status, user } = useSession();
@@ -25,8 +27,8 @@ export function AccountGate({
   if (status === "anonymous" || !user) {
     return (
       <div className="mx-auto max-w-md px-5 py-20 pb-28 text-center">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{t.account.title}</h1>
-        <p className="mt-4 text-ink-muted">{t.account.signInPrompt}</p>
+        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{prompt?.title ?? t.account.title}</h1>
+        <p className="mt-4 text-ink-muted">{prompt?.login ?? t.account.signInPrompt}</p>
         <Link href={`/${locale}/signin?next=${next}`} className={buttonClass("primary", "mt-8 w-full")}>
           {t.account.signInButton}
         </Link>

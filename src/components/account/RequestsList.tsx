@@ -20,7 +20,7 @@ import { clearCheckoutDraft } from "@/lib/checkout-draft";
 import type { Locale } from "@/lib/i18n";
 import type { LimousineBooking, LimousineStatusHistoryEntry } from "@/lib/types";
 
-type Tab = "ongoing" | "completed" | "cancelled";
+type Tab = "all" | "ongoing" | "completed" | "cancelled";
 type ServiceFilter = "all" | "documents" | "limousine";
 
 type UnifiedItem =
@@ -95,14 +95,16 @@ function groupItems(list: UnifiedItem[]) {
     else if (item.status === "cancelled") cancelled.push(item);
     else ongoing.push(item);
   }
-  return { ongoing, completed, cancelled };
+  return { all: list, ongoing, completed, cancelled };
 }
 
 export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]["requests"] }) {
   const [docData, setDocData] = useState<UserRequest[] | null>(null);
   const [limoData, setLimoData] = useState<LimousineBooking[] | null>(null);
   const [error, setError] = useState(false);
-  const [tab, setTab] = useState<Tab>("ongoing");
+  const [tab, setTab] = useState<Tab>("all");
+  const [query, setQuery] = useState("");
+  const [partial, setPartial] = useState(false);
   const [serviceFilter, setServiceFilter] = useState<ServiceFilter>("all");
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,12 +116,13 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
   }
 
   function load() {
-    setError(false);
     Promise.all([
       orders.list().catch(() => null),
-      limousine.listBookings().catch(() => [] as LimousineBooking[]),
+      limousine.listBookings().catch(() => null),
     ]).then(async ([docs, limos]) => {
-      if (docs === null && (!limos || limos.length === 0)) {
+      setError(false);
+      setPartial(docs === null || limos === null);
+      if (docs === null && limos === null) {
         setError(true);
         return;
       }
@@ -162,7 +165,7 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
 
   if (error) {
     return (
-      <div className="flex flex-col items-center gap-3 py-8 text-center">
+      <div role="alert" className="requests-empty">
         <p className="text-sm text-ink-muted">{t.loadFailed}</p>
         <button type="button" onClick={load} className={buttonClass("outline")}>{t.retry}</button>
       </div>
@@ -171,7 +174,7 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
 
   if (docData === null || limoData === null) {
     return (
-      <div className="flex justify-center py-10">
+      <div className="requests-empty" aria-busy="true">
         <div className="size-7 animate-spin rounded-full border-[3px] border-line border-t-turquoise" />
       </div>
     );
@@ -182,13 +185,19 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
     ...limoData.map((b): UnifiedItem => ({ kind: "limo", id: b.id, status: b.status, createdAt: b.createdAt, data: b })),
   ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+  const warning = partial && (
+    <div className="requests-warning" role="alert">
+      {t.unavailable}<button type="button" onClick={load}>{t.retry}</button>
+    </div>
+  );
+
   if (allItems.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 py-10 text-center">
+      <div className="requests-empty">{warning}
         <div className="flex size-14 items-center justify-center rounded-full bg-turquoise/12 text-turquoise">
           <DocumentIcon size={28} />
         </div>
-        <p className="text-ink-muted">{t.empty}</p>
+        {!partial && <p className="text-ink-muted">{t.empty}</p>}
         <div className="flex flex-wrap justify-center gap-3">
           <Link href={`/${locale}/request`} className={buttonClass("primary")}>{t.startRequest}</Link>
           <Link href={`/${locale}/limousine/book`} className={buttonClass("outline")}>{t.bookLimo}</Link>
@@ -197,79 +206,60 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
     );
   }
 
-  const filteredByService =
-    serviceFilter === "all"
-      ? allItems
-      : allItems.filter((item) =>
-          serviceFilter === "documents" ? item.kind === "doc" : item.kind === "limo",
-        );
-
-  const groups = groupItems(filteredByService);
-  const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: "ongoing", label: t.tabs.ongoing, count: groups.ongoing.length },
-    { key: "completed", label: t.tabs.completed, count: groups.completed.length },
-    { key: "cancelled", label: t.tabs.cancelled, count: groups.cancelled.length },
-  ];
+  const term = query.trim().toLowerCase();
+  const matches = allItems.filter(item => {
+    if (!term) return true;
+    const fields = item.kind === "doc"
+      ? [item.data.govService.nameAr, item.data.govService.nameEn, t.docBadge]
+      : [item.data.category?.nameAr, item.data.category?.nameEn, t.limoBadge, item.data.pickupAddress, item.data.dropoffAddress];
+    return [item.data.referenceNumber, ...fields].some(value => value?.toLowerCase().includes(term));
+  });
+  const filtered = matches.filter(item => serviceFilter === "all" ||
+    item.kind === (serviceFilter === "documents" ? "doc" : "limo"));
+  const groups = groupItems(filtered);
+  const tabs: Tab[] = ["all", "ongoing", "completed", "cancelled"];
   const visible = groups[tab];
-
-  const filterPills: { key: ServiceFilter; label: string; count: number }[] = [
-    { key: "all", label: t.filters.all, count: allItems.length },
-    { key: "documents", label: t.filters.documents, count: docData.length },
-    { key: "limousine", label: t.filters.limousine, count: limoData.length },
-  ];
+  const filters: ServiceFilter[] = ["all", "documents", "limousine"];
 
   return (
     <div>
-      {/* Service filter pills */}
-      <div className="mb-3 flex flex-wrap gap-2">
-        {filterPills.map((pill) => (
-          <button
-            key={pill.key}
-            type="button"
-            onClick={() => setServiceFilter(pill.key)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97] ${
-              serviceFilter === pill.key
-                ? "border-navy bg-navy text-white"
-                : "border-line bg-white text-ink-muted hover:border-navy/40 hover:text-navy"
-            }`}
-          >
-            {pill.key === "limousine" && <CarIcon size={14} />}
-            {pill.key === "documents" && <DocumentIcon size={14} />}
-            <span>{pill.label}</span>
-            <span className="tabular tabular-nums opacity-75">({pill.count})</span>
-          </button>
-        ))}
+      {warning}
+      <div className="request-tools">
+        <label className="request-search">
+          <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" aria-hidden>
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+          </svg>
+          <input type="search" value={query} aria-label={t.search} placeholder={t.search}
+            onChange={e => { setQuery(e.target.value); setTab("all"); }} />
+        </label>
+        <div className="request-filters" role="group" aria-label={t.byService}>
+          {filters.map(key => (
+            <button key={key} type="button" aria-pressed={serviceFilter === key}
+              onClick={() => setServiceFilter(key)}>
+              {key === "limousine" && <CarIcon size={18} />}
+              {key === "documents" && <DocumentIcon size={18} />}
+              {t.filters[key]}
+            </button>
+          ))}
+        </div>
+        <div className="request-tabs" role="group" aria-label={t.byStatus}>
+          {tabs.map(key => (
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>
+              {key === "all" ? t.allStatuses : t.tabs[key]}<span>{groups[key].length}</span>
+            </button>
+          ))}
+        </div>
       </div>
-
-      {/* Status tabs */}
-      <div className="flex gap-1 rounded-btn bg-bg-light p-1">
-        {tabs.map((tb) => (
-          <button
-            key={tb.key}
-            type="button"
-            onClick={() => setTab(tb.key)}
-            className={`min-h-11 flex-1 rounded-[10px] px-3 py-2 text-sm font-medium transition-[transform,background-color,color,box-shadow] duration-150 ease-out active:scale-[0.98] ${
-              tab === tb.key ? "bg-white text-navy shadow-sm" : "text-ink-muted hover:text-navy"
-            }`}
-          >
-            {tb.label}
-            {tb.count > 0 && (
-              <span
-                className={`tabular tabular-nums ms-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                  tab === tb.key ? "bg-turquoise/15 text-turquoise" : "bg-line text-ink-muted"
-                }`}
-              >
-                {tb.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
       {visible.length === 0 ? (
-        <p className="py-8 text-center text-sm text-ink-muted">{t.empty}</p>
+        <div className="requests-empty">
+          <p role="status">{t.noResults}</p>
+          <button type="button" className={buttonClass("outline")}
+            onClick={() => { setTab("all"); setQuery(""); setServiceFilter("all"); }}>
+            {t.reset}
+          </button>
+        </div>
       ) : (
-        <ul className="mb-16 mt-4 flex flex-col gap-3">
+        <ul className="request-results">
           {visible.map((item) =>
             item.kind === "doc" ? (
               <RequestCard
@@ -297,7 +287,7 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
       {/* Toast notification */}
       <div
         aria-live="polite"
-        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 transition-[transform,opacity] duration-200 ease-out ${
+        className={`fixed bottom-24 left-1/2 z-50 -translate-x-1/2 transition-[transform,opacity] duration-200 ease-out ${
           toast ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >
@@ -343,7 +333,11 @@ function LimousineBookingCard({
     b.rating?.stars ?? b.rating?.rating ?? (b.rated ? 5 : null),
   );
 
+  const [detailError, setDetailError] = useState(false);
+
   function toggle() {
+    if (loading) return;
+    setDetailError(false);
     if (!open && !detail) {
       setLoading(true);
       limousine
@@ -355,8 +349,7 @@ function LimousineBookingCard({
           setOpen(true);
         })
         .catch(() => {
-          setDetail(b);
-          setOpen(true);
+          setDetailError(true);
         })
         .finally(() => setLoading(false));
     } else {
@@ -407,30 +400,16 @@ function LimousineBookingCard({
   const canRate = b.status === "completed" && ratedStars == null;
 
   return (
-    <li className="overflow-hidden rounded-card border border-line bg-white transition-shadow hover:shadow-md">
-      <button type="button" onClick={toggle} className="w-full p-4 text-start sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-md bg-turquoise/12 px-2 py-0.5 text-[11px] font-semibold text-navy">
-                <CarIcon size={12} className="text-turquoise" />
-                {t.limoBadge}
-              </span>
-              <p className="truncate font-semibold text-navy">{catName}</p>
-            </div>
-            <p dir="ltr" className="mt-1 text-start text-xs text-ink-muted">
-              {t.ref} {b.referenceNumber}
-            </p>
-            <p className="mt-1.5 truncate text-xs text-ink-muted">
-              {b.pickupAddress} → {b.dropoffAddress}
-            </p>
-          </div>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${colorClass}`}>
-            {statusLabel}
-          </span>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
+    <li className="request-card">
+      <button type="button" onClick={toggle} aria-expanded={open} aria-busy={loading} className="request-summary">
+        <span className="request-kind">
+          <CarIcon size={21} />{t.limoBadge}
+          <span className={`request-status ${colorClass}`}>{statusLabel}</span>
+        </span>
+        <strong>{catName}</strong>
+        <span className="request-ref">{t.ref} <bdi dir="ltr">{b.referenceNumber}</bdi></span>
+        <span className="request-route"><bdi>{b.pickupAddress}</bdi> {locale === "ar" ? "←" : "→"} <bdi>{b.dropoffAddress}</bdi></span>
+        <span className="request-meta">
           <span dir="ltr" className="tabular">
             {b.tripDate} · {b.tripTime}
           </span>
@@ -438,15 +417,17 @@ function LimousineBookingCard({
           <span dir="ltr" className="tabular font-semibold text-navy">
             {amount.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
           </span>
-          <span className="ms-auto flex items-center gap-1 text-xs font-medium text-turquoise">
+          <span className="request-expand">
+            {open ? t.detail.collapse : t.expand}
             {loading ? (
               <span className="size-4 animate-spin rounded-full border-2 border-turquoise/30 border-t-turquoise" />
             ) : (
               <ChevronDownIcon size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
             )}
           </span>
-        </div>
+        </span>
       </button>
+      {detailError && <p className="px-5 pb-4 text-sm text-error" role="alert">{t.detailError}</p>}
 
       {/* Action bar */}
       {(canPay || canCancel || canRate || ratedStars != null) && (
@@ -696,7 +677,11 @@ function RequestCard({
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
 
+  const [detailError, setDetailError] = useState(false);
+
   function toggle() {
+    if (loading) return;
+    setDetailError(false);
     if (!open && !detail) {
       setLoading(true);
       orders
@@ -705,7 +690,7 @@ function RequestCard({
           setDetail(d);
           setOpen(true);
         })
-        .catch(() => {})
+        .catch(() => setDetailError(true))
         .finally(() => setLoading(false));
     } else {
       setOpen((v) => !v);
@@ -743,27 +728,15 @@ function RequestCard({
   const canRequestCancel = REQUEST_CANCELLABLE.has(r.status);
 
   return (
-    <li className="overflow-hidden rounded-card border border-line bg-white transition-shadow hover:shadow-md">
-      <button type="button" onClick={toggle} className="w-full p-4 text-start sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-md bg-navy/8 px-2 py-0.5 text-[11px] font-semibold text-navy">
-                <DocumentIcon size={12} />
-                {t.docBadge}
-              </span>
-              <p className="truncate font-semibold text-navy">{serviceName}</p>
-            </div>
-            <p dir="ltr" className="mt-1 text-start text-xs text-ink-muted">
-              {t.ref} {r.referenceNumber}
-            </p>
-          </div>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${colorClass}`}>
-            {statusLabel}
-          </span>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
+    <li className="request-card">
+      <button type="button" onClick={toggle} aria-expanded={open} aria-busy={loading} className="request-summary">
+        <span className="request-kind">
+          <DocumentIcon size={21} />{t.docBadge}
+          <span className={`request-status ${colorClass}`}>{statusLabel}</span>
+        </span>
+        <strong>{serviceName}</strong>
+        <span className="request-ref">{t.ref} <bdi dir="ltr">{r.referenceNumber}</bdi></span>
+        <span className="request-meta">
           <span>{date}</span>
           <span className="hidden sm:inline">·</span>
           <span>{copies}</span>
@@ -771,15 +744,17 @@ function RequestCard({
           <span dir="ltr" className="tabular font-semibold text-navy">
             {amount.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
           </span>
-          <span className="ms-auto flex items-center gap-1 text-xs font-medium text-turquoise">
+          <span className="request-expand">
+            {open ? t.detail.collapse : t.expand}
             {loading ? (
               <span className="size-4 animate-spin rounded-full border-2 border-turquoise/30 border-t-turquoise" />
             ) : (
               <ChevronDownIcon size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
             )}
           </span>
-        </div>
+        </span>
       </button>
+      {detailError && <p className="px-5 pb-4 text-sm text-error" role="alert">{t.detailError}</p>}
 
       {(canCancel || canRequestCancel) && (
         <div className="border-t border-line px-4 pb-3 pt-2 sm:px-5">

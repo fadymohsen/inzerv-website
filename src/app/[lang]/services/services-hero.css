@@ -1,0 +1,74 @@
+.services-hero {
+  overflow: hidden;
+  padding-block: clamp(2.25rem, 5vw, 5rem);
+  color: white;
+  background: #062544;
+}
+.services-hero h1 {
+  font-size: clamp(2rem, 8.3vw, 3.7rem);
+  line-height: 1.13;
+  letter-spacing: -.045em;
+  font-weight: 650;
+}
+.services-hero h1:dir(rtl) { line-height: 1.35; letter-spacing: normal; font-size: clamp(2.3rem, 9.5vw, 4.4rem); }
+.services-hero p {
+  max-width: 43ch;
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  line-height: 1.75;
+  color: #d0e2ec;
+  margin-block: 1.1rem 1.65rem;
+  --d: 350ms;
+}
+.service-shortcuts { display: flex; flex-wrap: wrap; gap: .75rem; }
+.service-shortcuts a { min-height: 3.4rem; }
+.service-scene {
+  pointer-events: none;
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  isolation: isolate;
+}
+.service-scene::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #10b7be42, transparent 69%);
+}
+.service-scene > svg:first-child { display: block; width: 100%; }
+.service-scene .ride-car {
+  position: absolute;
+  width: 67%;
+  right: 1%;
+  bottom: 4%;
+  filter: drop-shadow(0 10px 10px #03152866);
+}
+@media (min-width: 1024px) {
+  .services-hero h1 { font-size: clamp(2.8rem, 4.65vw, 3.7rem); }
+  .services-hero h1:dir(rtl) { font-size: clamp(3.4rem, 5.45vw, 4.4rem); }
+}
+@media (max-width: 1023px) {
+  .services-hero { text-align: center; padding-bottom: 1.5rem; }
+  .services-hero p { margin-inline: auto; }
+  .service-shortcuts { justify-content: center; }
+  .service-scene { max-width: min(26rem, 49svh); }
+}
+@media (max-width: 540px) {
+  .service-shortcuts { gap: .55rem; }
+  .service-shortcuts a { flex: 1; font-size: .9rem; padding-inline: .6rem; min-height: 3.1rem; gap: .35rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .services-paper { animation: rise .8s var(--ease-out-quart) both; }
+  .services-seal { transform-box: fill-box; transform-origin: center; animation: services-stamp .45s .55s ease-out both; }
+  .services-flight { animation: services-fly 1.3s var(--ease-out-quart) both; }
+  .service-scene .ride-car { animation: services-drive 1s .15s var(--ease-out-quart) both; }
+  .service-shortcuts { animation: fade-up .6s .45s var(--ease-out-quart) both; }
+}
+@keyframes services-stamp {
+  from { opacity: 0; transform: scale(1.6); }
+  70% { transform: scale(.91); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes services-fly { from { opacity: 0; transform: translate(-125px, 55px); } }
+@keyframes services-drive { from { opacity: 0; transform: translateX(-22%); } }

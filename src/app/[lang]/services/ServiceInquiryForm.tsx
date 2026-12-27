@@ -20,19 +20,22 @@ const copy = {
       "Airport Reception & Limousine",
       "Real Estate",
       "Healthcare",
-      "Other",
     ],
+    other: "Other",
+    serviceTitle: "Service title",
     message: "Tell us more",
     messagePlaceholder: "Describe what you need from Inzerv…",
     send: "Send enquiry",
     sending: "Sending…",
-    successTitle: "Message received",
-    successText: "Our team will get back to you during working hours (9 AM – 9 PM Cairo time).",
+    successTitle: "Enquiry received",
+    successText: "Check your inbox for confirmation. Our team will get back to you during working hours (9 AM – 9 PM Cairo time).",
     errorText: "Something went wrong. Please try again.",
-    required: "Required",
+    required: "All fields are required.",
     errors: {
       name: "Please enter your name.",
       email: "Please enter a valid email.",
+      service: "Please select a service.",
+      serviceTitle: "Please enter a service title.",
       message: "Please describe what you need.",
     },
   },
@@ -48,19 +51,22 @@ const copy = {
       "الاستقبال المطاري والليموزين",
       "العقارات",
       "الرعاية الصحية",
-      "أخرى",
     ],
+    other: "أخرى",
+    serviceTitle: "اسم الخدمة",
     message: "أخبرنا أكثر",
     messagePlaceholder: "اوصف اللي تحتاجه من إنزيرف…",
     send: "إرسال الاستفسار",
     sending: "جاري الإرسال…",
-    successTitle: "تم استلام رسالتك",
-    successText: "سيتواصل معك فريقنا خلال ساعات العمل (٩ صباحًا – ٩ مساءً بتوقيت القاهرة).",
+    successTitle: "تم استلام استفسارك",
+    successText: "راجع بريدك الإلكتروني للاطّلاع على رسالة التأكيد. سيتواصل معك فريقنا خلال ساعات العمل (٩ صباحًا – ٩ مساءً بتوقيت القاهرة).",
     errorText: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
-    required: "مطلوب",
+    required: "كل الحقول مطلوبة.",
     errors: {
       name: "يرجى إدخال اسمك.",
       email: "يرجى إدخال بريد إلكتروني صالح.",
+      service: "يرجى اختيار خدمة.",
+      serviceTitle: "يرجى إدخال اسم الخدمة.",
       message: "يرجى وصف ما تحتاجه.",
     },
   },
@@ -75,7 +81,9 @@ const selectClass =
 export function ServiceInquiryForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const [status, setStatus] = useState<Status>("idle");
-  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "message", string>>>({});
+  const [service, setService] = useState("");
+  const [ticketRef, setTicketRef] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<keyof typeof t.errors, string>>>({});
 
   function validate(data: FormData) {
     const name = String(data.get("name") ?? "").trim();
@@ -83,7 +91,11 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
     const message = String(data.get("message") ?? "").trim();
     const e: typeof errors = {};
     if (!name) e.name = t.errors.name;
-    if (!/^\S+@\S+\.\S+$/.test(email)) e.email = t.errors.email;
+    if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) e.email = t.errors.email;
+    if (!service) e.service = t.errors.service;
+    if (service === "other" && !String(data.get("serviceTitle") ?? "").trim()) {
+      e.serviceTitle = t.errors.serviceTitle;
+    }
     if (!message) e.message = t.errors.message;
     return e;
   }
@@ -93,15 +105,18 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
     const form = e.currentTarget;
     const data = new FormData(form);
     const errs = validate(data);
-    if (Object.keys(errs).length) { setErrors(errs); return; }
+    const firstError = Object.keys(errs)[0];
+    if (firstError) {
+      setErrors(errs);
+      form.querySelector<HTMLElement>(`[name="${firstError}"]`)?.focus();
+      return;
+    }
 
     setStatus("sending");
     setErrors({});
     try {
-      const service = String(data.get("service") ?? "").trim();
-      const topic = service
-        ? (locale === "ar" ? `استفسار عن خدمة: ${service}` : `Service Enquiry: ${service}`)
-        : (locale === "ar" ? "استفسار عن خدمة" : "Service Enquiry");
+      const title = service === "other" ? String(data.get("serviceTitle")).trim() : service;
+
 
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -109,12 +124,16 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
         body: JSON.stringify({
           name: String(data.get("name")).trim(),
           email: String(data.get("email")).trim(),
-          topic,
+          source: "services",
+          topic: title,
           message: String(data.get("message")).trim(),
           locale,
         }),
       });
       if (!res.ok) throw new Error();
+      const result = await res.json();
+      if (!result.ok || !result.ticketRef) throw new Error();
+      setTicketRef(result.ticketRef);
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -130,6 +149,9 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
           </svg>
         </div>
         <p className="text-lg font-semibold text-navy">{t.successTitle}</p>
+        <p className="rounded-lg bg-navy px-4 py-2 text-sm text-white">
+          {locale === "ar" ? "رقم الاستفسار" : "Enquiry reference"} <bdi dir="ltr">{ticketRef}</bdi>
+        </p>
         <p className="max-w-[40ch] text-sm text-ink-muted">{t.successText}</p>
       </div>
     );
@@ -137,50 +159,90 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <p className="text-sm text-ink-muted">{t.required}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="inq-name" className="mb-2 block text-sm font-medium">{t.name}</label>
           <input
             id="inq-name"
             name="name"
+            required
+            maxLength={100}
             type="text"
             className={inputClass}
+            aria-describedby={errors.name ? "inq-name-error" : undefined}
             aria-invalid={!!errors.name}
           />
-          {errors.name && <p className="mt-1.5 text-xs text-error">{errors.name}</p>}
+          {errors.name && <p id="inq-name-error" className="mt-1.5 text-xs text-error">{errors.name}</p>}
         </div>
         <div>
           <label htmlFor="inq-email" className="mb-2 block text-sm font-medium">{t.email}</label>
           <input
             id="inq-email"
             name="email"
+            required
+            maxLength={254}
             type="email"
             className={inputClass}
+            aria-describedby={errors.email ? "inq-email-error" : undefined}
             aria-invalid={!!errors.email}
           />
-          {errors.email && <p className="mt-1.5 text-xs text-error">{errors.email}</p>}
+          {errors.email && <p id="inq-email-error" className="mt-1.5 text-xs text-error">{errors.email}</p>}
         </div>
       </div>
 
       <div>
         <label htmlFor="inq-service" className="mb-2 block text-sm font-medium">{t.service}</label>
-        <select id="inq-service" name="service" className={selectClass} defaultValue="">
+        <select
+          id="inq-service"
+          name="service"
+          required
+          className={selectClass}
+          value={service}
+          aria-describedby={errors.service ? "inq-service-error" : undefined}
+          aria-invalid={!!errors.service}
+          onChange={(event) => {
+            setService(event.target.value);
+            setErrors({ ...errors, service: undefined, serviceTitle: undefined });
+          }}
+        >
           <option value="" disabled>{t.servicePlaceholder}</option>
           {t.serviceOptions.map((o) => <option key={o} value={o}>{o}</option>)}
+          <option value="other">{t.other}</option>
         </select>
+        {errors.service && <p id="inq-service-error" className="mt-1.5 text-xs text-error">{errors.service}</p>}
       </div>
+
+      {service === "other" && (
+        <div>
+          <label htmlFor="inq-serviceTitle" className="mb-2 block text-sm font-medium">{t.serviceTitle}</label>
+          <input
+            id="inq-serviceTitle"
+            name="serviceTitle"
+            required
+            maxLength={100}
+            className={inputClass}
+            aria-describedby={errors.serviceTitle ? "inq-serviceTitle-error" : undefined}
+            aria-invalid={!!errors.serviceTitle}
+          />
+          {errors.serviceTitle && <p id="inq-serviceTitle-error" className="mt-1.5 text-xs text-error">{errors.serviceTitle}</p>}
+        </div>
+      )}
 
       <div>
         <label htmlFor="inq-message" className="mb-2 block text-sm font-medium">{t.message}</label>
         <textarea
           id="inq-message"
           name="message"
+          required
+          maxLength={4000}
           rows={4}
           className={`${inputClass} resize-none py-3`}
           placeholder={t.messagePlaceholder}
+          aria-describedby={errors.message ? "inq-message-error" : undefined}
           aria-invalid={!!errors.message}
         />
-        {errors.message && <p className="mt-1.5 text-xs text-error">{errors.message}</p>}
+        {errors.message && <p id="inq-message-error" className="mt-1.5 text-xs text-error">{errors.message}</p>}
       </div>
 
       {status === "error" && (

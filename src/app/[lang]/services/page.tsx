@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/Button";
-import { PageHero } from "@/components/PageHero";
+import { ServiceScene } from "./ServiceScene";
+import { HeroWords } from "@/components/Motion";
+import "./services-hero.css";
 import { ArrowIcon, CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { getDictionary } from "@/lib/dictionaries";
@@ -82,10 +84,34 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
   const services = liveServices[lang];
+  const hero = lang === "ar"
+    ? { title: "خدماتك في مصر", accent: "من أي مكان", text: "اطلب أوراقك الرسمية أو احجز مشوارك من وإلى المطار. اختار خدمتك وراجع التفاصيل قبل التأكيد.", rides: "استكشف الليموزين" }
+    : { title: "Egypt’s services,", accent: "wherever you are", text: "Request official documents or arrange an airport transfer in Egypt. Review the details before you confirm.", rides: "Explore rides" };
 
   return (
     <>
-      <PageHero title={t.services.title} sub={t.services.sub} shot="catalog" locale={lang} app={t.app} />
+      <section className="services-hero">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 px-5 lg:grid-cols-2 lg:px-8">
+          <div>
+            <h1>
+              <HeroWords text={hero.title} />
+              <br />
+              <span className="text-[#61e7de]"><HeroWords text={hero.accent} startDelay={180} /></span>
+            </h1>
+            <p className="fade-up">{hero.text}</p>
+            <div className="service-shortcuts">
+              {services.map(({ slug, Icon, cta }, i) => (
+                <Link key={slug} href={`/${lang}/services/${slug}`}
+                  className={buttonClass(i === 0 ? "primary" : "outline-light")}>
+                  <Icon size={21} />
+                  {i === 0 ? cta : hero.rides}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <ServiceScene />
+        </div>
+      </section>
 
       {/* Live services */}
       <section className="bg-white">

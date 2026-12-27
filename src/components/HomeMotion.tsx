@@ -11,7 +11,7 @@ export function HomeMotion() {
     if (!root || !("IntersectionObserver" in window)) return;
     const targets = CSS.supports("animation-timeline: view()")
       ? ".choice-visual"
-      : ".layer, .layer h2, .services-panel .group, .benefit-art, li, details, .order-line, .choice-visual";
+      : ".layer, .layer h2, .services-panel .group, .benefit-art, li, details, .story-dialogue > *, .trust-points button, .choice-visual";
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;

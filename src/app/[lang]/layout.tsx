@@ -186,7 +186,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             {children}
           </main>
           <Footer locale={lang} t={t.footer} nav={t.nav} />
-          <FloatingContacts />
+          <FloatingContacts locale={lang} />
         </SessionProvider>
       </body>
     </html>
