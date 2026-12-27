@@ -61,7 +61,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="fade-up relative m-4 w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_2rem_4rem_-1rem_rgba(3,26,48,0.5)] sm:p-7"
+        className="modal-enter relative m-4 w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_2rem_4rem_-1rem_rgba(3,26,48,0.5)] sm:p-7"
       >
         {children}
       </div>

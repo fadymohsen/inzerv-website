@@ -7,8 +7,9 @@ import { buttonClass } from "@/components/Button";
 import { CheckIcon, Spinner } from "@/components/Icons";
 import { useSession } from "@/components/SessionProvider";
 import type { Dict } from "@/dictionaries/en";
-import { ApiError, isSafePaymentUrl, orders, payments, type PaymentView } from "@/lib/api-client";
+import { ApiError, isSafePaymentUrl, limousine, orders, payments, type PaymentView } from "@/lib/api-client";
 import { clearCheckoutDraft } from "@/lib/checkout-draft";
+import { clearLimousineDraft } from "@/lib/limousine-draft";
 import type { Locale } from "@/lib/i18n";
 
 const POLL_MS = 3000;
@@ -21,8 +22,11 @@ const POLL_TRIES = 40; // about two minutes
 export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout"] }) {
   const r = t.result;
   const search = useSearchParams();
+  const kind = search.get("kind") === "limousine" ? "limousine" : "gov";
   const ref = search.get("ref") ?? "";
   const rid = search.get("rid") ?? "";
+  const bid = search.get("bid") ?? "";
+  const targetId = kind === "limousine" ? (bid || rid) : rid;
   const cameBack = search.get("outcome") === "back";
   const { status } = useSession();
 
@@ -35,7 +39,10 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
 
   const check = useCallback(async () => {
     try {
-      const next = await payments.status(rid);
+      const next =
+        kind === "limousine"
+          ? await limousine.paymentStatus(targetId)
+          : await payments.status(targetId);
       setView(next);
       setLookup("ready");
       if (next.status === "pending" && ++tries.current < POLL_TRIES) {
@@ -45,18 +52,21 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
       if (err instanceof ApiError && err.status === 404) setLookup("missing");
       else timer.current = window.setTimeout(() => again_.current(), POLL_MS * 2);
     }
-  }, [rid]);
+  }, [kind, targetId]);
 
   useEffect(() => {
     again_.current = () => void check();
   }, [check]);
 
   useEffect(() => {
-    if (view?.status === "success") clearCheckoutDraft();
-  }, [view?.status]);
+    if (view?.status === "success") {
+      if (kind === "limousine") clearLimousineDraft();
+      else clearCheckoutDraft();
+    }
+  }, [view?.status, kind]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !rid) return;
+    if (status !== "authenticated" || !targetId) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- polls the API; state is only set after the await
     void check();
     const recheck = () => {
@@ -74,7 +84,7 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
       window.removeEventListener("pageshow", recheck);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [status, rid, check]);
+  }, [status, targetId, check]);
 
   async function again() {
     tries.current = 0;
@@ -86,7 +96,10 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
   async function retryPayment() {
     setBusy(true);
     try {
-      const p = await orders.pay(rid, "card", locale);
+      const p =
+        kind === "limousine"
+          ? await limousine.pay(targetId, "card", locale)
+          : await orders.pay(targetId, "card", locale);
       if (p.status === "pending" && p.checkoutUrl && isSafePaymentUrl(p.checkoutUrl)) {
         window.location.assign(p.checkoutUrl);
         return;
@@ -100,10 +113,14 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
 
   if (status === "loading") return <p className="text-center text-ink-muted">{r.checking}</p>;
   if (status === "anonymous") {
+    const nextUrl =
+      kind === "limousine"
+        ? `/${locale}/checkout/result?kind=limousine&bid=${targetId}&ref=${ref}`
+        : `/${locale}/checkout/result?ref=${ref}&rid=${targetId}`;
     return (
       <div className="text-center">
         <Link
-          href={`/${locale}/signin?next=${encodeURIComponent(`/${locale}/checkout/result?ref=${ref}&rid=${rid}`)}`}
+          href={`/${locale}/signin?next=${encodeURIComponent(nextUrl)}`}
           className={buttonClass("primary")}
         >
           {r.signIn}
@@ -111,7 +128,7 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
       </div>
     );
   }
-  if (!rid || lookup === "missing") {
+  if (!targetId || lookup === "missing") {
     return (
       <div className="text-center">
         <p className="text-ink-muted">{r.missing}</p>
@@ -137,9 +154,14 @@ export function PaymentResult({ locale, t }: { locale: Locale; t: Dict["checkout
           </>
         )}
         <p className="mx-auto mt-6 max-w-[48ch] leading-relaxed text-ink-muted">{r.successText}</p>
-        <Link href={`/${locale}`} className={buttonClass("outline", "mt-10")}>
-          {r.home}
-        </Link>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link href={`/${locale}/account/requests`} className={buttonClass("primary")}>
+            {r.myRequests}
+          </Link>
+          <Link href={`/${locale}`} className={buttonClass("outline")}>
+            {r.home}
+          </Link>
+        </div>
       </div>
     );
   }

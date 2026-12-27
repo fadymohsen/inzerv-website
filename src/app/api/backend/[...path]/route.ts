@@ -1,13 +1,29 @@
 import { backend, clearToken, getToken, isSameOrigin, json, readJson } from "@/lib/server/backend";
 
-/** Only these backend calls may be made through the signed-in session. */
-const ALLOWED: { method: string; pattern: RegExp }[] = [
+/** Only these backend calls may be made through this proxy. */
+const ALLOWED: { method: string; pattern: RegExp; public?: boolean }[] = [
   { method: "POST", pattern: /^requests$/ },
   { method: "GET", pattern: /^requests$/ },
   { method: "GET", pattern: /^requests\/[0-9a-f-]{36}$/i },
   { method: "POST", pattern: /^requests\/[0-9a-f-]{36}\/cancel$/i },
   { method: "POST", pattern: /^payments$/ },
   { method: "GET", pattern: /^payments\/request\/[0-9a-f-]{36}$/i },
+  { method: "POST", pattern: /^payments\/limousine\/[0-9a-f-]{36}$/i },
+  { method: "GET", pattern: /^payments\/limousine\/[0-9a-f-]{36}\/status$/i },
+  { method: "GET", pattern: /^payments\/limousine\/[0-9a-f-]{36}$/i },
+  // Limousine public discovery & live quoting
+  { method: "GET", pattern: /^limousine\/categories$/, public: true },
+  { method: "GET", pattern: /^limousine\/meta$/, public: true },
+  { method: "POST", pattern: /^limousine\/quote$/, public: true },
+  // Limousine authenticated bookings
+  { method: "POST", pattern: /^limousine\/bookings$/ },
+  { method: "GET", pattern: /^limousine\/bookings$/ },
+  { method: "GET", pattern: /^limousine\/bookings\/[0-9a-f-]{36}$/i },
+  { method: "POST", pattern: /^limousine\/bookings\/[0-9a-f-]{36}\/cancel$/i },
+  { method: "POST", pattern: /^limousine\/bookings\/[0-9a-f-]{36}\/rate$/i },
+  // Ratings
+  { method: "POST", pattern: /^ratings$/ },
+  { method: "GET", pattern: /^ratings\/[0-9a-f-]{36}$/i },
 ];
 
 async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
@@ -15,22 +31,23 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   const joined = path.join("/");
   const method = req.method;
 
-  if (!ALLOWED.some((a) => a.method === method && a.pattern.test(joined))) {
+  const matched = ALLOWED.find((a) => a.method === method && a.pattern.test(joined));
+  if (!matched) {
     return json({ message: "Not found" }, 404);
   }
   if (method !== "GET" && !isSameOrigin(req)) return json({ message: "Forbidden" }, 403);
 
   const token = await getToken();
-  if (!token) return json({ message: "Unauthorized" }, 401);
+  if (!token && !matched.public) return json({ message: "Unauthorized" }, 401);
 
-  // The backend exposes cancel as PATCH; the browser calls it with POST through this proxy.
-  const isCancel = /^requests\/[0-9a-f-]{36}\/cancel$/i.test(joined);
+  // The backend exposes gov-request cancel as PATCH; the browser calls it with POST through this proxy.
+  const isGovCancel = /^requests\/[0-9a-f-]{36}\/cancel$/i.test(joined);
   const res = await backend(`/${joined}`, {
-    method: isCancel ? "PATCH" : method,
+    method: isGovCancel ? "PATCH" : method,
     token,
     body: method === "POST" ? await readJson(req) : undefined,
   });
-  if (res.status === 401) await clearToken();
+  if (res.status === 401 && token) await clearToken();
   return Response.json(res.data ?? { message: "Error" }, {
     status: res.status,
     headers: { "Cache-Control": "no-store" },

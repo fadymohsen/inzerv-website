@@ -1,7 +1,9 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { buttonClass } from "@/components/Button";
 import { PageHero } from "@/components/PageHero";
-import { CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
+import { ArrowIcon, CarIcon, DocumentIcon, HeartIcon, HomeIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
 import { ServiceGrid, type CardData } from "@/components/ServiceGrid";
 import { getCatalog } from "@/lib/catalog";
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
   };
 }
 
-const categoryIcons = [HomeIcon, CarIcon, HeartIcon];
+const categoryIcons = [HomeIcon, HeartIcon];
 
 
 function labels(s: GovService, lang: "en" | "ar") {
@@ -116,6 +118,34 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         </div>
       </section>
 
+
+      {/* Airport Reception & Limousine — Live */}
+      <section className="border-t border-line bg-bg-light">
+        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
+          <div className="flex flex-col gap-6 rounded-3xl border border-line bg-white p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-turquoise/40 bg-turquoise/10 px-3.5 py-1 text-xs font-semibold text-turquoise">
+                <span className="size-2 rounded-full bg-turquoise" />
+                {t.common.live}
+              </span>
+              <h2 className="mt-4 flex items-center gap-3 text-[clamp(1.6rem,2.8vw,2.2rem)] font-semibold leading-tight tracking-[-0.02em] text-navy">
+                <CarIcon size={28} className="shrink-0 text-turquoise" />
+                {t.services.limoTitle}
+              </h2>
+              <p className="mt-3 text-ink-muted">{t.services.limoSub}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/${lang}/limousine/book`} className={buttonClass("primary")}>
+                {t.services.limoBookNow}
+                <ArrowIcon size={18} />
+              </Link>
+              <Link href={`/${lang}/limousine`} className={buttonClass("outline")}>
+                {t.services.limoExplore}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="relative overflow-hidden bg-navy text-white">
         <div aria-hidden className="pointer-events-none absolute -end-[18rem] top-1/2 w-[56rem] -translate-y-1/2 opacity-60">

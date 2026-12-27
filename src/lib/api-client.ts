@@ -1,7 +1,15 @@
 "use client";
 
 import { API_URL } from "./config";
-import type { AuthUser } from "./types";
+import type {
+  AuthUser,
+  CreateLimousineBookingInput,
+  LimousineBooking,
+  LimousineCategory,
+  LimousineMeta,
+  LimousineQuoteRequest,
+  LimousineQuoteResponse,
+} from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -170,6 +178,32 @@ export type PaymentView = {
 
 export const payments = {
   status: (requestId: string) => call<PaymentView>(`/api/backend/payments/request/${requestId}`),
+};
+
+export const limousine = {
+  categories: () => call<LimousineCategory[]>("/api/backend/limousine/categories"),
+  meta: () => call<LimousineMeta>("/api/backend/limousine/meta"),
+  quote: (body: LimousineQuoteRequest) =>
+    post<LimousineQuoteResponse>("/api/backend/limousine/quote", body),
+  createBooking: (body: CreateLimousineBookingInput) =>
+    post<LimousineBooking>("/api/backend/limousine/bookings", body),
+  listBookings: () => call<LimousineBooking[]>("/api/backend/limousine/bookings"),
+  bookingDetail: (id: string) => call<LimousineBooking>(`/api/backend/limousine/bookings/${id}`),
+  cancelBooking: (id: string, reason?: string) =>
+    post<{ ok?: boolean; status?: string }>(`/api/backend/limousine/bookings/${id}/cancel`, reason ? { reason } : {}),
+  pay: (bookingId: string, paymentMethod: "card" | "wallet", lang: "en" | "ar") =>
+    post<PaymentView>(`/api/backend/payments/limousine/${bookingId}`, {
+      paymentMethod,
+      lang,
+      client: "web",
+    }),
+  paymentStatus: (bookingId: string) =>
+    call<PaymentView>(`/api/backend/payments/limousine/${bookingId}/status`),
+  rate: (bookingId: string, stars: number, feedback?: string) =>
+    post<{ id?: string; ok?: boolean }>(`/api/backend/limousine/bookings/${bookingId}/rate`, {
+      stars,
+      feedback: feedback?.trim() || undefined,
+    }),
 };
 
 export type Profile = {
