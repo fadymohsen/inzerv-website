@@ -218,10 +218,8 @@ export const en = {
       title: "Start with the service you need",
       allServices: "All services",
       cards: [
-        { name: "Birth Certificate", desc: "First issue or renewal", cta: "Birth Certificate details", type: "birth_certificate" },
-        { name: "Family Record", desc: "Review conditions and documents", cta: "Family Record details", type: "family_record" },
-        { name: "Criminal Record", desc: "Inside Egypt or from abroad", cta: "Criminal Record details", type: "criminal_record" },
-        { name: "Limousine", desc: "Choose destination and time", cta: "Explore Limousine", type: "limousine" },
+        { name: "Government documents", desc: "Request official documents and track them through delivery.", cta: "Browse documents", slug: "government-documents" },
+        { name: "Limousine & airport pickup", desc: "Choose your pickup time, destination and car.", cta: "Explore rides", slug: "airport-limousine" },
       ],
     },
     howItWorks: {

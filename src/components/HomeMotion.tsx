@@ -8,7 +8,10 @@ export function HomeMotion() {
   const marker = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = marker.current?.parentElement;
-    if (!root || CSS.supports("animation-timeline: view()") || !("IntersectionObserver" in window)) return;
+    if (!root || !("IntersectionObserver" in window)) return;
+    const targets = CSS.supports("animation-timeline: view()")
+      ? ".choice-visual"
+      : ".layer, .layer h2, .services-panel .group, .benefit-art, li, details, .order-line, .choice-visual";
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -16,7 +19,7 @@ export function HomeMotion() {
         observer.unobserve(entry.target);
       }
     }, { rootMargin: "0px 0px -56px" });
-    root.querySelectorAll(".layer, .layer h2, .services-panel .group, .benefit-art, li, details, .order-line")
+    root.querySelectorAll(targets)
       .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);

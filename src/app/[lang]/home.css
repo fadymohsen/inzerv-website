@@ -243,8 +243,196 @@ main > .inzerv-home:last-child { padding-bottom: 0; }
     }
   }
   @supports not (animation-timeline: view()) {
-    .inzerv-home .home-arrived { animation: card-rise .6s var(--ease-out-quart) backwards; }
+    .inzerv-home .home-arrived:not(.choice-visual) { animation: card-rise .6s var(--ease-out-quart) backwards; }
     .inzerv-home .layer.home-arrived { animation-name: panel-rise; }
     .inzerv-home h2.home-arrived { animation-name: heading-mask; }
   }
+}
+
+.inzerv-home .service-choice {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  outline-offset: 5px;
+  transition: translate .4s var(--ease-out-quart), box-shadow .4s;
+}
+.government-documents {
+  background: linear-gradient(145deg, #b9f2e9, #e6faf7 70%);
+  color: var(--color-navy);
+}
+.airport-limousine {
+  color: white;
+  background: var(--color-navy);
+}
+.choice-art { display: block; width: 100%; }
+.airport-limousine .choice-art { background: linear-gradient(#073058, #21839a 68%); }
+.choice-arrow { background: var(--color-turquoise); color: var(--color-navy); }
+.government-documents .choice-arrow { background: var(--color-navy); color: white; }
+@keyframes drive-in {
+  from { transform: translateX(-35%); }
+  to { transform: none; }
+}
+@keyframes papers-in {
+  from { transform: translateY(38%) rotate(17deg); }
+  to { transform: none; }
+}
+@keyframes takeoff {
+  from { transform: translate(-28%, 26%); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice-main, .choice-plane, .choice-seal, .choice-arrow {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: translate .7s var(--ease-out-quart), rotate .6s, scale .6s;
+  }
+  .inzerv-home .service-choice:is(:hover, :focus-visible) {
+    translate: 0 -6px;
+    box-shadow: 0 18px 34px -18px #06254466;
+  }
+  .service-choice:is(:hover, :focus-visible) .choice-plane { translate: 46% -24%; }
+  .airport-limousine:is(:hover, :focus-visible) .choice-main { translate: 6% 0; }
+  .government-documents:is(:hover, :focus-visible) .choice-main { rotate: -6deg; }
+  .service-choice:is(:hover, :focus-visible) :is(.choice-seal, .choice-arrow) { scale: 1.12; }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 768px) {
+      .choice-main, .choice-plane, .choice-seal {
+        animation: drive-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+      .government-documents .choice-main { animation-name: papers-in; }
+      .choice-plane { animation-name: takeoff; animation-range-end: cover 54%; }
+      .choice-seal { animation-name: home-pop; animation-range: entry 0% cover 34%; }
+    }
+  }
+}
+
+.choice-body { flex: 1; }
+.choice-copy { padding: 1.4rem 1.75rem; }
+.choice-copy h3 {
+  font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  font-weight: 650;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.choice-copy p { margin-top: .45rem; line-height: 1.55; opacity: .88; }
+.choice-action {
+  margin-inline: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  font-weight: 650;
+  padding-block: .85rem 1.1rem;
+  border-top: 1px solid rgb(6 37 68 / 15%);
+}
+.airport-limousine .choice-action {
+  border-color: rgb(255 255 255 / 20%);
+  color: #79eee6;
+}
+@media (max-width: 767px) {
+  .services-panel > .mx-auto { padding: 2rem 1rem 2.5rem; }
+  .services-panel h2 { font-size: clamp(1.2rem, 5.2vw, 1.5rem); }
+  .services-panel a:not(.service-choice) { color: #086675; font-size: .8rem; }
+  .inzerv-home .service-choice { border-radius: 1.35rem; }
+  .choice-body {
+    display: grid;
+    grid-template-columns: 56% 44%;
+    align-items: center;
+    min-height: 9rem;
+  }
+  .choice-copy {
+    grid-area: 1 / 1;
+    position: relative;
+    padding: 1.25rem 0 1rem;
+    padding-inline-start: 1.12rem;
+  }
+  .choice-copy h3 { font-size: clamp(1.125rem, 5.15vw, 1.45rem); }
+  .choice-copy p { font-size: clamp(.85rem, 3.6vw, 1rem); }
+  .choice-visual {
+    grid-area: 1 / 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent);
+  }
+  .choice-art { grid-area: 1 / 1; width: 125%; max-width: none; }
+  .government-documents .choice-art { width: 156%; }
+  .airport-limousine {
+    background: radial-gradient(ellipse at 85% 30%, #195574, #062544 58%);
+  }
+  .airport-limousine:dir(rtl) { background: radial-gradient(ellipse at 15% 30%, #195574, #062544 58%); }
+  .airport-limousine .choice-art {
+    background: transparent;
+  }
+  .choice-action { margin-inline: 1.1rem; padding-block: .6rem .75rem; font-size: .95rem; }
+  .choice-arrow { width: 2.5rem; height: 2.5rem; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .choice-visual.home-arrived .choice-main { animation: drive-in .85s var(--ease-out-quart) backwards; }
+  .government-documents .home-arrived .choice-main { animation-name: papers-in; }
+  .choice-visual.home-arrived .choice-plane { animation: takeoff 1.2s .14s var(--ease-out-quart) backwards; }
+  .choice-visual.home-arrived .choice-seal { animation: story-stamp .55s .42s ease-out backwards; }
+  .inzerv-home .service-choice:active { scale: .975; transition-duration: .12s; }
+}
+
+/* Leave room above the persistent contact bar on small screens. */
+@media (max-width: 767px) {
+  #hero > .grid { padding-top: 1.25rem; }
+  #hero h1 + p { margin-top: 1rem; }
+}
+@media (min-width: 768px) and (max-width: 1279px) and (orientation: landscape) {
+  #hero > .grid {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 1.5rem;
+    gap: 1.25rem;
+  }
+}
+
+
+/* Keep the sticky track independent of the panel entrance transform. */
+#how-it-works { padding-top: 3rem; animation: none; }
+.step-journey { margin-bottom: 3rem; }
+.step-journey::after { content: ""; display: block; height: var(--step-travel, 0px); }
+.step-panel { display: flex; flex-direction: column; padding: 0 1rem 2rem; }
+.step-window { margin-top: 1.5rem; }
+.step-track { display: grid; gap: 1rem; max-width: 65rem; margin: auto; }
+.step-card {
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border-radius: 1.5rem;
+  background: #e1f5f4;
+  color: var(--color-navy);
+}
+.step-number { font-size: 2.6rem; line-height: 1; font-weight: 650; color: #08777d; }
+.step-card h3 { margin-block: 1.2rem .45rem; font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 650; }
+.step-card p { font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.6; }
+.inzerv-home .step-panel :is(h2,h3,li,li > div) { animation: none; }
+.step-controls { display: none; }
+@media (min-width: 768px) { .step-track { grid-template-columns: repeat(2,1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .steps-enabled .step-panel { position: sticky; top: var(--step-top); padding: 0; }
+  .steps-enabled h2 { padding-inline: 1rem; }
+  .steps-enabled .step-window { overflow: clip; touch-action: pan-y pinch-zoom; }
+  .steps-enabled .step-track { display: flex; width: min(81%, 34rem); gap: clamp(.8rem, 2vw, 2rem); }
+  .steps-enabled .step-card {
+    flex: 0 0 100%;
+    scale: .92;
+    transition: scale .4s, background-color .35s, color .35s;
+  }
+  .steps-enabled .step-card[data-current=true] {
+    scale: 1;
+    color: white;
+    background: radial-gradient(ellipse at 90% 0%, #0d516b, #062544 70%);
+  }
+  .steps-enabled .step-card[data-current=true] .step-number { color: #66e5df; }
+  .steps-enabled .step-controls { display: flex; justify-content: center; margin-top: .5rem; }
+  .step-controls button { width: 44px; height: 44px; cursor: pointer; }
+  .step-controls button::after {
+    content: ""; display: block; margin: auto; height: 6px; width: 12px;
+    border-radius: 4px; background: #90a6b6; transition: width .35s, background-color .35s;
+  }
+  .step-controls button[aria-current]::after { width: 36px; background: #08777d; }
 }

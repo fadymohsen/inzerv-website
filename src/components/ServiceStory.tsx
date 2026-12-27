@@ -108,11 +108,11 @@ export function ServiceStory({ stages, pause, play }: {
   }, []);
 
   return (
-    <PointerStage className="relative isolate flex w-full max-w-xl flex-col items-center justify-self-center py-6 lg:py-12">
+    <PointerStage className="relative isolate flex w-full max-w-xl flex-col items-center justify-self-center pt-4 pb-8 xl:py-12">
       <div aria-hidden className="pointer-events-none absolute top-[41%] -z-10 aspect-square w-[150%] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#10b7be55,transparent_66%)]">
         <Rings className="depth-a hero-rings w-full" />
       </div>
-      <div ref={art} className="tilt w-full">
+      <div ref={art} className="tilt w-full max-xl:max-w-[46svh]">
         <Artwork active={active} />
       </div>
       <div className="relative flex max-w-full items-center rounded-full border border-white/20 bg-navy-deep/80 p-1">
@@ -139,7 +139,7 @@ export function ServiceStory({ stages, pause, play }: {
           </svg>
         </button>
       </div>
-      <p className="relative mt-3 min-h-10 text-center text-sm text-white/85">
+      <p className="relative mt-3 xl:min-h-10 text-center text-sm text-white/85">
         <span key={active} className="story-enter inline-block">{stages[active].caption}</span>
       </p>
     </PointerStage>

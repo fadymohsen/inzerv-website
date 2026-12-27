@@ -1,23 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink } from "@/components/Button";
+import { ButtonLink, buttonClass } from "@/components/Button";
 import { Faq } from "@/components/Faq";
 import "./home.css";
+import { EgyptReach } from "@/components/EgyptReach";
+import { ServiceArtwork } from "@/components/ServiceArtwork";
 import { HomeMotion } from "@/components/HomeMotion";
 import { ServiceStory } from "@/components/ServiceStory";
 import {
   ArrowIcon,
-  ChevronDownIcon,
-  DocumentIcon,
-  CarIcon,
   CheckIcon,
-  GlobeIcon,
 } from "@/components/Icons";
 import { HeroWords, ScrollWords } from "@/components/Motion";
 import { Rings } from "@/components/Rings";
 import { getDictionary } from "@/lib/dictionaries";
-import { pad2 } from "@/lib/format";
+import { StepCards } from "@/components/StepCards";
 import { hasLocale } from "@/lib/i18n";
 
 const vars = (o: Record<string, string>) => o as React.CSSProperties;
@@ -41,9 +39,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <HomeMotion />
       {/* ── Hero ── */}
       <section id="hero" className="relative overflow-hidden bg-navy text-white">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-2 px-5 pt-8 sm:pt-12 lg:grid-cols-[1.08fr_1fr] lg:gap-6 lg:px-8 lg:pt-6">
-          <div className="relative z-10 flex flex-col items-center text-center lg:items-start lg:pb-12 lg:text-start">
-            <h1 className="text-[clamp(2.1rem,10vw,2.6rem)] lg:text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.35] rtl:tracking-normal">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-2 px-5 pt-8 sm:pt-12 xl:grid-cols-[1.08fr_1fr] xl:gap-x-6 xl:gap-y-0 xl:px-8 xl:pt-6">
+          <div className="relative z-10 flex flex-col items-center text-center xl:items-start xl:text-start">
+            <h1 className="text-[clamp(2.1rem,10vw,2.6rem)] xl:text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.35] rtl:tracking-normal">
               <HeroWords text={h.hero.title} />
               <br />
               <HeroWords text={h.hero.titleAccent} accent startDelay={titleWords * 80} />
@@ -54,19 +52,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             >
               {h.hero.sub}
             </p>
-            <div className="fade-up mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:mt-8" style={vars({ "--d": "800ms" })}>
-              <ButtonLink
-                href={`/${lang}/services`}
-                className="min-h-14 px-6 text-base sm:flex-none sm:px-8 sm:text-lg"
-              >
-                {h.hero.primary}
-                <ArrowIcon size={22} />
-              </ButtonLink>
-              <a href="#how-it-works" className="group flex min-h-11 items-center gap-2 font-medium hover:text-turquoise">
-                {h.hero.secondary}
-                <ChevronDownIcon size={18} className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
-              </a>
-            </div>
           </div>
 
           <ServiceStory stages={h.hero.stages} pause={h.hero.pause} play={h.hero.play} />
@@ -76,44 +61,42 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ── Service Grid ── */}
       <section className="layer services-panel bg-white">
         <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
-          <div className="mb-8 flex items-center justify-between gap-4">
+          <div className="mb-5 flex items-center justify-between gap-3 md:mb-8">
             <h2 className="reveal text-[clamp(1.5rem,2.8vw,2rem)] font-semibold tracking-[-0.02em] rtl:leading-[1.3]">
               {h.serviceGrid.title}
             </h2>
             <Link
               href={`/${lang}/services`}
-              className="group/btn inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-turquoise underline-offset-4 hover:underline"
+              className={buttonClass("outline", "shrink-0 min-h-10 px-4 text-sm")}
             >
-              <ArrowIcon size={16} className="rtl:-scale-x-100" />
               {h.serviceGrid.allServices}
+              <ArrowIcon size={15} />
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {h.serviceGrid.cards.map((card) => {
-              const href =
-                card.type === "limousine"
-                  ? `/${lang}/limousine`
-                  : `/${lang}/services/${card.type}`;
-              return (
-                <div
-                  key={card.type}
-                  className="group reveal flex flex-col rounded-2xl border border-navy/10 bg-bg-light p-5 transition-[translate,border-color] duration-300 hover:border-turquoise focus-within:border-turquoise motion-safe:hover:-translate-y-1"
-                >
-                  <span className="mb-5 grid size-11 place-items-center rounded-xl bg-navy text-turquoise transition-colors group-hover:bg-turquoise group-hover:text-navy">
-                    {card.type === "limousine" ? <CarIcon /> : <DocumentIcon />}
-                  </span>
-                  <h3 className="text-base font-semibold text-navy">{card.name}</h3>
-                  <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-muted">{card.desc}</p>
-                  <Link
-                    href={href}
-                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-turquoise px-4 py-2.5 text-sm font-semibold text-navy transition-opacity hover:opacity-90"
-                  >
-                    <ArrowIcon size={15} className="rtl:-scale-x-100" />
-                    {card.cta}
-                  </Link>
+          <div className="grid gap-4 md:grid-cols-2 lg:gap-8">
+            {h.serviceGrid.cards.map((card) => (
+              <Link
+                key={card.slug}
+                href={`/${lang}/services/${card.slug}`}
+                className={`service-choice group reveal ${card.slug}`}
+              >
+                <div className="choice-body">
+                  <div className="choice-visual">
+                    <ServiceArtwork airport={card.slug === "airport-limousine"} />
+                  </div>
+                  <div className="choice-copy">
+                    <h3>{card.name}</h3>
+                    <p>{card.desc}</p>
+                  </div>
                 </div>
-              );
-            })}
+                <div className="choice-action">
+                  {card.cta}
+                  <div className="choice-arrow grid size-11 place-items-center rounded-full">
+                    <ArrowIcon size={21} className="rtl:-scale-x-100" />
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -129,7 +112,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             {h.whyUs.items.map((item, i) => {
               const reverse = i % 2 === 1;
               return (
-                <article key={item.num} className="reveal grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                <article key={item.num} className="reveal grid items-center gap-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-10 xl:last:gap-y-6">
                   {/* Text */}
                   <div className={`flex flex-col ${reverse ? "lg:order-2 lg:ps-4" : "lg:pe-4"}`}>
                     <span className="tabular text-sm font-medium text-ink-muted">{item.num}</span>
@@ -139,20 +122,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     <p className="mt-4 max-w-[42ch] text-lg leading-relaxed text-ink-muted">
                       {item.text}
                     </p>
-                    {/* CTA — desktop only (also shown below visual on mobile) */}
-                    {i === h.whyUs.items.length - 1 && (
-                      <Link
-                        href={`/${lang}/services`}
-                        className="group/btn mt-6 hidden items-center gap-2 font-medium text-turquoise lg:inline-flex"
-                      >
-                        <ArrowIcon size={18} className="rtl:-scale-x-100" />
-                        {h.whyUs.cta}
-                      </Link>
-                    )}
                   </div>
 
                   {/* Visual */}
-                  <div className={`benefit-art flex items-center justify-center ${reverse ? "lg:order-1" : ""}`}>
+                  <div className={`benefit-art flex items-center justify-center ${reverse ? "lg:order-1" : ""} ${i === 2 ? "xl:col-start-2 xl:row-span-2 xl:row-start-1" : ""}`}>
                     {i === 0 && (
                       <div className="w-full max-w-sm rounded-2xl border border-navy/10 bg-white p-7 shadow-sm">
                         <div className="flex flex-col gap-5">
@@ -205,22 +178,18 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                         </div>
                       </div>
                     )}
-                    {i === 2 && (
-                      <>
-                        <div className="flex h-56 w-full max-w-sm items-center justify-center rounded-2xl border border-navy/10 bg-white">
-                          <GlobeIcon size={88} className="text-turquoise opacity-70" />
-                        </div>
-                        {/* CTA below globe on mobile */}
-                        <Link
-                          href={`/${lang}/services`}
-                          className="group/btn mt-5 inline-flex items-center gap-2 font-medium text-turquoise lg:hidden"
-                        >
-                          <ArrowIcon size={18} className="rtl:-scale-x-100" />
-                          {h.whyUs.cta}
-                        </Link>
-                      </>
-                    )}
+                    {i === 2 && <EgyptReach />}
                   </div>
+                  {i === h.whyUs.items.length - 1 && (
+                    <ButtonLink
+                      href={`/${lang}/services`}
+                      variant="navy"
+                      className="min-h-14 w-full max-w-sm justify-self-center text-base lg:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-2 xl:w-fit xl:justify-self-start"
+                    >
+                      {h.whyUs.cta}
+                      <ArrowIcon size={20} className="rtl:-scale-x-100" />
+                    </ButtonLink>
+                  )}
                 </article>
               );
             })}
@@ -229,57 +198,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ── How It Works ── */}
-      <section id="how-it-works" style={{ scrollMarginTop: "6rem" }} className="layer bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-32">
-          <div className="reveal text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-turquoise">
-              {h.howItWorks.title}
-            </p>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] rtl:leading-[1.3]">
-              {h.howItWorks.tagline}
-            </h2>
-          </div>
-
-          <div className="relative mt-14">
-            {/* Animated connecting line */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute top-7 hidden h-px w-full bg-navy/10 md:block"
-            />
-            <div
-              aria-hidden
-              className="grow-x pointer-events-none absolute top-7 hidden h-[2px] w-full bg-turquoise/40 md:block"
-              style={vars({ "--grow-delay": "300ms" })}
-            />
-
-            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
-              {h.steps.items.map((step, i) => (
-                <li
-                  key={step.title}
-                  className="reveal flex flex-col items-center text-center"
-                  style={vars({ "--d": `${i * 80}ms` })}
-                >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-turquoise/10 text-lg font-bold text-turquoise">
-                    {pad2(i + 1, lang)}
-                  </div>
-                  <h3 className="mt-5 text-base font-bold leading-snug">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{step.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="reveal mt-10 flex justify-end">
-            <ButtonLink
-              href={`/${lang}/services`}
-              variant="navy"
-              className="gap-2 px-6 text-sm"
-            >
-              <ArrowIcon size={18} className="rtl:-scale-x-100" />
-              {h.howItWorks.cta}
-            </ButtonLink>
-          </div>
-        </div>
+      <section id="how-it-works" className="layer bg-white">
+        <StepCards lang={lang} copy={h.howItWorks} steps={h.steps.items} />
       </section>
 
       {/* ── About Teaser ── */}
