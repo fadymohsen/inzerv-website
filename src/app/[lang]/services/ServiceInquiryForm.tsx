@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { buttonClass } from "@/components/Button";
+import { Select } from "@/components/Select";
 import { Spinner } from "@/components/Icons";
 import type { Locale } from "@/lib/i18n";
 
@@ -75,13 +76,11 @@ const copy = {
 const inputClass =
   "block min-h-12 w-full rounded-btn border border-line bg-white px-4 text-base text-navy placeholder:text-text-secondary focus:border-turquoise focus:outline-none focus:ring-2 focus:ring-turquoise aria-[invalid=true]:border-error";
 
-const selectClass =
-  `${inputClass} cursor-pointer appearance-none bg-[length:1.25rem_1.25rem] bg-[position:right_0.75rem_center] bg-no-repeat rtl:bg-[position:left_0.75rem_center] bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%230B1F3F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")]`;
-
 export function ServiceInquiryForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const [status, setStatus] = useState<Status>("idle");
-  const [service, setService] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const service = serviceId === "other" ? "other" : serviceId ? t.serviceOptions[Number(serviceId)] : "";
   const [ticketRef, setTicketRef] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof typeof t.errors, string>>>({});
 
@@ -108,7 +107,7 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
     const firstError = Object.keys(errs)[0];
     if (firstError) {
       setErrors(errs);
-      form.querySelector<HTMLElement>(`[name="${firstError}"]`)?.focus();
+      form.querySelector<HTMLElement>(`#inq-${firstError}`)?.focus();
       return;
     }
 
@@ -162,7 +161,7 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
       <p className="text-sm text-ink-muted">{t.required}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="inq-name" className="mb-2 block text-sm font-medium">{t.name}</label>
+          <label htmlFor="inq-name" className="mb-2 block text-sm font-medium">{t.name} <span aria-hidden="true" className="text-error">*</span></label>
           <input
             id="inq-name"
             name="name"
@@ -176,7 +175,7 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
           {errors.name && <p id="inq-name-error" className="mt-1.5 text-xs text-error">{errors.name}</p>}
         </div>
         <div>
-          <label htmlFor="inq-email" className="mb-2 block text-sm font-medium">{t.email}</label>
+          <label htmlFor="inq-email" className="mb-2 block text-sm font-medium">{t.email} <span aria-hidden="true" className="text-error">*</span></label>
           <input
             id="inq-email"
             name="email"
@@ -192,30 +191,29 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
       </div>
 
       <div>
-        <label htmlFor="inq-service" className="mb-2 block text-sm font-medium">{t.service}</label>
-        <select
+        <label htmlFor="inq-service" className="mb-2 block text-sm font-medium">{t.service} <span aria-hidden="true" className="text-error">*</span></label>
+        <Select
           id="inq-service"
-          name="service"
           required
-          className={selectClass}
-          value={service}
+          value={serviceId}
+          placeholder={t.servicePlaceholder}
+          options={[
+            ...t.serviceOptions.map((label, i) => ({ value: String(i), label })),
+            { value: "other", label: t.other },
+          ]}
           aria-describedby={errors.service ? "inq-service-error" : undefined}
           aria-invalid={!!errors.service}
-          onChange={(event) => {
-            setService(event.target.value);
-            setErrors({ ...errors, service: undefined, serviceTitle: undefined });
+          onChange={value => {
+            setServiceId(value);
+            setErrors(current => ({ ...current, service: undefined, serviceTitle: undefined }));
           }}
-        >
-          <option value="" disabled>{t.servicePlaceholder}</option>
-          {t.serviceOptions.map((o) => <option key={o} value={o}>{o}</option>)}
-          <option value="other">{t.other}</option>
-        </select>
+        />
         {errors.service && <p id="inq-service-error" className="mt-1.5 text-xs text-error">{errors.service}</p>}
       </div>
 
       {service === "other" && (
         <div>
-          <label htmlFor="inq-serviceTitle" className="mb-2 block text-sm font-medium">{t.serviceTitle}</label>
+          <label htmlFor="inq-serviceTitle" className="mb-2 block text-sm font-medium">{t.serviceTitle} <span aria-hidden="true" className="text-error">*</span></label>
           <input
             id="inq-serviceTitle"
             name="serviceTitle"
@@ -230,7 +228,7 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
       )}
 
       <div>
-        <label htmlFor="inq-message" className="mb-2 block text-sm font-medium">{t.message}</label>
+        <label htmlFor="inq-message" className="mb-2 block text-sm font-medium">{t.message} <span aria-hidden="true" className="text-error">*</span></label>
         <textarea
           id="inq-message"
           name="message"

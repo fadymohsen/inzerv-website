@@ -126,10 +126,9 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dict["auth"] }) {
         {busy ? <Spinner /> : t.signin.submit}
       </button>
 
-      <div className="mt-2 rounded-card border-2 border-turquoise/50 bg-turquoise/10 p-6 text-center">
-        <p className="text-lg font-semibold">{t.signin.newTitle}</p>
-        <p className="mx-auto mt-1 max-w-[36ch] text-ink-muted">{t.signin.newText}</p>
-        <Link href={`/${locale}/signup${nextQuery}`} className={buttonClass("navy", "mt-5 min-h-14 w-full text-lg")}>
+      <div className="flex flex-wrap items-center justify-center gap-x-2 border-t border-line pt-4 text-sm">
+        {t.signin.noAccount}
+        <Link href={`/${locale}/signup${nextQuery}`} className="inline-flex min-h-11 items-center font-semibold text-[#07686d] underline underline-offset-4">
           {t.signin.create}
         </Link>
       </div>

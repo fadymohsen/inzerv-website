@@ -1,0 +1,69 @@
+.request-hub {
+  padding-top: clamp(2rem, 5vw, 4rem);
+  color: #062544;
+  background: radial-gradient(ellipse at 50% 0, #11526a, transparent 56%) center top / 100% 21rem no-repeat,
+    linear-gradient(#062544 20rem, #f4f8fa 20rem);
+}
+.request-kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .8rem;
+  font-weight: 600;
+  color: #74ede2;
+}
+.request-kicker::before, .request-kicker::after {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  background: currentColor;
+}
+.request-option {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: white;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 32px #06254412, 0 2px 6px #0625440a;
+}
+.request-option:focus-visible { outline: 4px solid #10b7be; outline-offset: 4px; }
+.request-scene {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(120deg,#eafaf9,#a4ede3);
+}
+.request-scene.ride { background: linear-gradient(#124569,#21839a 68%); }
+.request-scene .choice-art { width: 100%; }
+.request-action {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1.25rem;
+  min-height: 3.125rem;
+  background: #062544;
+  color: white;
+  border-radius: .85rem;
+  font-weight: 600;
+}
+.request-action svg { color: #68ebdf; }
+@media (max-width: 767px) {
+  .request-hub { background: linear-gradient(#062544 13rem,#f4f8fa 13rem); }
+  .request-scene .choice-art { height: clamp(6.5rem, 29vw, 9rem); }
+  .request-scene.ride { background: linear-gradient(#124569,#21839a 65%,#062544 65%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .request-option { animation: request-enter .55s ease-out backwards; transition: transform .3s; }
+  .request-option + .request-option { animation-delay: .12s; }
+  .request-option:is(:hover,:focus-visible) { transform: translateY(-5px); }
+  .request-option :is(.choice-main,.choice-plane,.request-action) { transition: transform .6s ease, background .3s; transform-origin: center; }
+  .request-option:is(:hover,:focus-visible) .request-action { background: #056871; }
+  .request-option:is(:hover,:focus-visible) .papers .choice-main { transform: translateY(-6px) rotate(-5deg); }
+  .request-option:is(:hover,:focus-visible) .ride .choice-main { transform: translateX(32px); }
+  .request-option:is(:hover,:focus-visible) .choice-plane { transform: translate(76px,-29px); }
+}
+@keyframes request-enter {
+  from { opacity: 0; transform: translateY(22px); }
+}

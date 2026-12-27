@@ -38,7 +38,6 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
   const swap = (l: Locale) => pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${l}`) || `/${l}`;
 
   const items: Item[] = [
-    { href: `/${locale}/account/requests`, icon: <ClipboardListIcon size={22} />, label: a.requests.title },
     { href: `/${locale}/account/personal`, icon: <UserIcon size={22} />, label: a.personal },
     { href: `/${locale}/account/password`, icon: <LockIcon size={22} />, label: a.changePassword },
     { href: `/${locale}/contact`, icon: <HeadsetIcon size={22} />, label: a.help },
@@ -53,11 +52,11 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
   ];
 
   const rowClass =
-    "flex min-h-16 w-full items-center gap-4 px-5 text-start text-base font-medium text-navy transition-colors hover:bg-bg-light focus-visible:bg-bg-light";
+    "flex min-h-16 w-full items-center gap-3 px-4 text-start text-base font-medium text-navy transition-colors hover:bg-bg-light focus-visible:bg-bg-light";
   const row = (it: Item) => {
     const inner = (
       <>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-turquoise/12 text-turquoise">{it.icon}</span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-turquoise/12 text-[#07686d]">{it.icon}</span>
         <span className="flex-1">{it.label}</span>
         {it.trailing && <span className="text-sm font-normal text-ink-muted">{it.trailing}</span>}
         <ChevronRightIcon size={20} className="shrink-0 text-ink-muted" />
@@ -82,16 +81,16 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
   }
 
   return (
-    <div className="bg-bg-light pb-20">
+    <div className="member-home bg-bg-light pb-20">
       <div className="relative overflow-hidden bg-navy text-white">
         <Rings className="pointer-events-none absolute -end-40 top-1/2 w-[30rem] -translate-y-1/2 opacity-80" />
-        <div className="relative mx-auto max-w-2xl px-5 pb-24 pt-10 lg:pt-14">
+        <div className="relative mx-auto max-w-4xl px-4 pb-24 pt-10 lg:pt-14">
           <h1 className="text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.03em] rtl:leading-[1.35]">{a.title}</h1>
           <p className="mt-2 text-white/75">{a.subtitle}</p>
         </div>
       </div>
 
-      <div className="relative mx-auto -mt-14 max-w-2xl px-5">
+      <div className="relative mx-auto -mt-14 max-w-4xl px-4">
         <section aria-label={a.title} className="flex items-center gap-4 rounded-card border border-line bg-white p-5 shadow-[0_1rem_2.5rem_-1.25rem_rgba(6,37,68,0.35)]">
           <Avatar src={profile?.profilePhotoUrl} name={name} size={72} />
           <div className="min-w-0">
@@ -100,7 +99,17 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
           </div>
         </section>
 
-        <ul className="mt-5 divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
+        <div className="member-shortcuts">
+          <Link href={`/${locale}/request`}>
+            <span aria-hidden="true" className="text-2xl">+</span>
+            {locale === "ar" ? "طلب جديد" : "New request"}
+          </Link>
+          <Link href={`/${locale}/account/requests`}>
+            <ClipboardListIcon size={22} />{a.requests.title}
+          </Link>
+        </div>
+        <h2 className="mb-4 mt-8 text-xl font-semibold">{locale === "ar" ? "إعدادات الحساب والدعم" : "Settings and support"}</h2>
+        <ul className="member-settings">
           {items.map((it) => (
             <li key={it.label}>{row(it)}</li>
           ))}

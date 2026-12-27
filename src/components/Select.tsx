@@ -1,5 +1,6 @@
 "use client";
 
+import "./branded-select.css";
 import { useEffect, useRef, useState, useCallback } from "react";
 
 /** `shortLabel`, if given, is shown only on the closed button; the open list always shows `label`. */
@@ -11,6 +12,7 @@ export function Select({
   options,
   placeholder,
   onChange,
+  required,
   searchable = false,
   searchPlaceholder,
   "aria-invalid": ariaInvalid,
@@ -23,6 +25,7 @@ export function Select({
   placeholder?: string;
   onChange: (value: string) => void;
   /** Adds a type-to-filter box at the top of the list — for long lists (e.g. country pickers). */
+  required?: boolean;
   searchable?: boolean;
   searchPlaceholder?: string;
   "aria-invalid"?: boolean;
@@ -131,6 +134,7 @@ export function Select({
         id={id}
         type="button"
         role="combobox"
+        aria-required={required}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={`${id}-list`}

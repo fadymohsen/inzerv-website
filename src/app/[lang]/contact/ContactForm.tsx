@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Dict } from "@/dictionaries/en";
 import { buttonClass } from "@/components/Button";
+import { Select } from "@/components/Select";
 import { ArrowIcon } from "@/components/Icons";
 import type { Locale } from "@/lib/i18n";
 
@@ -145,19 +146,18 @@ export function ContactForm({ t, locale }: { t: Dict["contact"]; locale: Locale 
         <label htmlFor="c-topic" className="mb-2 block text-sm font-medium">
           {t.topic} <span className="text-error">*</span>
         </label>
-        <select
+        <Select
           id="c-topic"
-          name="topic"
-          required
-          className={inputClass}
-          value={topic}
-          onChange={event => setTopic(event.target.value)}
+          value={topicIndex < 0 ? "" : String(topicIndex)}
+          placeholder={t.topicPlaceholder}
+          options={t.topics.map((label, i) => ({ label, value: String(i) }))}
+          onChange={index => {
+            setTopic(t.topics[Number(index)]);
+            setErrors(current => ({ ...current, topic: undefined }));
+          }}
           aria-invalid={!!errors.topic}
           aria-describedby={errors.topic ? "c-topic-err" : undefined}
-        >
-          <option value="" disabled>{t.topicPlaceholder}</option>
-          {t.topics.map(option => <option key={option}>{option}</option>)}
-        </select>
+        />
         {errors.topic && (
           <p id="c-topic-err" role="alert" className="mt-2 text-sm text-error">{errors.topic}</p>
         )}

@@ -2,20 +2,18 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/Button";
 import { Field, describedBy, inputClass } from "@/components/forms";
 import { CheckIcon, Spinner } from "@/components/Icons";
 import { PhoneField } from "@/components/PhoneField";
-import { Select } from "@/components/Select";
 import { useSession } from "@/components/SessionProvider";
 import type { Dict } from "@/dictionaries/en";
 import { ApiError, auth } from "@/lib/api-client";
 import type { Locale } from "@/lib/i18n";
-import { DEFAULT_PHONE_COUNTRY, flagEmoji, isPhoneLengthValid, toE164, type CountryCode } from "@/lib/phone";
+import { DEFAULT_PHONE_COUNTRY, isPhoneLengthValid, toE164, type CountryCode } from "@/lib/phone";
 import { safeNext } from "@/lib/safe-next";
 import { PasswordInput } from "./PasswordInput";
-import { getCountries } from "libphonenumber-js";
 
 const emailRe = /^\S+@\S+\.\S+$/;
 
@@ -49,16 +47,6 @@ export function SignUpForm({
     confirm: "",
   });
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>(DEFAULT_PHONE_COUNTRY);
-  const countryOptions = useMemo(() => {
-    const display = new Intl.DisplayNames([locale], { type: "region" });
-    return getCountries()
-      .map((code) => {
-        const name = display.of(code) ?? code;
-        const flag = flagEmoji(code as CountryCode);
-        return { value: code, label: `${flag} ${name}` };
-      })
-      .sort((a, b) => a.label.replace(/^[^\p{L}]+/u, "").localeCompare(b.label.replace(/^[^\p{L}]+/u, ""), locale));
-  }, [locale]);
   const [consent, setConsent] = useState(false);
   const [ageOk, setAgeOk] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -332,6 +320,9 @@ export function SignUpForm({
         </div>
       </Field>
 
+      <h2 className="border-t border-line pt-5 text-lg font-semibold">
+        {locale === "ar" ? "أمان الحساب" : "Account security"}
+      </h2>
       <Field id="su-password" label={t.password} error={errors.password} required>
         <PasswordInput
           id="su-password"
@@ -345,7 +336,7 @@ export function SignUpForm({
         />
       </Field>
 
-      <ul className="-mt-2 flex flex-col gap-2 text-sm" aria-label={t.password}>
+      <ul className="grid gap-2 rounded-xl bg-bg-light p-3 text-sm sm:grid-cols-2" aria-label={t.password}>
         {t.signup.rules.map((r, i) => (
           <li key={r} className={`flex items-center gap-2 ${pwChecks[i] ? "text-navy" : "text-ink-muted"}`}>
             <span className={`flex size-5 items-center justify-center rounded-full ${pwChecks[i] ? "bg-turquoise text-navy" : "border border-line"}`}>
