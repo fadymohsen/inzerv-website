@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -10,7 +11,7 @@ import { hasLocale } from "@/lib/i18n";
 export async function generateMetadata({ params }: PageProps<"/[lang]/signup">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return { title: getDictionary(lang).auth.signup.title, robots: { index: false } };
+  return pageMetadata(lang, "signup");
 }
 
 export default async function SignUpPage({ params }: PageProps<"/[lang]/signup">) {

@@ -132,7 +132,6 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
 
   return (
     <header className="sticky top-0 z-50 border-b border-line-navy bg-navy">
-      <span aria-hidden className="progress pointer-events-none absolute inset-x-0 bottom-[-1px] h-[3px] bg-turquoise" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-turquoise focus:px-4 focus:py-2 focus:text-navy"

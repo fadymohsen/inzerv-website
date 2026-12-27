@@ -331,14 +331,6 @@ details[open]::details-content {
     opacity: 0.12;
   }
 }
-@keyframes progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 @keyframes grow-x {
   from {
     transform: scaleX(0);
@@ -395,14 +387,6 @@ details[open]::details-content {
     animation-timeline: scroll(root);
     animation-range: 0 100vh;
   }
-  .progress {
-    transform-origin: left;
-    animation: progress linear both;
-    animation-timeline: scroll(root);
-  }
-  [dir="rtl"] .progress {
-    transform-origin: right;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -416,8 +400,7 @@ details[open]::details-content {
   .scroll-word,
   .grow-x,
   .hero-par,
-  .hero-rings,
-  .progress {
+  .hero-rings {
     animation: none !important;
   }
   .tilt {

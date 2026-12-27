@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChangePassword } from "@/components/account/ChangePassword";
@@ -7,7 +8,7 @@ import { hasLocale } from "@/lib/i18n";
 export async function generateMetadata({ params }: PageProps<"/[lang]/account/password">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return { title: getDictionary(lang).account.password.title, robots: { index: false } };
+  return pageMetadata(lang, "account/password");
 }
 
 export default async function PasswordPage({ params }: PageProps<"/[lang]/account/password">) {

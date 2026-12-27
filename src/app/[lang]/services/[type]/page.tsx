@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { ArrowIcon, DocumentIcon } from "@/components/Icons";
 import { getCatalog } from "@/lib/catalog";
 import { WHATSAPP_CONTACTS } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
-import { firstSentence, processingTime, serviceDescription, serviceName } from "@/lib/format";
+import { processingTime, serviceDescription, serviceName } from "@/lib/format";
 import { hasLocale } from "@/lib/i18n";
 import { serviceNotices } from "@/lib/service-rules";
 
@@ -27,48 +28,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   const s = services.find((sv) => sv.type === type);
   if (!s) return {};
 
-  const name = serviceName(s, lang);
-  const desc = firstSentence(serviceDescription(s, lang));
-  const time = processingTime(s, lang);
-  const price = money(s.servicePrice, lang);
-
-  const titleEn = `${s.nameEn} | Egyptian Government Documents — Inzerv`;
-  const titleAr = `${s.nameAr} | مستندات حكومية مصرية — إنزيرف`;
-  const descEn = `Order your Egyptian ${s.nameEn.toLowerCase()} online. ${desc} Starts at ${price} · ${time} · Delivered in Egypt and 30+ countries.`;
-  const descAr = `اطلب ${s.nameAr} أونلاين. ${desc} يبدأ من ${price} · ${time} · توصيل لمصر وأكثر من ٣٠ دولة.`;
-
-  const pageTitle = lang === "ar" ? titleAr : titleEn;
-  const pageDesc = lang === "ar" ? descAr : descEn;
-
-  return {
-    title: pageTitle,
-    description: pageDesc,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}/services/${type}`,
-      languages: {
-        en: `https://inzerv.com/en/services/${type}`,
-        ar: `https://inzerv.com/ar/services/${type}`,
-        "ar-EG": `https://inzerv.com/ar/services/${type}`,
-        "ar-SA": `https://inzerv.com/ar/services/${type}`,
-        "ar-AE": `https://inzerv.com/ar/services/${type}`,
-        "ar-KW": `https://inzerv.com/ar/services/${type}`,
-        "x-default": `https://inzerv.com/en/services/${type}`,
-      },
-    },
-    openGraph: {
-      title: pageTitle,
-      description: pageDesc,
-      url: `https://inzerv.com/${lang}/services/${type}`,
-      locale: lang === "ar" ? "ar_EG" : "en_US",
-      alternateLocale: lang === "ar" ? ["en_US"] : ["ar_EG"],
-    },
-    twitter: {
-      card: "summary_large_image",
-      site: "@inzervcom",
-      title: pageTitle,
-      description: pageDesc,
-    },
-  };
+  return pageMetadata(lang, "services/government-documents", { type, name: serviceName(s, lang) });
 }
 
 export default async function ServicePage({ params }: ServicePageProps) {

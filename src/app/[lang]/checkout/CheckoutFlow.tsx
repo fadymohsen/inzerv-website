@@ -25,7 +25,7 @@ import { useSession } from "@/components/SessionProvider";
 import type { DeliveryDestination, ExtrasConfig, GovService, ServiceDocument, ServiceField } from "@/lib/types";
 import { canOrderMyself, canOrderOther, isCriminalAbroad, serviceNotices } from "@/lib/service-rules";
 import { clearCheckoutDraft, holdFiles, loadDraft, saveDraft, takeFiles } from "@/lib/checkout-draft";
-import { WHATSAPP_CONTACTS } from "@/lib/config";
+import { WHATSAPP_CONTACTS, SUPPORT_PHONE_MOBILE } from "@/lib/config";
 import { nationalityOptions } from "@/lib/nationalities";
 import { applyDocRules, isCountryField, isNationalityField } from "@/lib/doc-rules";
 import { getRegions, getRegionsForZone, getCities, strictZoneRegions } from "@/lib/governorates";
@@ -1006,9 +1006,9 @@ export function CheckoutFlow({
       const waMsg = locale === "ar"
         ? `مرحبًا، أرغب في تأكيد طلبي عبر إنزيرف:\nالاسم: ${customerName}\nرقم الطلب: ${c.ref}\nالخدمة: ${svcLabel}`
         : `Hello, I would like to confirm my Inzerv order:\nName: ${customerName}\nOrder No.: ${c.ref}\nService: ${svcLabel}`;
-      const waUrls = WHATSAPP_CONTACTS.map(({ digits, name }) => ({
+      const waUrls = WHATSAPP_CONTACTS.slice(0, 1).map(({ digits }) => ({
         url: `https://wa.me/${digits}?text=${encodeURIComponent(waMsg)}`,
-        label: locale === "ar" ? `تأكيد الطلب · ${name}` : `Confirm order · ${name}`,
+        label: locale === "ar" ? "تأكيد الطلب" : "Confirm order",
       }));
 
       paid.current = true;
@@ -1017,7 +1017,6 @@ export function CheckoutFlow({
       setWhatsappUrls(waUrls);
       setReference(c.ref);
       setStage("done");
-      window.location.assign(waUrls[0].url);
     } catch (err) {
       setStage("idle");
       if (err instanceof ApiError && err.status === 401) {
@@ -1350,6 +1349,13 @@ export function CheckoutFlow({
               {w.label}
             </a>
           ))}
+          <a
+            href={`tel:+2${SUPPORT_PHONE_MOBILE}`}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-navy px-6 text-base font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.44 2 2 0 0 1 3.59 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {locale === "ar" ? "اتصال" : "Call us"}
+          </a>
           <button type="button" onClick={reset} className={buttonClass("outline")}>
             {t.success.again}
           </button>

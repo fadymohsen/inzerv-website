@@ -1,0 +1,90 @@
+{
+  "copy_of_birth_certificate_first_issue_mxu83ry4": {
+    "ar": "شهادة الميلاد (لأول مرة)",
+    "en": "Birth Certificate (First Issue)"
+  },
+  "copy_of_birth_certificate_first_issue": {
+    "ar": "شهادة الميلاد (نسخة جديدة)",
+    "en": "Birth Certificate (Reissue)"
+  },
+  "marriage_certificate": {
+    "ar": "شهادة الزواج",
+    "en": "Marriage Certificate"
+  },
+  "divorce_certificate": {
+    "ar": "شهادة الطلاق",
+    "en": "Divorce Certificate"
+  },
+  "death_certificate": {
+    "ar": "شهادة الوفاة",
+    "en": "Death Certificate"
+  },
+  "family_record": {
+    "ar": "قيد عائلي",
+    "en": "Family Record"
+  },
+  "individual_civil_status_record": {
+    "ar": "قيد مدني فردي",
+    "en": "Individual Civil Status Record"
+  },
+  "overseas_birth_registration": {
+    "ar": "تسجيل واقعة ميلاد بالخارج",
+    "en": "Overseas Birth Registration"
+  },
+  "overseas_marriage_registration": {
+    "ar": "تسجيل واقعة زواج بالخارج",
+    "en": "Overseas Marriage Registration"
+  },
+  "overseas_divorce_registration": {
+    "ar": "تسجيل واقعة طلاق بالخارج",
+    "en": "Overseas Divorce Registration"
+  },
+  "overseas_foreign_marriage": {
+    "ar": "تسجيل زواج مصري من أجنبي بالخارج",
+    "en": "Overseas Marriage to a Foreigner"
+  },
+  "overseas_foreign_divorce": {
+    "ar": "تسجيل طلاق مصري من أجنبي بالخارج",
+    "en": "Overseas Divorce from a Foreigner"
+  },
+  "overseas_death_registration": {
+    "ar": "تسجيل واقعة وفاة بالخارج",
+    "en": "Overseas Death Registration"
+  },
+  "criminal_record": {
+    "ar": "صحيفة الحالة الجنائية / الفيش والتشبيه",
+    "en": "Criminal Record Certificate"
+  },
+  "copy_of_criminal_record_certificate": {
+    "ar": "صحيفة الحالة الجنائية / الفيش والتشبيه (للمصريين بالخارج)",
+    "en": "Criminal Record Certificate (Egyptians Abroad)"
+  },
+  "passport": {
+    "ar": "جواز السفر (عادي)",
+    "en": "Egyptian Passport (Standard)"
+  },
+  "copy_of_passport_first_issue_and_renewal": {
+    "ar": "جواز السفر (مستعجل)",
+    "en": "Egyptian Passport (Express)"
+  },
+  "egyptian_national_id_card": {
+    "ar": "بطاقة الرقم القومي (لأول مرة)",
+    "en": "National ID Card (First Issue)"
+  },
+  "copy_of_national_id_card_first_issue": {
+    "ar": "بطاقة الرقم القومي (تجديد)",
+    "en": "National ID Card (Renewal)"
+  },
+  "copy_of_national_id_card_damaged_card_replacement": {
+    "ar": "بطاقة الرقم القومي (بدل فاقد)",
+    "en": "National ID Card (Replacement for a Lost Card)"
+  },
+  "copy_of_national_id_card_first_issue_mxnadl9c": {
+    "ar": "بطاقة الرقم القومي (بدل تالف)",
+    "en": "National ID Card (Damaged Card Replacement)"
+  },
+  "copy_of_national_id_card_damaged_card_replacement_mxol1jdz": {
+    "ar": "بطاقة الرقم القومي (تغيير بيانات)",
+    "en": "National ID Card (Update Personal Details)"
+  }
+}

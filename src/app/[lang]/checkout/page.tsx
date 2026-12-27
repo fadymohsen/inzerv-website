@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,7 +10,7 @@ import { CheckoutFlow } from "./CheckoutFlow";
 export async function generateMetadata({ params }: PageProps<"/[lang]/checkout">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return { title: getDictionary(lang).checkout.title, robots: { index: false } };
+  return pageMetadata(lang, "checkout");
 }
 
 export default async function CheckoutPage({ params }: PageProps<"/[lang]/checkout">) {

@@ -1,0 +1,222 @@
+{
+  "home": {
+    "en": {
+      "title": "Egyptian Documents & Airport Transfers",
+      "description": "Order Egyptian government documents from home or abroad, book an airport pickup in Egypt and track your requests in one account."
+    },
+    "ar": {
+      "title": "المستندات الحكومية والليموزين في مصر",
+      "description": "اطلب مستنداتك الحكومية من داخل مصر أو خارجها، واحجز سيارة لاستقبالك في المطار، وتابع طلباتك من حساب واحد."
+    }
+  },
+  "about": {
+    "en": {
+      "title": "About Inzerv and Our Services in Egypt",
+      "description": "Learn how Inzerv helps Egyptians at home and abroad handle official paperwork and arrange rides in Egypt, from the first request to delivery or pickup."
+    },
+    "ar": {
+      "title": "من نحن وخدماتنا في مصر",
+      "description": "تعرّف على قصة إنزيرف وكيف نساعد المصريين في الداخل والخارج على استخراج المستندات الرسمية وحجز رحلات الليموزين في مصر."
+    }
+  },
+  "services": {
+    "en": {
+      "title": "Government Services & Limousine in Egypt",
+      "description": "Explore document services and airport transfers in Egypt. Check what you need, compare available options or ask about another service."
+    },
+    "ar": {
+      "title": "الخدمات الحكومية والليموزين في مصر",
+      "description": "استكشف خدمات استخراج المستندات وحجز الليموزين والاستقبال من المطار في مصر. راجع المتطلبات أو أرسل استفسارًا عن خدمة أخرى."
+    }
+  },
+  "services/government-documents": {
+    "en": {
+      "title": "Order Egyptian Government Documents Online",
+      "description": "Find birth certificates, family records and other Egyptian documents. Check required paperwork, fees and processing times before ordering."
+    },
+    "ar": {
+      "title": "استخراج المستندات الحكومية المصرية أونلاين",
+      "description": "ابحث عن شهادات الميلاد والقيد العائلي وغيرها من المستندات المصرية. راجع الأوراق المطلوبة والرسوم ومدة التنفيذ قبل تقديم طلبك."
+    }
+  },
+  "limousine": {
+    "en": {
+      "title": "Limousine & Airport Pickup in Egypt",
+      "description": "Explore airport pickup and scheduled rides in Egypt. Compare cars by passenger and luggage capacity and choose the right ride for your trip."
+    },
+    "ar": {
+      "title": "ليموزين واستقبال من المطار في مصر",
+      "description": "تعرّف على خيارات الليموزين والاستقبال من المطار في مصر. قارن السيارات حسب عدد الركاب والحقائب واختر الأنسب لرحلتك."
+    }
+  },
+  "limousine/book": {
+    "en": {
+      "title": "Book a Limousine or Airport Transfer",
+      "description": "Plan a ride in Egypt. Set your pickup and destination, choose a date and car, then review your booking details."
+    },
+    "ar": {
+      "title": "حجز ليموزين أو استقبال من المطار",
+      "description": "حدّد نقطة الانطلاق والوجهة وموعد الرحلة في مصر، واختر السيارة المناسبة ثم راجع تفاصيل الحجز قبل التأكيد."
+    }
+  },
+  "contact": {
+    "en": {
+      "title": "Contact Inzerv Support",
+      "description": "Ask about a service, follow up on a request or get help with cancellations and refunds by phone, WhatsApp or email."
+    },
+    "ar": {
+      "title": "تواصل مع خدمة عملاء إنزيرف",
+      "description": "استفسر عن خدمة أو تابع طلبك أو اطلب المساعدة بشأن الإلغاء واسترداد المبلغ عبر الهاتف أو واتساب أو البريد الإلكتروني."
+    }
+  },
+  "request": {
+    "en": {
+      "title": "Start a New Request",
+      "description": "Choose a government document or book a limousine in Egypt. Already submitted a request? Open your account to track its progress."
+    },
+    "ar": {
+      "title": "تقديم طلب جديد",
+      "description": "اختر المستند الحكومي الذي تحتاجه أو احجز رحلة ليموزين في مصر. يمكنك أيضًا الانتقال إلى حسابك لمتابعة طلب سابق."
+    }
+  },
+  "account": {
+    "en": {
+      "title": "My Account",
+      "description": "Manage your Inzerv profile, start a new request, review bookings and update your account settings."
+    },
+    "ar": {
+      "title": "حسابي",
+      "description": "أدر بياناتك في إنزيرف وقدّم طلبًا جديدًا وراجع حجوزاتك وحدّث إعدادات حسابك."
+    }
+  },
+  "account/personal": {
+    "en": {
+      "title": "Personal Information",
+      "description": "Review and update your name and contact information for your Inzerv requests."
+    },
+    "ar": {
+      "title": "البيانات الشخصية",
+      "description": "راجع بياناتك الشخصية وحدّث الاسم ومعلومات التواصل المرتبطة بطلباتك في إنزيرف."
+    }
+  },
+  "account/password": {
+    "en": {
+      "title": "Change Your Password",
+      "description": "Update the password you use to access your Inzerv account and manage your requests."
+    },
+    "ar": {
+      "title": "تغيير كلمة المرور",
+      "description": "غيّر كلمة المرور التي تستخدمها للدخول إلى حساب إنزيرف وإدارة طلباتك."
+    }
+  },
+  "account/requests": {
+    "en": {
+      "title": "My Requests & Bookings",
+      "description": "Track your government document requests and review your limousine booking details in your Inzerv account."
+    },
+    "ar": {
+      "title": "طلباتي وحجوزاتي",
+      "description": "تابع حالة طلبات المستندات الحكومية وراجع تفاصيل حجوزات الليموزين من حسابك في إنزيرف."
+    }
+  },
+  "signin": {
+    "en": {
+      "title": "Sign In to Your Account",
+      "description": "Sign in to Inzerv to track document requests, check ride bookings and manage your personal details."
+    },
+    "ar": {
+      "title": "تسجيل الدخول إلى حسابك",
+      "description": "سجّل الدخول إلى إنزيرف لمتابعة طلبات المستندات ومراجعة حجوزات الليموزين وإدارة بياناتك الشخصية."
+    }
+  },
+  "signup": {
+    "en": {
+      "title": "Create Your Account",
+      "description": "Create an Inzerv account to order government documents, book rides and follow your requests on the website and app."
+    },
+    "ar": {
+      "title": "إنشاء حساب جديد",
+      "description": "أنشئ حسابًا في إنزيرف لطلب المستندات الحكومية وحجز الرحلات ومتابعة طلباتك عبر الموقع والتطبيق."
+    }
+  },
+  "forgot-password": {
+    "en": {
+      "title": "Reset Your Password",
+      "description": "Forgot your Inzerv password? Start recovery using the email address linked to your account."
+    },
+    "ar": {
+      "title": "استعادة كلمة المرور",
+      "description": "نسيت كلمة المرور؟ ابدأ استعادة الوصول إلى حساب إنزيرف باستخدام بريدك الإلكتروني المسجّل."
+    }
+  },
+  "set-password": {
+    "en": {
+      "title": "Set a New Password",
+      "description": "Choose and confirm a new password to finish updating access to your Inzerv account."
+    },
+    "ar": {
+      "title": "تعيين كلمة مرور جديدة",
+      "description": "اختر كلمة مرور جديدة وأكّدها لإتمام تحديث بيانات الدخول إلى حسابك في إنزيرف."
+    }
+  },
+  "checkout": {
+    "en": {
+      "title": "Review Your Document Order",
+      "description": "Complete the required details and review delivery options and the total cost of your document request before payment."
+    },
+    "ar": {
+      "title": "مراجعة طلب المستندات",
+      "description": "أكمل البيانات المطلوبة وراجع خيارات التوصيل والتكلفة الإجمالية لطلب مستنداتك قبل الدفع."
+    }
+  },
+  "checkout/result": {
+    "en": {
+      "title": "Order Status",
+      "description": "Check the result of your order and see what to do next or how to contact Inzerv support."
+    },
+    "ar": {
+      "title": "حالة الطلب",
+      "description": "راجع نتيجة تقديم طلبك وتعرّف على الخطوة التالية وكيفية التواصل مع فريق الدعم."
+    }
+  },
+  "payment/return": {
+    "en": {
+      "title": "Payment Status",
+      "description": "Check the outcome of your payment and return to Inzerv to continue with your request."
+    },
+    "ar": {
+      "title": "حالة الدفع",
+      "description": "تحقّق من نتيجة عملية الدفع وعُد إلى إنزيرف لمتابعة طلبك."
+    }
+  },
+  "terms": {
+    "en": {
+      "title": "Terms of Service",
+      "description": "Read the terms for using Inzerv, including account responsibilities, service requests, payments and delivery."
+    },
+    "ar": {
+      "title": "شروط وأحكام الاستخدام",
+      "description": "اطّلع على شروط استخدام إنزيرف ومسؤوليات أصحاب الحسابات وأحكام طلب الخدمات والدفع والتوصيل."
+    }
+  },
+  "privacy-policy": {
+    "en": {
+      "title": "Privacy Policy",
+      "description": "Learn what personal information Inzerv collects, how it is used and how to contact us about your privacy rights."
+    },
+    "ar": {
+      "title": "سياسة الخصوصية",
+      "description": "تعرّف على البيانات الشخصية التي تجمعها إنزيرف وكيفية استخدامها وطرق التواصل معنا بشأن حقوقك في الخصوصية."
+    }
+  },
+  "refund-policy": {
+    "en": {
+      "title": "Cancellation & Refund Policy",
+      "description": "Check when you can cancel a request, which fees are refundable and how to ask Inzerv for a refund."
+    },
+    "ar": {
+      "title": "سياسة الإلغاء واسترداد المبالغ",
+      "description": "اعرف متى يمكنك إلغاء طلبك وما الرسوم القابلة للاسترداد وكيفية تقديم طلب لاسترداد المبلغ من إنزيرف."
+    }
+  }
+}

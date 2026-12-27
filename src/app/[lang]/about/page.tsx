@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
@@ -13,28 +14,7 @@ import { hasLocale } from "@/lib/i18n";
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const t = getDictionary(lang);
-  return {
-    title: t.about.title,
-    description: t.meta.pages.about,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}/about`,
-      languages: {
-        en: "https://inzerv.com/en/about",
-        ar: "https://inzerv.com/ar/about",
-        "ar-EG": "https://inzerv.com/ar/about",
-        "ar-SA": "https://inzerv.com/ar/about",
-        "ar-AE": "https://inzerv.com/ar/about",
-        "ar-KW": "https://inzerv.com/ar/about",
-        "x-default": "https://inzerv.com/en/about",
-      },
-    },
-    openGraph: {
-      title: t.about.title,
-      description: t.meta.pages.about,
-      url: `https://inzerv.com/${lang}/about`,
-    },
-  };
+  return pageMetadata(lang, "about");
 }
 
 const valueIcons = [TagIcon, ClipboardListIcon, GlobeIcon];

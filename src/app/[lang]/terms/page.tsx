@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/LegalPage";
@@ -7,23 +8,7 @@ import { hasLocale } from "@/lib/i18n";
 export async function generateMetadata({ params }: PageProps<"/[lang]/terms">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const t = getDictionary(lang);
-  return {
-    title: t.legal.terms.title,
-    description: t.meta.pages.terms,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}/terms`,
-      languages: {
-        en: "https://inzerv.com/en/terms",
-        ar: "https://inzerv.com/ar/terms",
-        "ar-EG": "https://inzerv.com/ar/terms",
-        "ar-SA": "https://inzerv.com/ar/terms",
-        "ar-AE": "https://inzerv.com/ar/terms",
-        "ar-KW": "https://inzerv.com/ar/terms",
-        "x-default": "https://inzerv.com/en/terms",
-      },
-    },
-  };
+  return pageMetadata(lang, "terms");
 }
 
 export default async function TermsPage({ params }: PageProps<"/[lang]/terms">) {

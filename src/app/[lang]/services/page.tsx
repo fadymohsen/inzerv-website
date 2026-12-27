@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -14,28 +15,7 @@ import { ServiceInquiryForm } from "./ServiceInquiryForm";
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const t = getDictionary(lang);
-  return {
-    title: t.services.metaTitle,
-    description: t.meta.pages.services,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}/services`,
-      languages: {
-        en: "https://inzerv.com/en/services",
-        ar: "https://inzerv.com/ar/services",
-        "ar-EG": "https://inzerv.com/ar/services",
-        "ar-SA": "https://inzerv.com/ar/services",
-        "ar-AE": "https://inzerv.com/ar/services",
-        "ar-KW": "https://inzerv.com/ar/services",
-        "x-default": "https://inzerv.com/en/services",
-      },
-    },
-    openGraph: {
-      title: t.services.metaTitle,
-      description: t.meta.pages.services,
-      url: `https://inzerv.com/${lang}/services`,
-    },
-  };
+  return pageMetadata(lang, "services");
 }
 
 const liveServices = {

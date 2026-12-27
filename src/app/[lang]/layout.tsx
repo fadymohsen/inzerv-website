@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
@@ -33,39 +34,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const t = getDictionary(lang);
-  return {
-    metadataBase: new URL("https://inzerv.com"),
-    title: { default: t.meta.title, template: "%s | Inzerv" },
-    description: t.meta.description,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}`,
-      languages: {
-        en: "https://inzerv.com/en",
-        ar: "https://inzerv.com/ar",
-        "ar-EG": "https://inzerv.com/ar",
-        "ar-SA": "https://inzerv.com/ar",
-        "ar-AE": "https://inzerv.com/ar",
-        "ar-KW": "https://inzerv.com/ar",
-        "x-default": "https://inzerv.com/en",
-      },
-    },
-    openGraph: {
-      type: "website",
-      siteName: "Inzerv",
-      title: t.meta.title,
-      description: t.meta.description,
-      url: `https://inzerv.com/${lang}`,
-      locale: lang === "ar" ? "ar_EG" : "en_US",
-      alternateLocale: lang === "ar" ? ["en_US"] : ["ar_EG"],
-    },
-    twitter: {
-      card: "summary_large_image",
-      site: "@inzervcom",
-      title: t.meta.title,
-      description: t.meta.description,
-    },
-  };
+  return { metadataBase: new URL("https://inzerv.com"), ...pageMetadata(lang, "home") };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {

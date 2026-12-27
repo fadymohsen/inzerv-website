@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/PageHero";
@@ -15,26 +16,7 @@ type Props = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const t = getDictionary(lang);
-  const title = lang === "ar" ? "المستندات الحكومية المصرية" : "Egyptian Government Documents";
-  const description = t.meta.pages.services;
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}/services/government-documents`,
-      languages: {
-        en: "https://inzerv.com/en/services/government-documents",
-        ar: "https://inzerv.com/ar/services/government-documents",
-        "x-default": "https://inzerv.com/en/services/government-documents",
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      url: `https://inzerv.com/${lang}/services/government-documents`,
-    },
-  };
+  return pageMetadata(lang, "services/government-documents");
 }
 
 function labels(s: GovService, lang: "en" | "ar") {

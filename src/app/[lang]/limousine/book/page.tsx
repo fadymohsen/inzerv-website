@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LimousineBookingFlow } from "@/components/limousine/LimousineBookingFlow";
@@ -9,19 +10,7 @@ type Props = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const d = getDictionary(lang).limousine;
-  return {
-    title: d.bookMetaTitle,
-    description: d.bookMetaDesc,
-    alternates: {
-      canonical: `https://inzerv.com/${lang}/limousine/book`,
-      languages: {
-        en: "https://inzerv.com/en/limousine/book",
-        ar: "https://inzerv.com/ar/limousine/book",
-        "x-default": "https://inzerv.com/en/limousine/book",
-      },
-    },
-  };
+  return pageMetadata(lang, "limousine/book");
 }
 
 export default async function LimousineBookPage({ params }: Props) {
