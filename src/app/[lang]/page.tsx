@@ -3,9 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { Faq } from "@/components/Faq";
-import { HeroPhones } from "@/components/HeroPhones";
+import "./home.css";
+import { HomeMotion } from "@/components/HomeMotion";
+import { ServiceStory } from "@/components/ServiceStory";
 import {
   ArrowIcon,
+  ChevronDownIcon,
+  DocumentIcon,
+  CarIcon,
   CheckIcon,
   GlobeIcon,
 } from "@/components/Icons";
@@ -32,16 +37,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   };
 
   return (
-    <>
+    <div className="inzerv-home">
+      <HomeMotion />
       {/* ── Hero ── */}
       <section id="hero" className="relative overflow-hidden bg-navy text-white">
-        <div className="hero-rings pointer-events-none absolute -end-[16rem] top-[48%] w-[62rem] -translate-y-1/2 sm:-end-[10rem] lg:end-[-4rem] lg:w-[68rem]">
-          <Rings className="w-full" />
-        </div>
-
-        <div className="relative mx-auto grid max-w-7xl gap-6 px-5 pt-14 lg:min-h-[47rem] lg:grid-cols-[1.08fr_1fr] lg:px-8 lg:pt-24">
-          <div className="flex flex-col pb-10 lg:justify-center lg:pb-16">
-            <h1 className="text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.2]">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-2 px-5 pt-8 sm:pt-12 lg:grid-cols-[1.08fr_1fr] lg:gap-6 lg:px-8 lg:pt-6">
+          <div className="relative z-10 flex flex-col items-center text-center lg:items-start lg:pb-12 lg:text-start">
+            <h1 className="text-[clamp(2.1rem,10vw,2.6rem)] lg:text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-[1.35] rtl:tracking-normal">
               <HeroWords text={h.hero.title} />
               <br />
               <HeroWords text={h.hero.titleAccent} accent startDelay={titleWords * 80} />
@@ -52,26 +54,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             >
               {h.hero.sub}
             </p>
-            <div className="fade-up mt-10 flex flex-wrap gap-3" style={vars({ "--d": "800ms" })}>
+            <div className="fade-up mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:mt-8" style={vars({ "--d": "800ms" })}>
               <ButtonLink
                 href={`/${lang}/services`}
-                className="min-h-14 flex-1 px-6 text-base sm:flex-none sm:px-8 sm:text-lg"
+                className="min-h-14 px-6 text-base sm:flex-none sm:px-8 sm:text-lg"
               >
                 {h.hero.primary}
                 <ArrowIcon size={22} />
               </ButtonLink>
+              <a href="#how-it-works" className="group flex min-h-11 items-center gap-2 font-medium hover:text-turquoise">
+                {h.hero.secondary}
+                <ChevronDownIcon size={18} className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
+              </a>
             </div>
           </div>
 
-          {/* Hero phone cluster SVG */}
-          <div className="relative -mx-5 flex h-[25rem] items-end justify-center overflow-hidden pb-6 sm:mx-0 sm:h-[36rem] sm:overflow-visible sm:pb-10 lg:h-auto lg:items-center lg:pb-0">
-            <HeroPhones className="w-full max-w-[36rem] lg:max-w-none" />
-          </div>
+          <ServiceStory stages={h.hero.stages} pause={h.hero.pause} play={h.hero.play} />
         </div>
       </section>
 
       {/* ── Service Grid ── */}
-      <section className="bg-white">
+      <section className="layer services-panel bg-white">
         <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
           <div className="mb-8 flex items-center justify-between gap-4">
             <h2 className="reveal text-[clamp(1.5rem,2.8vw,2rem)] font-semibold tracking-[-0.02em] rtl:leading-[1.3]">
@@ -94,8 +97,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               return (
                 <div
                   key={card.type}
-                  className="reveal flex flex-col rounded-2xl border border-navy/10 bg-bg-light p-5 transition-shadow hover:shadow-md"
+                  className="group reveal flex flex-col rounded-2xl border border-navy/10 bg-bg-light p-5 transition-[translate,border-color] duration-300 hover:border-turquoise focus-within:border-turquoise motion-safe:hover:-translate-y-1"
                 >
+                  <span className="mb-5 grid size-11 place-items-center rounded-xl bg-navy text-turquoise transition-colors group-hover:bg-turquoise group-hover:text-navy">
+                    {card.type === "limousine" ? <CarIcon /> : <DocumentIcon />}
+                  </span>
                   <h3 className="text-base font-semibold text-navy">{card.name}</h3>
                   <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-muted">{card.desc}</p>
                   <Link
@@ -146,7 +152,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                   </div>
 
                   {/* Visual */}
-                  <div className={`flex items-center justify-center ${reverse ? "lg:order-1" : ""}`}>
+                  <div className={`benefit-art flex items-center justify-center ${reverse ? "lg:order-1" : ""}`}>
                     {i === 0 && (
                       <div className="w-full max-w-sm rounded-2xl border border-navy/10 bg-white p-7 shadow-sm">
                         <div className="flex flex-col gap-5">
@@ -223,7 +229,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ── How It Works ── */}
-      <section className="layer bg-white">
+      <section id="how-it-works" style={{ scrollMarginTop: "6rem" }} className="layer bg-white">
         <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-32">
           <div className="reveal text-center">
             <p className="text-sm font-semibold uppercase tracking-widest text-turquoise">
@@ -306,7 +312,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           </div>
           {/* Logo — right in EN (col 2 LTR), left in AR (col 2 RTL) */}
           <div className="flex items-center justify-center">
-            <div className="relative flex h-52 w-52 items-center justify-center sm:h-64 sm:w-64">
+            <div className="brand-orbit relative flex h-52 w-52 items-center justify-center sm:h-64 sm:w-64">
               <div className="absolute inset-0 rounded-full border border-white/10" />
               <div className="absolute inset-6 rounded-full border border-white/10" />
               <div className="absolute inset-12 rounded-full border border-white/10" />
@@ -341,7 +347,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               {h.myOrders.mockOrders.map((order) => (
                 <div
                   key={order.name}
-                  className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 last:border-b-0"
+                  className="order-line flex items-center justify-between gap-3 border-b border-line px-5 py-4 last:border-b-0"
                 >
                   <span className="text-sm font-medium text-navy">{order.name}</span>
                   <div className="flex shrink-0 items-center gap-3">
@@ -452,6 +458,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           }),
         }}
       />
-    </>
+    </div>
   );
 }
