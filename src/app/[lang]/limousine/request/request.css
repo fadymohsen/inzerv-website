@@ -684,3 +684,20 @@
   outline: none;
   padding: 0 0.25rem;
 }
+
+.rq-page .rq-field-error {
+  display: block;
+  color: #b42318;
+  font-size: .85rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.rq-page .rq-part :is(input,button):is([aria-invalid="true"],[data-invalid="true"]):not([id$="-country"]) {
+  border-color: #c33429;
+  background-color: #fff7f6;
+  box-shadow: 0 0 0 1px #c33429;
+}
+.rq-page .rq-part [aria-invalid="true"]:focus-visible {
+  outline: 2px solid #b42318;
+  outline-offset: 3px;
+}

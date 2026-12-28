@@ -213,6 +213,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
             setState("open");
           }}
           aria-expanded={isOpen}
+          aria-controls={isOpen ? "mobile-navigation" : undefined}
           aria-haspopup="dialog"
           aria-label={t.openMenu}
           className="menu-trigger inline-flex size-11 items-center justify-center rounded-xl text-white lg:hidden"
@@ -224,6 +225,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
       {isOpen && (
         <dialog
           ref={overlay}
+          id="mobile-navigation"
           aria-label={t.primary}
           data-state={state}
           className="mobile-menu"
@@ -245,17 +247,20 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
             <nav aria-label={t.primary} className="menu-links">
               <Link href={`/${locale}/services`} onClick={close} className="menu-services"
                 aria-current={pathname === `/${locale}/services` ? "page" : undefined}>
-                {t.services}<ArrowIcon size={20} />
+                {t.services}
+                <span>{ar ? "عرض الكل" : "View all"}<ArrowIcon size={16} /></span>
               </Link>
               <div className="menu-shortcuts">
                 {shortcuts.map(({ href, label, Icon }) => (
                   <Link key={href} href={href} onClick={close}
-                    aria-current={pathname === href ? "page" : undefined}>
-                    <Icon size={28} />
+                    aria-current={pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined}>
+                    <span className="menu-service-icon"><Icon size={23} /></span>
                     <span>{label}</span>
+                    <ChevronRightIcon size={17} className="ms-auto" />
                   </Link>
                 ))}
               </div>
+              <div className="menu-pages">
               {menuLinks.map(({ href, label, Icon }, i) => (
                 <Link key={href} href={href} onClick={close} className="menu-row"
                   style={vars(65 + i * 35)} aria-current={pathname === href ? "page" : undefined}>
@@ -264,6 +269,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
                   <ChevronRightIcon size={18} className="ms-auto" />
                 </Link>
               ))}
+              </div>
             </nav>
             <div className="menu-actions">
               {status === "authenticated" && user ? (

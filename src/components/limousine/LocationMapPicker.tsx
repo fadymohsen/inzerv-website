@@ -11,6 +11,7 @@ import type { Locale } from "@/lib/i18n";
 import type { LimousineAirport } from "@/lib/types";
 
 type Props = {
+  fieldError?: (id: string) => string | undefined;
   details?: Details;
   id: string;
   label: string;
@@ -64,6 +65,7 @@ function worldToLatLng(x: number, y: number, zoom: number) {
 
 export function LocationMapPicker({
   id,
+  fieldError,
   details,
   label,
   placeholder,
@@ -109,7 +111,7 @@ export function LocationMapPicker({
       </div>
 
       {details ? (
-        <AddressFields id={id} value={details} locale={locale} onChange={next => {
+        <AddressFields fieldError={fieldError} id={id} value={details} locale={locale} onChange={next => {
           const changedArea = (details.governorate && details.governorate !== next.governorate) ||
             (details.city && details.city !== next.city);
           onChange({ details: next, address: addressLine(next, locale), airportId: null,

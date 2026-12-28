@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import type { Dict } from "@/dictionaries/en";
 import { models, notice, type Config, type Car, type Label } from "@/lib/ride";
 import { Select } from "@/components/Select";
@@ -152,6 +152,13 @@ export default function RideRequest({
   const counts = !!form.bags && passengers > 0 && passengers <= 20 && bags >= 0 && bags <= 30;
   const expired = !!day && !!time && departure < min;
   const invalidReturn = round && !!returnDay && !!returnTime && back <= departure;
+  const earliestDay = min.slice(0, 10);
+  const tripErrors = {
+    day: day && day < earliestDay ? t("اختر تاريخًا متاحًا.", "Choose an available date.") : "",
+    time: expired && day === earliestDay ? t("اختر موعد استلام لاحقًا.", "Choose a later pickup time.") : "",
+    returnDay: round && returnDay && returnDay < day ? t("اختر تاريخًا لا يسبق الذهاب.", "Choose the departure date or a later date.") : "",
+    returnTime: invalidReturn && day === returnDay ? t("اختر وقتًا بعد الاستلام.", "Choose a time after pickup.") : "",
+  };
   const complete = start && end && counts && day && time && !expired &&
     (!round || (returnDay && returnTime && !invalidReturn));
   const key =
@@ -210,14 +217,43 @@ export default function RideRequest({
     setError("");
     top.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
-  const [checkedNames, setCheckedNames] = useState({ name: false, guestName: false });
+  const [showErrors, setShowErrors] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const errors: Record<string, string> = {};
+  const nameHint = t(
+    "أدخل اسمين على الأقل باستخدام الحروف والمسافات فقط.",
+    "Enter at least two names using only letters and spaces.",
+  );
+  if (step === 0 && !passengers) errors.passengers = t("اختر راكبًا واحدًا على الأقل.", "Select at least one passenger.");
+  const checkContact = (guest: boolean) => {
+    const name = guest ? "guestName" : "name";
+    const phone = guest ? "guestPhone" : "phone";
+    const code = guest ? guestCode : country;
+    if (!validName(form[name])) errors[name] = nameHint;
+    if (!isPhoneLengthValid(form[phone], code) || !toE164(form[phone], code)) {
+      errors[phone] = code === "EG"
+        ? t("أدخل رقم موبايل مصريًا من ١١ رقمًا يبدأ بصفر.", "Enter 11 digits starting with 0 for Egypt.")
+        : t("أدخل رقم موبايل صحيحًا للدولة المختارة.", "Enter a valid mobile number for the selected country.");
+    }
+  };
+  checkContact(false);
+  if (other) checkContact(true);
+  for (const [id, { details }] of Object.entries({ pickup, dropoff })) {
+    if (!details.street.trim()) errors[id] = t("أدخل اسم الشارع أو معلمًا قريبًا.", "Enter a street name or landmark.");
+    if (!details.governorate) errors[id + "-governorate"] = t("اختر المحافظة.", "Select a governorate.");
+    else if (!details.city) errors[id + "-city"] = t("اختر المدينة.", "Select a city.");
+  }
+  if (airport) {
+    if (!form.flight.trim()) errors.flight = t("أدخل رقم الرحلة.", "Enter the flight number.");
+    if (!form.airline.trim()) errors.airline = t("أدخل اسم شركة الطيران.", "Enter the airline name.");
+    if (!form.arrival) errors.arrival = t("أدخل تاريخ ووقت الوصول.", "Enter the arrival date and time.");
+  }
+  const visibleError = (id: string) => showErrors || touched[id] ? errors[id] : undefined;
+  const feedback = (id: string) => visibleError(id) && (
+    <span id={id + "-error"} className="rq-field-error">{errors[id]}</span>
+  );
   const nameField = (key: "name" | "guestName", label: string) => {
-    const invalid = checkedNames[key] && !validName(form[key]);
-    const check = () => setCheckedNames(prev => ({ ...prev, [key]: true }));
-    const message = t(
-      "أدخل اسمين على الأقل باستخدام الحروف والمسافات فقط.",
-      "Enter at least two names using only letters and spaces.",
-    );
+    const invalid = !!visibleError(key);
     return (
       <label className="rq-field">
         <span>{label}<Required /></span>
@@ -231,15 +267,10 @@ export default function RideRequest({
           pattern={namePattern}
           aria-invalid={invalid}
           aria-describedby={key + "-hint"}
-          onChange={e => {
-            e.currentTarget.setCustomValidity(validName(e.target.value) ? "" : message);
-            update(key, e.target.value);
-          }}
-          onInvalid={check}
-          onBlur={check}
+          onChange={e => update(key, e.target.value)}
         />
-        <span id={key + "-hint"} className={invalid ? "text-sm text-error" : "rq-hint"}>
-          {message}
+        <span id={key + "-hint"} className={invalid ? "rq-field-error" : "rq-hint"}>
+          {nameHint}
         </span>
       </label>
     );
@@ -261,10 +292,13 @@ export default function RideRequest({
         className="rq-input"
         type={type}
         name={k}
+        aria-invalid={!!visibleError(k)}
+        aria-describedby={visibleError(k) ? k + "-error" : undefined}
         min={minimum}
         value={form[k]}
         onChange={(e) => update(k, digits(e.target.value))}
       />
+      {feedback(k)}
     </label>
   );
   const location = (k: "from" | "to", label: string) => (
@@ -304,6 +338,8 @@ export default function RideRequest({
         <input
           id={`rq-${k}`}
           className="rq-stepper-val"
+          aria-invalid={!!visibleError(k)}
+          aria-describedby={visibleError(k) ? k + "-error" : undefined}
           dir="ltr"
           required
           inputMode="numeric"
@@ -329,6 +365,7 @@ export default function RideRequest({
           aria-label={t("زيادة ", "Increase ") + label}
         >+</button>
       </div>
+      {feedback(k)}
     </div>
   );
   const phone = (guest: boolean) => {
@@ -349,8 +386,10 @@ export default function RideRequest({
           onCountryChange={guest ? setGuestCode : setCountry}
           value={form[k]}
           onChange={(v) => update(k, digits(v))}
-          invalid={false}
+          invalid={!!visibleError(k)}
+          describedBy={visibleError(k) ? k + "-error" : undefined}
         />
+        {feedback(k)}
       </div>
     );
   };
@@ -369,6 +408,7 @@ export default function RideRequest({
           "Street, building or landmark",
         )}
         {...value}
+        fieldError={visibleError}
         airports={[]}
         airportId={null}
         locale={lang}
@@ -432,31 +472,17 @@ export default function RideRequest({
       move(1);
       return;
     }
-    if ([pickup, dropoff].some(({ details }) =>
-      !details.street.trim() || !details.governorate || !details.city)) {
-      move(1);
-      setError(t("أكمل اسم الشارع والمحافظة والمدينة لكل عنوان.", "Enter the street, governorate and city for both addresses."));
-      return;
-    }
-    if (
-      !validName(data.name) ||
-      !data.pickup ||
-      !data.dropoff ||
-      !isPhoneLengthValid(form.phone, country) ||
-      !data.phone ||
-      (other &&
-        (!validName(data.guestName ?? "") ||
-          !isPhoneLengthValid(form.guestPhone, guestCode) ||
-          !data.guestPhone)) ||
-      (airport && (!data.flight || !data.airline || !data.arrival))
-    ) {
-      move(1);
-      setError(
-        t(
-          "تأكد من صحة الأسماء وأرقام الهاتف والعناوين وبيانات الطيران.",
-          "Check names, phone numbers, addresses and flight details.",
-        ),
-      );
+    if (Object.keys(errors).length) {
+      setShowErrors(true);
+      setError("");
+      setStep(1);
+      requestAnimationFrame(() => {
+        const first = top.current?.querySelector<HTMLElement>(
+          '.rq-details [aria-invalid="true"]:not([id$="-country"])',
+        );
+        first?.focus({ preventScroll: true });
+        first?.scrollIntoView({ block: "center" });
+      });
       return;
     }
     if (step === 1) {
@@ -575,6 +601,18 @@ export default function RideRequest({
             </div>
           ) : (
             <form
+              noValidate
+              onBlur={event => {
+                const field = event.target;
+                if (!(field instanceof HTMLInputElement)) return;
+                if (field.id === "rq-passengers") {
+                  setTouched(prev => ({ ...prev, passengers: true }));
+                  return;
+                }
+                if (step !== 1) return;
+                const key = field.name || field.id;
+                if (key) setTouched(prev => ({ ...prev, [key]: true }));
+              }}
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit();
@@ -623,14 +661,14 @@ export default function RideRequest({
                         <div className="rq-pair">
                           <DateField today={timeInEgypt(now).slice(0, 10)}
                             label={t("تاريخ الذهاب", "Departure date")}
-                            value={form.day}
+                            error={tripErrors.day} value={form.day}
                             min={min.slice(0, 10)}
                             onChange={(v) => update("day", v)}
                             lang={lang}
                           />
                           <TimeField
                             label={t("وقت الاستلام", "Pickup time")}
-                            value={form.time}
+                            error={tripErrors.time} value={form.time}
                             min={day === min.slice(0, 10) ? min.slice(11) : undefined}
                             onChange={(v) => update("time", v)}
                             lang={lang}
@@ -640,14 +678,14 @@ export default function RideRequest({
                           <div className="rq-pair">
                             <DateField today={timeInEgypt(now).slice(0, 10)}
                               label={t("تاريخ العودة", "Return date")}
-                              value={form.returnDay}
+                              error={tripErrors.returnDay} value={form.returnDay}
                               min={day || min.slice(0, 10)}
                               onChange={(v) => update("returnDay", v)}
                               lang={lang}
                             />
                             <TimeField
                               label={t("وقت العودة", "Return time")}
-                              value={form.returnTime}
+                              error={tripErrors.returnTime} value={form.returnTime}
                               min={returnDay === day && time ? nextMinute(time) : undefined}
                               onChange={(v) => update("returnTime", v)}
                               lang={lang}
@@ -662,8 +700,6 @@ export default function RideRequest({
                           {config?.leadMinutes ?? 60}{" "}
                           {t("دقيقة", "minutes ahead")}
                         </p>
-                        {expired && <p role="alert">{t("اختر موعد استلام لاحقًا", "Choose a later pickup time")}</p>}
-                        {invalidReturn && <p role="alert">{t("يجب أن تكون العودة بعد الذهاب", "Return must be after pickup")}</p>}
                       </div>
                     </div>
 
@@ -676,7 +712,7 @@ export default function RideRequest({
                           {stepper("passengers", t("عدد الركاب", "Passengers"), 0, 20)}
                           {stepper("bags", t("عدد الحقائب", "Bags"), 0, 30)}
                         </div>
-                        {passengers === 0 && <p className="rq-hint">{t("اختر راكبًا واحدًا على الأقل", "Select at least one passenger")}</p>}
+                        {passengers === 0 && !visibleError("passengers") && <p className="rq-hint">{t("اختر راكبًا واحدًا على الأقل", "Select at least one passenger")}</p>}
                       </div>
                     </div>
 
@@ -1060,11 +1096,12 @@ function nextMinute(time: string) {
 }
 
 function DateField({
-  label, value, min: minProp, today, onChange, lang,
+  label, value, error, min: minProp, today, onChange, lang,
 }: {
-  today: string; label: string; value: string; min?: string;
+  today: string; label: string; value: string; error?: string; min?: string;
   onChange: (v: string) => void; lang: "ar" | "en";
 }) {
+  const errorId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const sel = value ? new Date(value + "T12:00") : null;
   const minD = minProp ? new Date(minProp + "T12:00") : null;
@@ -1100,7 +1137,7 @@ function DateField({
   return (
     <div className="rq-field">
       <span>{label}<Required /></span>
-      <button type="button" className="rq-input rq-date-trigger" onClick={toggleOpen} aria-haspopup="dialog" aria-label={label + " " + display}>
+      <button type="button" data-invalid={!!error} aria-describedby={error ? errorId : undefined} className="rq-input rq-date-trigger" onClick={toggleOpen} aria-haspopup="dialog" aria-label={label + " " + display}>
         <span style={{ flex: 1, textAlign: "start" }}>
           {display || <span style={{ color: "#526879", fontWeight: 400 }}>{ar ? "اختر التاريخ" : "Choose date"}</span>}
         </span>
@@ -1108,6 +1145,7 @@ function DateField({
           <rect x="3" y="4" width="18" height="18" rx="2.5" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
         </svg>
       </button>
+      {error && <span id={errorId} className="rq-field-error" role="status">{error}</span>}
       <dialog ref={ref} className="rq-cal-pop" aria-label={label} dir={ar ? "rtl" : "ltr"}
         onClick={e => { if (e.target === e.currentTarget) ref.current?.close(); }}>
         <div className="rq-picker-body">
@@ -1145,11 +1183,12 @@ function DateField({
 }
 
 function TimeField({
-  label, value, min: minTime, onChange, lang,
+  label, value, error, min: minTime, onChange, lang,
 }: {
-  label: string; value: string; min?: string;
+  label: string; value: string; error?: string; min?: string;
   onChange: (v: string) => void; lang: "ar" | "en";
 }) {
+  const errorId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState("12:00");
   const ar = lang === "ar";
@@ -1185,7 +1224,7 @@ function TimeField({
   return (
     <div className="rq-field">
       <span>{label}<Required /></span>
-      <button type="button" className="rq-input rq-time-trigger" onClick={openPicker}
+      <button type="button" data-invalid={!!error} aria-describedby={error ? errorId : undefined} className="rq-input rq-time-trigger" onClick={openPicker}
         aria-haspopup="dialog" aria-label={label + " " + display}>
         <span style={{ flex: 1, textAlign: "start" }}>
           {display ? <bdi dir="ltr">{display}</bdi> : <span style={{color: "#526879"}}>{ar ? "اختر الوقت" : "Choose time"}</span>}
@@ -1194,6 +1233,7 @@ function TimeField({
           <circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 12" />
         </svg>
       </button>
+      {error && <span id={errorId} className="rq-field-error" role="status">{error}</span>}
       <dialog ref={ref} className="rq-time-pop" aria-label={label}
         onClick={e => { if (e.target === e.currentTarget) ref.current?.close(); }}>
         <div className="rq-picker-body">

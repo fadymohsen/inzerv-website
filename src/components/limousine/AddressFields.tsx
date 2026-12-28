@@ -27,9 +27,11 @@ export function addressLine(d: Details, lang: Locale) {
     .filter(Boolean).join(lang === "ar" ? "، " : ", ");
 }
 
-export function AddressFields({ id, value, locale, onChange }: {
+export function AddressFields({ id, value, locale, onChange, fieldError }: {
+  fieldError?: (id: string) => string | undefined;
   id: string; value: Details; locale: Locale; onChange: (value: Details) => void;
 }) {
+  const streetError = fieldError?.(id);
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const cities = getCities("EG", value.governorate);
@@ -37,32 +39,38 @@ export function AddressFields({ id, value, locale, onChange }: {
   return (
     <div dir={dir} className="ride-address grid min-w-0 grid-cols-2 gap-3 text-sm font-medium text-navy">
       {(["street", "building"] as const).map(k => (
-        <label key={k} className="grid min-w-0 gap-1.5">
+        <label key={k} className="grid min-w-0 content-start gap-1.5">
           <span>{k === "street" ? (ar ? "اسم الشارع" : "Street name") : (ar ? "رقم المبنى" : "Building number")}
             {k === "street" && <span className="text-error"> *</span>}
           </span>
           <input id={k === "street" ? id : id+"-building"} className={input} dir={dir}
+            aria-invalid={k === "street" && !!streetError}
+            aria-describedby={k === "street" && streetError ? id + "-error" : undefined}
             maxLength={k === "street" ? 250 : 32} required={k === "street"}
             placeholder={k === "street" ? (ar ? "اسم الشارع أو معلم" : "Street or landmark") : (ar ? "مثال: ١٢ أ" : "e.g. 12A")}
             value={value[k]} onChange={e => onChange({ ...value, [k]: e.target.value })} />
+          {k === "street" && streetError && <span className="rq-field-error" id={id + "-error"}>{streetError}</span>}
         </label>
       ))}
       {(["governorate", "city"] as const).map(k => {
+        const error = fieldError?.(id + "-" + k);
         const gov = k === "governorate";
         const label = gov ? (ar ? "المحافظة" : "Governorate") : (ar ? "المدينة" : "City");
         return (
-          <div className="grid min-w-0 gap-1.5" key={k}>
+          <div className="grid min-w-0 content-start gap-1.5" key={k}>
             <label htmlFor={id+"-"+k}>{label}<span className="text-error"> *</span></label>
             {!gov && !value.governorate ?
               <button id={id+"-"+k} type="button" disabled className={input+" opacity-65"}>
                 {ar ? "اختر المحافظة أولًا" : "Select governorate first"}
               </button> :
               <Select id={id+"-"+k} required searchable fitViewport
+                aria-invalid={!!error} aria-describedby={error ? id + "-" + k + "-error" : undefined}
                 placeholder={gov ? (ar ? "اختر المحافظة" : "Select governorate") : (ar ? "اختر المدينة" : "Select city")}
                 searchPlaceholder={ar ? "ابحث بالاسم" : "Search by name"}
                 options={(gov ? regions : cities).map(r => ({ label: r[locale], value: r.en }))}
                 value={value[k]} onChange={v => onChange({ ...value, [k]: v,
                   city: gov ? (v === value.governorate ? value.city : "") : v })} />}
+            {error && <span className="rq-field-error" id={id + "-" + k + "-error"}>{error}</span>}
           </div>
         );
       })}
