@@ -19,5 +19,4 @@
 .rq-review-group:has(.ride-address) > .rq-review-heading { border-radius: 1rem 1rem 0 0; }
 @media (max-width: 540px) {
   .ride-address > div { grid-column: 1 / -1; }
-  .location-dialog:has(.ride-address) { max-height: 98dvh; }
 }

@@ -24,3 +24,82 @@
 .location-dialog gmp-place-autocomplete::part(prediction-item-selected) {
   background: #dcf7f5;
 }
+
+.location-dialog {
+  --room: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: var(--room);
+}
+.location-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.location-dialog > header {
+  flex: none;
+  padding-block: 7px;
+}
+.location-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  min-height: 0;
+}
+.location-body > * { flex: none; }
+.location-body .location-map {
+  flex: 0 1 clamp(145px, 25dvh, 224px);
+  min-height: 104px;
+}
+.location-tools [role="status"] {
+  min-width: 0;
+  text-align: end;
+  line-height: 1.35;
+}
+.location-tools button { flex: none; }
+.location-dialog .ride-address { gap: 8px 12px; }
+.location-dialog .ride-address > div { grid-column: auto; }
+.location-dialog .ride-address > * { gap: 3px; }
+.location-dialog .ride-address :is(input, button) { min-height: 44px; }
+.location-dialog .ride-address [role="combobox"] + div {
+  width: max(100%, min(15rem, 80vw));
+  max-width: none;
+}
+.location-dialog .ride-address > div:last-child [role="combobox"] + div {
+  inset-inline: auto 0;
+}
+@media (max-width: 540px), (max-height: 700px) {
+  .location-body { gap: 7px; padding: 10px; }
+  .location-dialog > header { padding: 4px 12px; }
+  .location-dialog > header h3 { font-size: 1rem; }
+  .location-dialog .ride-address { gap: 6px 8px; font-size: .8125rem; }
+  .location-dialog .ride-address :is(input,button) { padding-inline: 8px; }
+  .location-dialog .ride-address button { font-size: .8125rem; line-height: 1.25; }
+  .location-tools button { padding-inline: 9px; font-size: .8125rem; }
+  .location-dialog legend { margin-bottom: 4px; }
+  .location-actions { gap: 6px; }
+  .location-actions button { font-size: .875rem; padding-inline: 8px; }
+}
+@media (max-height: 610px) {
+  .location-dialog legend { position: absolute; clip-path: inset(50%); }
+  .location-dialog .ride-address :is(input,button) { min-height: 38px; }
+  .location-tools button, .location-actions button { min-height: 40px; }
+  .location-body { gap: 5px; padding: 7px; }
+}
+@media (min-width: 620px) and (max-height: 530px) {
+  .location-dialog { width: min(96vw, 54rem); }
+  .location-body {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    grid-template-rows: auto auto auto auto;
+    gap: 6px 12px;
+  }
+  .location-tools { grid-area: 1 / 2; }
+  .location-body .location-map { grid-area: 2 / 1 / 5 / 2; }
+  .location-body > :is(fieldset,label,[role="alert"],.location-actions) { grid-column: 2; }
+}
+/* Keep the search field inside the dialog when a list opens above its button. */
+.location-dialog .ride-address [role="listbox"] {
+  max-height: min(30dvh, 15rem) !important;
+}
+@media (min-width: 620px) and (max-height: 530px) {
+  .location-dialog .ride-address [role="listbox"] { max-height: 22dvh !important; }
+}

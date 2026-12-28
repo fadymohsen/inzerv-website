@@ -180,7 +180,7 @@ export function GoogleLocationDialog({ apiKey, initial, locale, t, onConfirm, on
   return (
     <dialog ref={dialog} onCancel={onClose} aria-label={t.mapModalTitle}
       dir={ar ? "rtl" : "ltr"}
-      className="location-dialog m-auto max-h-[96dvh] w-[min(42rem,96vw)] overscroll-contain rounded-2xl bg-white text-navy shadow-2xl backdrop:bg-navy/60">
+      className="location-dialog m-auto w-[min(42rem,96vw)] overscroll-contain rounded-2xl bg-white text-navy shadow-2xl backdrop:bg-navy/60">
       <header className="flex items-center gap-3 bg-navy px-4 py-3 text-white sm:px-5">
         <span className="text-turquoise"><MapPinIcon size={23} /></span>
         <h3 className="flex-1 text-lg font-semibold">{t.mapModalTitle}</h3>
@@ -188,9 +188,9 @@ export function GoogleLocationDialog({ apiKey, initial, locale, t, onConfirm, on
           <CloseIcon size={18} />
         </button>
       </header>
-      <div className="grid min-w-0 grid-cols-1 gap-3 p-3 sm:p-5">
+      <div className="location-body min-w-0">
         <div ref={search} className="min-h-12 min-w-0" />
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="location-tools flex items-center justify-between gap-2">
           <button type="button" onClick={() => locate.current()} disabled={status === "loading" || status === "busy"}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#dcf7f5] px-3 text-sm font-semibold hover:bg-[#c4efed] disabled:opacity-60">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -207,7 +207,7 @@ export function GoogleLocationDialog({ apiKey, initial, locale, t, onConfirm, on
           </p>
         </div>
         {locationError && <p role="alert" className="text-sm text-error">{locationError}</p>}
-        <div ref={canvas} className="h-[clamp(12rem,37dvh,23rem)] rounded-xl bg-bg-light" />
+        <div ref={canvas} className="location-map rounded-xl bg-bg-light" />
         {details ? (
           <fieldset disabled={status !== "ready"} className="min-w-0">
             <legend className="mb-2 text-sm font-semibold">{ar ? "العنوان بالتفصيل" : "Address details"}</legend>
@@ -221,7 +221,7 @@ export function GoogleLocationDialog({ apiKey, initial, locale, t, onConfirm, on
             dir={ar ? "rtl" : "ltr"} disabled={status !== "ready"} value={address} onChange={e => setAddress(e.target.value)} />
         </label>
         )}
-        <div className="flex items-center gap-3">
+        <div className="location-actions flex items-center gap-3">
           <button type="button" className={buttonClass("primary", "flex-1 disabled:opacity-50")}
             disabled={!point || status !== "ready" || (details ? !details.street.trim() || !details.governorate || !details.city : !address.trim())}
             onClick={() => point && onConfirm({ ...point, address: details ? addressLine(details, locale) : address.trim(), airportId, details })}>
