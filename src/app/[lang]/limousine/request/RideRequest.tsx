@@ -1010,9 +1010,9 @@ function DateField({
   const pad = (n: number) => String(n).padStart(2, "0");
   const sel = value ? new Date(value + "T12:00") : null;
   const minD = minProp ? new Date(minProp + "T12:00") : null;
-  const todayD = new Date(); todayD.setHours(12, 0, 0, 0);
-  const [vy, setVy] = useState(sel?.getFullYear() ?? todayD.getFullYear());
-  const [vm, setVm] = useState(sel?.getMonth() ?? todayD.getMonth());
+  const [todayD] = useState<Date>(() => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; });
+  const [vy, setVy] = useState(() => sel?.getFullYear() ?? new Date().getFullYear());
+  const [vm, setVm] = useState(() => sel?.getMonth() ?? new Date().getMonth());
   const months = lang === "ar"
     ? ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
     : ["January","February","March","April","May","June","July","August","September","October","November","December"];
