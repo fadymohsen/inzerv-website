@@ -26,6 +26,11 @@ const timeInEgypt = (ms: number) =>
   })
     .format(ms)
     .replace(" ", "T");
+const normalizeName = (value: string) => value.trim().replace(/ +/g, " ");
+const namePattern = String.raw` *\p{L}[\p{L}\p{M}]*(?: +\p{L}[\p{L}\p{M}]*)+ *`;
+const nameRegex = new RegExp("^" + namePattern + "$", "u");
+const validName = (value: string) => nameRegex.test(value);
+
 const initial = {
   from: "",
   to: "",
@@ -203,6 +208,40 @@ export default function RideRequest({
     setError("");
     top.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
+  const [checkedNames, setCheckedNames] = useState({ name: false, guestName: false });
+  const nameField = (key: "name" | "guestName", label: string) => {
+    const invalid = checkedNames[key] && !validName(form[key]);
+    const check = () => setCheckedNames(prev => ({ ...prev, [key]: true }));
+    const message = t(
+      "أدخل اسمين على الأقل باستخدام الحروف والمسافات فقط.",
+      "Enter at least two names using only letters and spaces.",
+    );
+    return (
+      <label className="rq-field">
+        <span>{label}<Required /></span>
+        <input
+          className="rq-input"
+          name={key}
+          dir="auto"
+          required
+          maxLength={120}
+          value={form[key]}
+          pattern={namePattern}
+          aria-invalid={invalid}
+          aria-describedby={key + "-hint"}
+          onChange={e => {
+            e.currentTarget.setCustomValidity(validName(e.target.value) ? "" : message);
+            update(key, e.target.value);
+          }}
+          onInvalid={check}
+          onBlur={check}
+        />
+        <span id={key + "-hint"} className={invalid ? "text-sm text-error" : "rq-hint"}>
+          {message}
+        </span>
+      </label>
+    );
+  };
   const field = (
     k: keyof typeof form,
     label: string,
@@ -348,7 +387,7 @@ export default function RideRequest({
     car: car?.id,
     total: quote?.total,
     revision: quote?.revision,
-    name: form.name.trim(),
+    name: normalizeName(form.name),
     phone: toE164(form.phone, country),
     pickup: pickup.address.trim(),
     dropoff: dropoff.address.trim(),
@@ -357,7 +396,7 @@ export default function RideRequest({
     notes: form.notes.trim() || undefined,
     ...(other
       ? {
-          guestName: form.guestName.trim(),
+          guestName: normalizeName(form.guestName),
           guestPhone: toE164(form.guestPhone, guestCode),
         }
       : {}),
@@ -391,13 +430,13 @@ export default function RideRequest({
       return;
     }
     if (
-      !data.name ||
+      !validName(data.name) ||
       !data.pickup ||
       !data.dropoff ||
       !isPhoneLengthValid(form.phone, country) ||
       !data.phone ||
       (other &&
-        (!data.guestName ||
+        (!validName(data.guestName ?? "") ||
           !isPhoneLengthValid(form.guestPhone, guestCode) ||
           !data.guestPhone)) ||
       (airport && (!data.flight || !data.airline || !data.arrival))
@@ -727,7 +766,7 @@ export default function RideRequest({
                         {t("بيانات التواصل", "Contact details")}
                       </div>
                       <div className="rq-details-body">
-                        {field("name", t("الاسم بالكامل", "Full name"))}
+                        {nameField("name", t("الاسم بالكامل", "Full name"))}
                         {phone(false)}
                         <label className="rq-check rq-check--inline">
                           <input
@@ -739,7 +778,7 @@ export default function RideRequest({
                         </label>
                         {other && (
                           <>
-                            {field("guestName", t("اسم المسافر", "Passenger name"))}
+                            {nameField("guestName", t("اسم المسافر", "Passenger name"))}
                             {phone(true)}
                           </>
                         )}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { GoogleLocationDialog } from "./GoogleLocationDialog";
 import { buttonClass } from "@/components/Button";
 import { CloseIcon, MapPinIcon, Spinner } from "@/components/Icons";
 import type { Dict } from "@/dictionaries/en";
@@ -73,6 +75,9 @@ export function LocationMapPicker({
 }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
 
+  const [fallback, setFallback] = useState(false);
+  const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
+
   function selectAirport(a: LimousineAirport) {
     const displayName = locale === "ar" ? a.nameAr : a.nameEn;
     onChange({
@@ -92,7 +97,7 @@ export function LocationMapPicker({
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-turquoise transition-[transform,background-color] duration-150 ease-out hover:bg-turquoise/10 active:scale-[0.97]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 bg-turquoise/10 text-xs font-semibold text-navy transition-[transform,background-color] duration-150 ease-out hover:bg-turquoise/10 active:scale-[0.97]"
         >
           <MapPinIcon size={14} />
           {t.pickOnMap}
@@ -107,8 +112,8 @@ export function LocationMapPicker({
           onChange={(e) =>
             onChange({
               address: e.target.value,
-              lat: airportId ? null : lat,
-              lng: airportId ? null : lng,
+              lat: airportId || !e.target.value.trim() ? null : lat,
+              lng: airportId || !e.target.value.trim() ? null : lng,
               airportId: null,
             })
           }
@@ -152,7 +157,21 @@ export function LocationMapPicker({
 
       {error && <p className="text-xs font-medium text-error">{error}</p>}
 
-      {modalOpen && (
+      {modalOpen && createPortal(
+        key && !fallback ? (
+          <GoogleLocationDialog
+            apiKey={key}
+            initial={{ lat, lng, address, airportId }}
+            locale={locale}
+            t={t}
+            onFallback={() => setFallback(true)}
+            onClose={() => setModalOpen(false)}
+            onConfirm={picked => {
+              onChange(picked);
+              setModalOpen(false);
+            }}
+          />
+        ) : (
         <MapPinModal
           initialLat={lat ?? 30.0444}
           initialLng={lng ?? 31.2357}
@@ -166,6 +185,7 @@ export function LocationMapPicker({
             setModalOpen(false);
           }}
         />
+        ), document.body
       )}
     </div>
   );
@@ -235,6 +255,7 @@ function MapPinModal({
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
+    e.stopPropagation();
     if (!query.trim()) return;
     setSearching(true);
     try {
