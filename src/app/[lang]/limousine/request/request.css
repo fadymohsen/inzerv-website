@@ -484,17 +484,31 @@
 .rq-time-trigger svg { flex-shrink: 0; color: #0a7d84; opacity: 0.75; }
 .rq-cal-pop,
 .rq-time-pop {
-  position: absolute;
-  inset-inline-start: 0;
-  top: calc(100% + 6px);
-  z-index: 60;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: 90dvh;
   background: white;
-  border: 1px solid #c5d9e1;
-  border-radius: 1.15rem;
-  box-shadow: 0 14px 40px #07254520;
-  padding: 1rem;
-  min-width: 17rem;
+  color: #062544;
+  border-radius: 1rem;
+  box-shadow: 0 16px 56px #031a3033;
+  padding: 0;
+  border: none;
 }
+.rq-picker-body { padding: 1rem; }
+.rq-cal-pop::backdrop, .rq-time-pop::backdrop { background: #031a3066; }
+.rq-picker-body button:focus-visible { outline: 2px solid #067779; outline-offset: -2px; }
+.rq-picker-body button:disabled { opacity: .55; cursor: default; }
+.rq-picker-body .rq-cal-foot-btn { min-height: 2.5rem; }
+.rq-picker-body .rq-cal-header {
+  background: #062544;
+  color: white;
+  margin: -1rem -1rem 1rem;
+  padding: .8rem 1rem;
+}
+.rq-picker-body .rq-cal-nav { color: white; background: #ffffff18; }
+.rq-picker-body .rq-cal-nav:hover:not(:disabled) { background: #10b7be; color: #062544; }
 .rq-cal-header {
   display: flex;
   align-items: center;
@@ -526,7 +540,7 @@
   text-align: center;
   font-size: 0.7rem;
   font-weight: 700;
-  color: #6a8898;
+  color: #526879;
   padding: 0.3rem 0 0.5rem;
 }
 .rq-cal-day {
@@ -543,7 +557,7 @@
 .rq-cal-day:hover:not(:disabled) { background: #d2f5ef; }
 .rq-cal-day:disabled { color: #b8cdd7; cursor: default; }
 .rq-cal-today { outline: 2px solid #13c1c6; outline-offset: -2px; font-weight: 600; }
-.rq-cal-sel { background: #062544 !important; color: white !important; outline: none; font-weight: 600; }
+.rq-cal-sel { background: #10b7be !important; color: #062544 !important; outline: none; font-weight: 600; }
 .rq-cal-footer {
   display: flex;
   justify-content: space-between;
@@ -555,7 +569,7 @@
 .rq-cal-foot-btn:hover { text-decoration: underline; }
 
 /* Time picker */
-.rq-time-pop { min-width: 13rem; padding: 0.9rem 0.75rem 0.75rem; }
+
 .rq-time-col-labels {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -567,7 +581,7 @@
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #6a8898;
+  color: #526879;
   text-transform: uppercase;
 }
 .rq-time-cols {
@@ -599,14 +613,14 @@
 }
 .rq-time-btn:hover:not(.rq-time-sel):not(:disabled) { background: #d2f5ef; }
 .rq-time-btn:disabled { color: #b8cdd7; cursor: default; }
-.rq-time-sel { background: #062544 !important; color: white !important; }
+.rq-time-sel { background: #10b7be !important; color: #062544 !important; }
 .rq-time-done {
   display: block;
   width: 100%;
   margin-top: 0.65rem;
   padding: 0.55rem;
-  background: #062544;
-  color: white;
+  background: #10b7be;
+  color: #062544;
   border-radius: 0.7rem;
   font-weight: 600;
   font-size: 0.9rem;
@@ -614,7 +628,7 @@
   text-align: center;
   transition: background 0.13s;
 }
-.rq-time-done:hover { background: #0a3465; }
+.rq-time-done:hover { background: #16cbd1; }
 
 /* ── Stepper (passengers / bags) ── */
 .rq-stepper {
