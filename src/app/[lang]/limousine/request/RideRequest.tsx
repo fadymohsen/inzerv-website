@@ -479,21 +479,27 @@ export default function RideRequest({
         <div className="rq-card" ref={top}>
           {reference ? (
             <div role="status" className="rq-success">
-              <CheckIcon size={52} />
-              <h2>{t("رقم الطلب", "Request number")}</h2>
-              <strong dir="ltr">{reference}</strong>
-              <Link
-                className="block font-semibold underline"
-                href={`/${lang}/account/requests`}
-              >
-                {t("تابع طلبك", "Track your request")}
-              </Link>
-              <p>
+              <div className="rq-success-icon">
+                <CheckIcon size={36} />
+              </div>
+              <h2>{t("تم استلام طلبك بنجاح", "Booking received!")}</h2>
+              <p className="rq-success-sub">
+                {t("شكرًا لثقتك بإنزيرف", "Thank you for choosing Inzerv")}
+              </p>
+              <div className="rq-success-ref">
+                <span>{t("رقم الطلب", "Request number")}</span>
+                <strong dir="ltr">{reference}</strong>
+              </div>
+              <p className="rq-success-msg">
                 {t(
-                  "عميلنا العزيز، استلمنا طلب حجز الليموزين بنجاح، وسيقوم فريق إنزيرڤ بالتواصل معك لتأكيد الحجز وتفاصيل الرحلة. شكرًا لثقتك بنا.",
-                  "We’ve received your limousine request. The Inzerv team will contact you to confirm your booking and trip details. Thank you for choosing us.",
+                  "استلمنا طلب حجز الليموزين، وسيتواصل معك فريق إنزيرف لتأكيد الحجز وتفاصيل الرحلة.",
+                  "We’ve received your limousine request. The Inzerv team will contact you to confirm your booking and trip details.",
                 )}
               </p>
+              <Link className="rq-success-cta" href={`/${lang}/account/requests`}>
+                {t("تابع طلبك", "Track your request")}
+                <ArrowIcon size={18} />
+              </Link>
             </div>
           ) : (
             <form

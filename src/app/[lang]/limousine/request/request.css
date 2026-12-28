@@ -123,8 +123,7 @@
   font-size: 0.875rem;
   color: #496075;
 }
-.rq-car,
-.rq-success {
+.rq-car {
   text-align: center;
   background: linear-gradient(135deg, #d1f6ef, #f1f9fb);
   border-radius: 1.25rem;
@@ -135,8 +134,7 @@
   color: #096a70;
   display: block;
 }
-.rq-car strong,
-.rq-success strong {
+.rq-car strong {
   font-size: 1.4rem;
   display: block;
   margin-top: 0.35rem;
@@ -220,14 +218,83 @@
   border-radius: 0.75rem;
   font-weight: 600;
 }
-.rq-success svg {
-  margin: auto;
-  color: #087769;
+.rq-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: center;
+  padding: 2.25rem 1.5rem 2rem;
+  background: linear-gradient(160deg, #062544 0%, #0a3d5c 100%);
+  border-radius: 1.25rem;
+  color: white;
 }
-.rq-success p {
-  max-width: 46ch;
-  margin: 1rem auto;
-  line-height: 1.9;
+.rq-success h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+}
+.rq-success-icon {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: #13c1c6;
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px #13c1c620;
+  color: white;
+  flex-shrink: 0;
+}
+.rq-success-sub {
+  font-size: 0.88rem;
+  color: #9fd4dc;
+  margin-top: -0.5rem;
+}
+.rq-success-ref {
+  background: #ffffff0f;
+  border: 1px solid #ffffff1e;
+  border-radius: 1rem;
+  padding: 1rem 1.75rem;
+  width: 100%;
+}
+.rq-success-ref span {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71ede3;
+  margin-bottom: 0.4rem;
+}
+.rq-success-ref strong {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: white;
+  display: block;
+  letter-spacing: 0.04em;
+}
+.rq-success-msg {
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: #b8d8e2;
+  max-width: 42ch;
+  margin: 0;
+}
+.rq-success-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #13c1c6;
+  color: white;
+  font-weight: 600;
+  padding: 0.8rem 1.75rem;
+  border-radius: 0.9rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+  margin-top: 0.25rem;
+}
+.rq-success-cta:hover {
+  background: #0fa8ac;
 }
 .rq-card [role="alert"] {
   color: #a62e2e;
