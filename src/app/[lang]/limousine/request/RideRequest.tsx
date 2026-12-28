@@ -672,87 +672,114 @@ export default function RideRequest({
                   </>
                 )}
                 {step === 1 && (
-                  <>
-                    <h2>{t("بيانات التواصل", "Contact details")}</h2>
-                    {field("name", t("الاسم بالكامل", "Full name"))}
-                    {phone(false)}
-                    <label className="rq-check">
-                      <input
-                        type="checkbox"
-                        checked={other}
-                        onChange={(e) => setOther(e.target.checked)}
-                      />
-                      {t("أحجز لشخص آخر", "Booking for someone else")}
-                    </label>
-                    {other && (
-                      <>
-                        {field("guestName", t("اسم المسافر", "Passenger name"))}
-                        {phone(true)}
-                      </>
-                    )}
-                    {address(true)}
-                    {address(false)}
+                  <div className="rq-details">
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("بيانات التواصل", "Contact details")}
+                      </div>
+                      <div className="rq-details-body">
+                        {field("name", t("الاسم بالكامل", "Full name"))}
+                        {phone(false)}
+                        <label className="rq-check rq-check--inline">
+                          <input
+                            type="checkbox"
+                            checked={other}
+                            onChange={(e) => setOther(e.target.checked)}
+                          />
+                          {t("أحجز لشخص آخر", "Booking for someone else")}
+                        </label>
+                        {other && (
+                          <>
+                            {field("guestName", t("اسم المسافر", "Passenger name"))}
+                            {phone(true)}
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("العناوين", "Addresses")}
+                      </div>
+                      <div className="rq-details-body">
+                        {address(true)}
+                        {address(false)}
+                      </div>
+                    </div>
+
                     {airport && (
-                      <>
-                        <h2>{t("بيانات رحلة الطيران", "Flight details")}</h2>
-                        <div className="rq-pair">
+                      <div className="rq-review-group">
+                        <div className="rq-review-heading">
+                          {t("بيانات رحلة الطيران", "Flight details")}
+                        </div>
+                        <div className="rq-details-body">
+                          <div className="rq-pair">
+                            {field(
+                              "flight",
+                              t("رقم الرحلة", "Flight number"),
+                              "text",
+                              undefined,
+                              20,
+                            )}
+                            {field("airline", t("شركة الطيران", "Airline"))}
+                          </div>
                           {field(
-                            "flight",
-                            t("رقم الرحلة", "Flight number"),
+                            "arrival",
+                            t(
+                              "موعد الوصول المتوقع بتوقيت مصر",
+                              "Expected arrival in Egypt local time",
+                            ),
+                            "datetime-local",
+                          )}
+                          {field(
+                            "terminal",
+                            t("صالة الوصول (اختياري)", "Terminal (optional)"),
                             "text",
                             undefined,
-                            20,
+                            80,
                           )}
-                          {field("airline", t("شركة الطيران", "Airline"))}
                         </div>
-                        {field(
-                          "arrival",
-                          t(
-                            "موعد الوصول المتوقع بتوقيت مصر",
-                            "Expected arrival in Egypt local time",
-                          ),
-                          "datetime-local",
-                        )}
-                        {field(
-                          "terminal",
-                          t("صالة الوصول (اختياري)", "Terminal (optional)"),
-                          "text",
-                          undefined,
-                          80,
-                        )}
-                      </>
+                      </div>
                     )}
-                    <h2>{t("إضافات اختيارية", "Optional extras")}</h2>
-                    {config?.extras.map((e) => (
-                      <label className="rq-check" key={e.id}>
-                        <input
-                          type="checkbox"
-                          checked={extras.includes(e.id)}
-                          onChange={(event) =>
-                            setExtras(
-                              event.target.checked
-                                ? [...extras, e.id]
-                                : extras.filter((id) => id !== e.id),
-                            )
-                          }
-                        />
-                        {e[lang]}
-                        <bdi>{money(e.price)}</bdi>
-                      </label>
-                    ))}
-                    <label className="rq-field">
-                      {t(
-                        "ملاحظات أو طلبات خاصة (اختياري)",
-                        "Notes or special requests (optional)",
-                      )}
-                      <textarea
-                        maxLength={1500}
-                        className="rq-input"
-                        rows={3}
-                        value={form.notes}
-                        onChange={(e) => update("notes", e.target.value)}
-                      />
-                    </label>
+
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("إضافات وملاحظات", "Extras & notes")}
+                      </div>
+                      <div className="rq-details-body">
+                        {config?.extras.map((e) => (
+                          <label className="rq-check" key={e.id}>
+                            <input
+                              type="checkbox"
+                              checked={extras.includes(e.id)}
+                              onChange={(event) =>
+                                setExtras(
+                                  event.target.checked
+                                    ? [...extras, e.id]
+                                    : extras.filter((id) => id !== e.id),
+                                )
+                              }
+                            />
+                            {e[lang]}
+                            <bdi>{money(e.price)}</bdi>
+                          </label>
+                        ))}
+                        <label className="rq-field">
+                          {t(
+                            "ملاحظات أو طلبات خاصة (اختياري)",
+                            "Notes or special requests (optional)",
+                          )}
+                          <textarea
+                            maxLength={1500}
+                            className="rq-input"
+                            rows={3}
+                            value={form.notes}
+                            onChange={(e) => update("notes", e.target.value)}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
                     {result?.key === key && !quote && (
                       <button
                         type="button"
@@ -764,7 +791,7 @@ export default function RideRequest({
                         {t("أعد تحميل الأسعار", "Reload prices")}
                       </button>
                     )}
-                  </>
+                  </div>
                 )}
                 {step === 2 && (
                   <div className="rq-review">

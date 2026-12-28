@@ -292,6 +292,25 @@
   height: auto;
 }
 
+/* ── Details step (step 1) ── */
+.rq-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.rq-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1rem 1.1rem;
+}
+/* Keep the "book for someone else" toggle feeling inline, not full-width */
+.rq-check--inline {
+  border-radius: 0.75rem;
+  background: #edf5f6;
+  padding: 0.75rem 0.9rem;
+}
+
 /* ── Review step ── */
 .rq-review {
   display: flex;
