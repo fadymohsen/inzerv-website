@@ -4,6 +4,7 @@ import type { Dict } from "@/dictionaries/en";
 import { models, notice, type Config, type Car, type Label } from "@/lib/ride";
 import { Select } from "@/components/Select";
 import { PhoneField } from "@/components/PhoneField";
+import { blankDetails } from "@/components/limousine/AddressFields";
 import { LocationMapPicker } from "@/components/limousine/LocationMapPicker";
 import { toE164, isPhoneLengthValid, type CountryCode } from "@/lib/phone";
 import { WHATSAPP_CONTACTS } from "@/lib/config";
@@ -61,6 +62,7 @@ type Quote = {
   revision: number;
 };
 const empty = {
+  details: blankDetails,
   address: "",
   lat: null as number | null,
   lng: null as number | null,
@@ -272,6 +274,7 @@ export default function RideRequest({
         id={"ride-" + k}
         required
         searchable
+        fitViewport
         searchPlaceholder={t("ابحث بالاسم", "Search by name")}
         placeholder={t("مدينة أو مطار", "City or airport")}
         options={(config?.places ?? []).map((p) => ({
@@ -370,7 +373,7 @@ export default function RideRequest({
         airportId={null}
         locale={lang}
         t={wizard}
-        onChange={(v) => (first ? setPickup : setDropoff)(v)}
+        onChange={(v) => (first ? setPickup : setDropoff)({ ...v, details: v.details ?? blankDetails })}
       />
     );
   };
@@ -427,6 +430,12 @@ export default function RideRequest({
     }
     if (step === 0) {
       move(1);
+      return;
+    }
+    if ([pickup, dropoff].some(({ details }) =>
+      !details.street.trim() || !details.governorate || !details.city)) {
+      move(1);
+      setError(t("أكمل اسم الشارع والمحافظة والمدينة لكل عنوان.", "Enter the street, governorate and city for both addresses."));
       return;
     }
     if (

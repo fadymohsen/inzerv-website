@@ -1,0 +1,26 @@
+.location-dialog gmp-place-autocomplete {
+  display: block;
+  color-scheme: only light;
+  width: 100%;
+  font: inherit;
+  color: #062544;
+  background: #f8fafc;
+  border: 1px solid #baccd6;
+  border-radius: 12px;
+}
+.location-dialog gmp-place-autocomplete:focus-within {
+  border-color: #10b7be;
+  box-shadow: 0 0 0 3px #10b7be25;
+}
+.location-dialog gmp-place-autocomplete::part(focus-ring) {
+  border-color: #067779;
+  border-radius: 12px;
+}
+.location-dialog gmp-place-autocomplete::part(input) {
+  font: inherit;
+  color: #062544;
+  background: transparent;
+}
+.location-dialog gmp-place-autocomplete::part(prediction-item-selected) {
+  background: #dcf7f5;
+}

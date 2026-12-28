@@ -338,12 +338,28 @@
 }
 
 .rq-page .rq-field [role="combobox"][aria-expanded="true"] + div {
+  min-width: 0;
   max-width: 100%;
   width: 100%;
   box-shadow: 0 10px 30px #06254424;
 }
-.rq-page .rq-field [role="listbox"] {
-  max-height: min(15rem, 35dvh);
+.rq-review-group:has(:is(#ride-from, #ride-to)[aria-expanded="true"]) {
+  overflow: visible;
+}
+.rq-review-group:has(#ride-from) > .rq-review-heading {
+  border-radius: 1rem 1rem 0 0;
+}
+:is(#ride-from-list, #ride-to-list) {
+  overscroll-behavior: contain;
+}
+:is(#ride-from-list, #ride-to-list) [role="option"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: .5rem;
+}
+:is(#ride-from, #ride-to) + div input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #10b7be26;
 }
 .rq-field:has(#phone),
 .rq-field:has(#guestPhone) {

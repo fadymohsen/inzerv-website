@@ -1,7 +1,7 @@
 "use client";
 
 import "./branded-select.css";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useLayoutEffect } from "react";
 
 /** `shortLabel`, if given, is shown only on the closed button; the open list always shows `label`. */
 export type SelectOption = { value: string; label: string; shortLabel?: string };
@@ -14,6 +14,7 @@ export function Select({
   onChange,
   required,
   searchable = false,
+  fitViewport = false,
   searchPlaceholder,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedby,
@@ -27,6 +28,7 @@ export function Select({
   /** Adds a type-to-filter box at the top of the list — for long lists (e.g. country pickers). */
   required?: boolean;
   searchable?: boolean;
+  fitViewport?: boolean;
   searchPlaceholder?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -79,10 +81,45 @@ export function Select({
     };
   }, [open, close]);
 
+  // Keep the search box visible when the mobile keyboard changes the viewport.
+  useLayoutEffect(() => {
+    const anchor = ref.current;
+    const list = listRef.current;
+    const panel = list?.parentElement;
+    if (!open || !fitViewport || !anchor || !panel || !list) return;
+    const viewport = window.visualViewport;
+    const place = () => {
+      const rect = anchor.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const above = rect.top - top - 16;
+      const below = bottom - rect.bottom - 16;
+      const upward = above > below && below < 380;
+      const available = upward ? above : below;
+      panel.style.top = upward ? "auto" : "100%";
+      panel.style.bottom = upward ? "calc(100% + 6px)" : "auto";
+      const header = panel.offsetHeight - list.offsetHeight;
+      list.style.maxHeight = Math.max(48, available - header) + "px";
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("scroll", place);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("scroll", place);
+    };
+  }, [open, fitViewport]);
+
   // Focus the filter box fresh each time the list opens.
   useEffect(() => {
-    if (open && searchable) searchRef.current?.focus();
-  }, [open, searchable]);
+    if (open && searchable && !(fitViewport && matchMedia("(pointer: coarse)").matches)) {
+      searchRef.current?.focus({ preventScroll: fitViewport });
+    }
+  }, [open, searchable, fitViewport]);
 
   // Scroll active option into view when opening
   useEffect(() => {

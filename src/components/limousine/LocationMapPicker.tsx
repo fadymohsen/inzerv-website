@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AddressFields, addressLine, blankDetails, type Details } from "./AddressFields";
 import { GoogleLocationDialog } from "./GoogleLocationDialog";
 import { buttonClass } from "@/components/Button";
 import { CloseIcon, MapPinIcon, Spinner } from "@/components/Icons";
@@ -10,6 +11,7 @@ import type { Locale } from "@/lib/i18n";
 import type { LimousineAirport } from "@/lib/types";
 
 type Props = {
+  details?: Details;
   id: string;
   label: string;
   placeholder: string;
@@ -22,6 +24,7 @@ type Props = {
   t: Dict["limousine"]["wizard"];
   error?: string;
   onChange: (next: {
+    details?: Details;
     address: string;
     lat: number | null;
     lng: number | null;
@@ -61,6 +64,7 @@ function worldToLatLng(x: number, y: number, zoom: number) {
 
 export function LocationMapPicker({
   id,
+  details,
   label,
   placeholder,
   address,
@@ -104,6 +108,14 @@ export function LocationMapPicker({
         </button>
       </div>
 
+      {details ? (
+        <AddressFields id={id} value={details} locale={locale} onChange={next => {
+          const changedArea = (details.governorate && details.governorate !== next.governorate) ||
+            (details.city && details.city !== next.city);
+          onChange({ details: next, address: addressLine(next, locale), airportId: null,
+            lat: changedArea ? null : lat, lng: changedArea ? null : lng });
+        }} />
+      ) : (
       <div className="relative">
         <input
           id={id}
@@ -123,6 +135,7 @@ export function LocationMapPicker({
           }`}
         />
       </div>
+      )}
 
       {lat != null && lng != null && (
         <p dir="ltr" className="tabular tabular-nums text-start text-xs text-ink-muted">
@@ -161,7 +174,7 @@ export function LocationMapPicker({
         key && !fallback ? (
           <GoogleLocationDialog
             apiKey={key}
-            initial={{ lat, lng, address, airportId }}
+            initial={{ lat, lng, address, airportId, details }}
             locale={locale}
             t={t}
             onFallback={() => setFallback(true)}
@@ -181,7 +194,7 @@ export function LocationMapPicker({
           t={t}
           onClose={() => setModalOpen(false)}
           onConfirm={(picked) => {
-            onChange(picked);
+            onChange(details ? { ...picked, details: { ...blankDetails, street: picked.address } } : picked);
             setModalOpen(false);
           }}
         />
@@ -365,7 +378,7 @@ function MapPinModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.mapSearchPlaceholder}
+            dir={locale === "ar" ? "rtl" : "ltr"} placeholder={t.mapSearchPlaceholder}
             className="min-h-11 flex-1 rounded-btn border border-line px-3.5 text-sm text-navy focus:border-turquoise focus:outline-none"
           />
           <button type="submit" disabled={searching} className={buttonClass("outline", "min-h-11 px-4 text-sm")}>
