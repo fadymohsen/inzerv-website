@@ -133,7 +133,7 @@ export function ServiceStory({ stages, pause, play }: {
           </button>
         ))}
         <button type="button" aria-label={paused ? play : pause} onClick={() => setPaused(!paused)}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-white/10 motion-reduce:hidden">
+          className="sr-only focus-visible:not-sr-only focus-visible:grid focus-visible:size-11 focus-visible:place-items-center focus-visible:rounded-full motion-reduce:hidden">
           <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
             <path d={paused ? "M5 3v14l12-7z" : "M4 3h4v14H4zm8 0h4v14h-4z"} />
           </svg>
