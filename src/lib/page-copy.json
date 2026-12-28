@@ -1,12 +1,12 @@
 {
   "home": {
     "en": {
-      "title": "Egyptian Documents & Airport Transfers",
-      "description": "Order Egyptian government documents from home or abroad, book an airport pickup in Egypt and track your requests in one account."
+      "title": "Egyptian Documents, Rides & Airport Assistance",
+      "description": "Request Egyptian documents, book a limousine or explore airport assistance for arrivals and departures."
     },
     "ar": {
-      "title": "المستندات الحكومية والليموزين في مصر",
-      "description": "اطلب مستنداتك الحكومية من داخل مصر أو خارجها، واحجز سيارة لاستقبالك في المطار، وتابع طلباتك من حساب واحد."
+      "title": "المستندات والليموزين وخدمات المطار في مصر",
+      "description": "اطلب مستنداتك الرسمية أو احجز ليموزين أو استكشف خدمات المساعدة داخل المطار في مصر."
     }
   },
   "about": {
@@ -21,12 +21,12 @@
   },
   "services": {
     "en": {
-      "title": "Government Services & Limousine in Egypt",
-      "description": "Explore document services and airport transfers in Egypt. Check what you need, compare available options or ask about another service."
+      "title": "Documents, Limousine & Airport Assistance",
+      "description": "Request Egyptian documents, book a limousine or explore airport assistance for arrivals and departures."
     },
     "ar": {
-      "title": "الخدمات الحكومية والليموزين في مصر",
-      "description": "استكشف خدمات استخراج المستندات وحجز الليموزين والاستقبال من المطار في مصر. راجع المتطلبات أو أرسل استفسارًا عن خدمة أخرى."
+      "title": "المستندات والليموزين وخدمات المطار",
+      "description": "اطلب مستنداتك الرسمية أو احجز ليموزين أو استكشف خدمات المساعدة داخل المطار في مصر."
     }
   },
   "services/government-documents": {
@@ -41,22 +41,22 @@
   },
   "limousine": {
     "en": {
-      "title": "Limousine & Airport Pickup in Egypt",
-      "description": "Explore airport pickup and scheduled rides in Egypt. Compare cars by passenger and luggage capacity and choose the right ride for your trip."
+      "title": "Limousine Rides Across Egypt",
+      "description": "Set your route, time, passengers and bags to find the right car and check the fare."
     },
     "ar": {
-      "title": "ليموزين واستقبال من المطار في مصر",
-      "description": "تعرّف على خيارات الليموزين والاستقبال من المطار في مصر. قارن السيارات حسب عدد الركاب والحقائب واختر الأنسب لرحلتك."
+      "title": "خدمات الليموزين في مصر",
+      "description": "حدّد خط السير والموعد وعدد الركاب والحقائب لمعرفة السيارة المناسبة وسعر الرحلة."
     }
   },
-  "limousine/book": {
+  "limousine/request": {
     "en": {
-      "title": "Book a Limousine or Airport Transfer",
-      "description": "Plan a ride in Egypt. Set your pickup and destination, choose a date and car, then review your booking details."
+      "title": "Request a Limousine",
+      "description": "Set your route, time, passengers and bags to find the right car and check the fare."
     },
     "ar": {
-      "title": "حجز ليموزين أو استقبال من المطار",
-      "description": "حدّد نقطة الانطلاق والوجهة وموعد الرحلة في مصر، واختر السيارة المناسبة ثم راجع تفاصيل الحجز قبل التأكيد."
+      "title": "طلب حجز ليموزين",
+      "description": "حدّد خط السير والموعد وعدد الركاب والحقائب لمعرفة السيارة المناسبة وسعر الرحلة."
     }
   },
   "contact": {
@@ -217,6 +217,16 @@
     "ar": {
       "title": "سياسة الإلغاء واسترداد المبالغ",
       "description": "اعرف متى يمكنك إلغاء طلبك وما الرسوم القابلة للاسترداد وكيفية تقديم طلب لاسترداد المبلغ من إنزيرف."
+    }
+  },
+  "airport": {
+    "ar": {
+      "title": "الاستقبال والمساعدة في المطار",
+      "description": "استكشف خدمات المرافقة داخل المطار عند الوصول والمغادرة. تحقق من التوافر قبل موعد الرحلة بـ24 ساعة على الأقل."
+    },
+    "en": {
+      "title": "Airport Meet & Assist in Egypt",
+      "description": "Explore arrival and departure assistance inside the terminal. Check availability at least 24 hours before your flight."
     }
   }
 }

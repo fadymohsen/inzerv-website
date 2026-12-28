@@ -221,7 +221,8 @@ export const en = {
       allServices: "All services",
       cards: [
         { name: "Government documents", desc: "Request official documents and track them through delivery.", cta: "Browse documents", slug: "government-documents" },
-        { name: "Limousine & airport pickup", desc: "Choose your pickup time, destination and car.", cta: "Explore rides", slug: "airport-limousine" },
+        { name: "Limousine", desc: "Book a one-way or round trip within a city or between cities in Egypt.", cta: "Explore rides", slug: "limousine" },
+        { name: "Airport Meet & Assist", desc: "Get help inside the terminal on arrival or departure.", cta: "Explore airport services", slug: "airport" },
       ],
     },
     howItWorks: {
@@ -296,14 +297,14 @@ export const en = {
   services: {
     title: "Services",
     metaTitle: "Egyptian Government Documents & Services",
-    sub: "Government Documents and Airport Reception & Limousine are live. More categories are on the way, each under the same account.",
+    sub: "Explore government documents, limousine rides and airport assistance.",
     liveNote: "",
     staleNote:
       "The live price list could not be reached just now. These amounts may be out of date; the exact total is always shown at checkout.",
     docsTitle: "Government Documents",
     docsSub: "Per copy, plus delivery. Processing time is an estimate and starts once your request is complete.",
-    limoTitle: "Airport Reception & Limousine",
-    limoSub: "Airport pickups, drop-offs, within-city rides, and intercity trips across Egypt with transparent upfront pricing.",
+    limoTitle: "Limousine",
+    limoSub: "Book a ride within a city or between cities in Egypt.",
     limoExplore: "Explore vehicle categories",
     limoBookNow: "Book Now",
     feeLabel: "Service fee",
@@ -345,7 +346,8 @@ export const en = {
     statusPlanned: "In our plans",
     roadmap: [
       { name: "Government documents", text: "Order a birth certificate, family record or marriage certificate for delivery in Egypt or another supported country.", link: "Browse documents" },
-      { name: "Airport pickup and limousine", text: "Book a ride to or from the airport, across town or between cities in Egypt.", link: "Explore rides" },
+      { name: "Limousine", text: "Book a one-way or round trip within a city or between cities in Egypt.", link: "Explore rides" },
+      { name: "Airport Meet & Assist", text: "Get help inside the terminal on arrival or departure.", link: "Explore airport services" },
     ],
     planned: [
       { name: "Real estate", text: "Help with buying property and investing in Egypt." },
@@ -907,29 +909,18 @@ export const en = {
   },
 
   limousine: {
-    metaTitle: "Airport Reception & Limousine | Inzerv",
-    metaDesc:
-      "Book airport reception and limousine services with Inzerv. Economy sedans, business sedans, SUVs and vans. Within-city, intercity, airport pickup and drop-off.",
-    bookMetaTitle: "Book Limousine & Airport Reception | Inzerv",
-    bookMetaDesc:
-      "Enter your trip details, see real-time eligible vehicle categories with upfront pricing, and confirm your limousine booking online.",
+    metaTitle: "Limousine",
+    metaDesc: "Book a one-way or round trip within a city or between cities in Egypt.",
+    bookMetaTitle: "Explore rides",
+    bookMetaDesc: "Book a one-way or round trip within a city or between cities in Egypt.",
     liveBadge: "Available now",
-    heroTitle: "Airport Reception\n& Limousine",
-    heroSub:
-      "Professional transportation across Egypt — airport pickups, drop-offs, within-city rides and intercity trips. One booking, one trusted partner.",
+    heroTitle: "Limousine rides\nacross Egypt",
+    heroSub: "Book a one-way or round trip within a city or between cities in Egypt.",
     bookNow: "Book Now",
     tripTypesTitle: "Trip types we cover",
     tripTypesSub:
       "All trip types share one booking form. Tell us your route and we match you to the right vehicle.",
     tripTypes: [
-      {
-        title: "Airport Pickup",
-        text: "We meet you at the terminal the moment your flight lands. Hold a sign with your name if you need it.",
-      },
-      {
-        title: "Airport Drop-off",
-        text: "We pick you up from your door and get you to departures on time — with luggage handled.",
-      },
       {
         title: "Within-City",
         text: "Comfortable point-to-point rides inside the city. Same professional fleet, no surge pricing.",
@@ -940,8 +931,7 @@ export const en = {
       },
     ],
     galleryTitle: "Vehicle categories",
-    gallerySub:
-      "Browse the categories available through Inzerv. This gallery is for orientation only — suitable options with real availability are shown after you enter your trip details.",
+    gallerySub: "Enter your passenger and bag counts to find the smallest vehicle that fits.",
     galleryNoticeLabel: "Important notice:",
     galleryNotice:
       "Images and categories are illustrative. An equivalent vehicle with the same specifications and capacity may be supplied.",
@@ -949,44 +939,15 @@ export const en = {
     bagsCapacity: "{l} large · {s} small bags",
     howTitle: "How a booking works",
     howSub: "Three clear steps from trip details to confirmation — no guessing, no hidden charges.",
-    stepsOverview: [
-      {
-        title: "Enter trip details",
-        text: "Date, time, pickup & drop-off locations (address + map pin), passengers, baggage, and optional airport details.",
-      },
-      {
-        title: "Choose an eligible category",
-        text: "Only categories that fit your passengers and baggage with real vehicle availability for your route and time are shown.",
-      },
-      {
-        title: "Review, confirm & track",
-        text: "See the full transparent breakdown, pay securely, and track your trip with driver & vehicle details shared before pickup.",
-      },
-    ],
-    airportTitle: "Airport reception details",
-    airportSub: "These fields appear automatically when your pickup or drop-off location is an airport.",
-    airportFeatures: [
-      {
-        title: "Terminal or building",
-        text: "Tell us your arrival or departure terminal so the driver is at exactly the right spot.",
-      },
-      {
-        title: "Meet-and-greet sign",
-        text: "For airport pickups, choose whether you want a driver holding a sign with your name.",
-      },
-      {
-        title: "Flight number",
-        text: "Optional — helps us monitor arrival-time changes. Your booking is never blocked if you skip it.",
-      },
-      {
-        title: "Time label adapts",
-        text: "For airport pickup the field reads \"Expected Arrival Time\". For all other trips it reads \"Requested Pickup Time\".",
-      },
+    stepsOverview:[
+      {title:"Plan your ride",text:"Set your route, time, passengers and bags to see the recommended car and fare."},
+      {title:"Add contact details",text:"Enter the addresses, contact number and any requests for yourself or another traveller."},
+      {title:"Review and send",text:"Check your total and submit without online payment. Our team will contact you to confirm."},
     ],
     ctaTitle: "Ready to book your ride?",
     ctaSub: "Enter your trip details to see live availability and transparent upfront pricing.",
     breadcrumbHome: "Home",
-    breadcrumbLabel: "Airport Reception & Limousine",
+    breadcrumbLabel: "Limousine",
     wizard: {
       title: "Book your limousine",
       sub: "One form for airport pickups, drop-offs, within-city rides, and intercity trips.",

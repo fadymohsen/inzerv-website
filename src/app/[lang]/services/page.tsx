@@ -1,3 +1,4 @@
+import { PlaneIcon } from "@/components/PlaneIcon";
 import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -29,12 +30,20 @@ const liveServices = {
       Icon: DocumentIcon,
     },
     {
-      slug: "airport-limousine",
-      name: "Airport Reception & Limousine",
-      desc: "Airport pickups, drop-offs, within-city rides, and intercity trips across Egypt.",
+      slug: "limousine",
+      name: "Limousine",
+      desc: "Book a one-way or round trip within a city or between cities in Egypt.",
       tag: "Available now",
       cta: "Explore rides",
       Icon: CarIcon,
+    },
+    {
+      slug: "airport",
+      name: "Airport Meet & Assist",
+      desc: "Get help inside the terminal on arrival or departure.",
+      tag: "Subject to availability",
+      cta: "Explore airport services",
+      Icon: PlaneIcon,
     },
   ],
   ar: [
@@ -47,12 +56,20 @@ const liveServices = {
       Icon: DocumentIcon,
     },
     {
-      slug: "airport-limousine",
-      name: "الاستقبال المطاري والليموزين",
-      desc: "استقبال المطار والتوصيل والرحلات داخل المدينة وبين المحافظات في جميع أنحاء مصر.",
+      slug: "limousine",
+      name: "الليموزين",
+      desc: "احجز مشوارك داخل المدينة أو بين المحافظات، ذهابًا فقط أو ذهابًا وعودة.",
       tag: "متاح الآن",
-      cta: "استكشف الخدمة",
+      cta: "استكشف الليموزين",
       Icon: CarIcon,
+    },
+    {
+      slug: "airport",
+      name: "المساعدة في المطار",
+      desc: "استقبال ومرافقة داخل المطار عند الوصول أو المغادرة.",
+      tag: "حسب التوافر",
+      cta: "استكشف خدمات المطار",
+      Icon: PlaneIcon,
     },
   ],
 } as const;
@@ -65,13 +82,13 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   const t = getDictionary(lang);
   const services = liveServices[lang];
   const hero = lang === "ar"
-    ? { title: "خدماتك في مصر", accent: "من أي مكان", text: "اطلب أوراقك الرسمية أو احجز مشوارك من وإلى المطار. اختار خدمتك وراجع التفاصيل قبل التأكيد.", rides: "استكشف الليموزين" }
-    : { title: "Egypt’s services,", accent: "wherever you are", text: "Request official documents or arrange an airport transfer in Egypt. Review the details before you confirm.", rides: "Explore rides" };
+    ? { title: "خدماتك في مصر", accent: "من أي مكان", text: "اختار الخدمة اللي تحتاجها وراجع التفاصيل قبل ما تبدأ طلبك." }
+    : { title: "Services in Egypt,", accent: "wherever you are", text: "Choose a service to see what’s included and how to get started." };
 
   return (
     <>
       <section className="services-hero">
-        <div className="mx-auto grid max-w-7xl items-center gap-7 px-5 lg:grid-cols-2 lg:px-8">
+        <div className="service-stage mx-auto grid max-w-7xl items-center px-5 lg:px-8">
           <div>
             <h1>
               <HeroWords text={hero.title} />
@@ -79,17 +96,17 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
               <span className="text-[#61e7de]"><HeroWords text={hero.accent} startDelay={180} /></span>
             </h1>
             <p className="fade-up">{hero.text}</p>
-            <div className="service-shortcuts">
-              {services.map(({ slug, Icon, cta }, i) => (
-                <Link key={slug} href={`/${lang}/services/${slug}`}
-                  className={buttonClass(i === 0 ? "primary" : "outline-light")}>
-                  <Icon size={21} />
-                  {i === 0 ? cta : hero.rides}
-                </Link>
-              ))}
-            </div>
           </div>
           <ServiceScene />
+          <nav className="service-shortcuts" aria-label={t.nav.services}>
+            {services.map(({ slug, Icon, cta }) => (
+              <Link key={slug} href={`/${lang}/${slug === "government-documents" ? "services/" + slug : slug}`}>
+                <span className="service-symbol"><Icon size={24} /></span>
+                {cta}
+                <ArrowIcon size={20} className="service-go" />
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -106,11 +123,11 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
             </h2>
           </div>
 
-          <ul className="grid gap-5 sm:grid-cols-2">
+          <ul className="grid gap-5 lg:grid-cols-3">
             {services.map(({ slug, name, desc, tag, cta, Icon }) => (
               <li key={slug}>
                 <Link
-                  href={`/${lang}/services/${slug}`}
+                  href={`/${lang}/${slug === "government-documents" ? "services/" + slug : slug}`}
                   className="group flex h-full flex-col gap-5 rounded-2xl border border-line bg-bg-light p-7 transition-shadow hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-4">

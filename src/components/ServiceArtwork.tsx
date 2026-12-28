@@ -26,18 +26,20 @@ function Documents() {
   );
 }
 
-function Airport() {
+function Transport({ ride }: { ride: boolean }) {
   return (
     <>
       <circle cx="366" cy="102" r="76" fill="#ffcf91" />
       <path d="M0 165h78v-46h46v-13h56v26h43v-29h23v28h36v-15h89v14h40v-29h78v31h71v60H0Z" fill="#235575" />
+      {!ride && <>
       <path d="M118 161l6-84h21l6 84m-35-86-9-22h55l-9 22Z" fill="#103550" />
       <path d="M113 59h43l-4 9h-35Z" fill="#76e2df" />
       <path d="M134 52V29" stroke="#c2fbff" strokeWidth="3" />
       <path className="choice-plane" d="m241 87 32-13-42-21 14-5 59 14 44-17q15-4 20 1t-16 15l-39 14-29 47-14 4 11-42-40 10-21-13 9-4Z" fill="white" />
+      </>}
       <path d="M0 167h560v88H0z" fill="#062544" />
       <path d="M0 189h560" stroke="#487490" strokeWidth="3" strokeDasharray="38 21" />
-      <g className="choice-main">
+      {ride && <g className="choice-main">
         <ellipse cx="279" cy="218" rx="197" ry="12" fill="#02182c" />
         <path d="M95 195l6-32 62-10 56-35q16-10 43-10h52q26 0 42 12l50 34 52 13 12 22-6 13H99Z" fill="url(#car-paint)" stroke="#94e0e8" strokeWidth="2" />
         <path d="m190 153 39-27q10-6 29-6h14v33zm96 0v-33h28q19 0 30 8l36 25Z" fill="#08263d" />
@@ -51,23 +53,23 @@ function Airport() {
             <circle cx={x} cy="198" r="8" fill="#13344f" />
           </g>
         ))}
-      </g>
+      </g>}
     </>
   );
 }
 
-export function ServiceArtwork({ airport }: { airport: boolean }) {
+export function ServiceArtwork({ airport, ride = false }: { airport: boolean; ride?: boolean }) {
   return (
     <svg viewBox="0 0 560 255" className="choice-art" aria-hidden strokeLinecap="round" strokeLinejoin="round">
-      {airport ? (
+      {airport || ride ? (
         <>
-          <defs>
+          {ride && <defs>
             <linearGradient id="car-paint" x2="0" y2="1">
               <stop stopColor="#c5eef6" /><stop offset=".46" stopColor="#567c93" />
               <stop offset=".56" stopColor="#1d4766" /><stop offset="1" stopColor="#02182c" />
             </linearGradient>
-          </defs>
-          <Airport />
+          </defs>}
+          <Transport ride={ride} />
         </>
       ) : <Documents />}
     </svg>

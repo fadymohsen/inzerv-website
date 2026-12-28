@@ -78,7 +78,7 @@
   line-height: 1.4;
   text-wrap: balance;
 }
-.menu-shortcuts a:last-child { background: linear-gradient(140deg,#104562,#062544); color: #fff; }
+.menu-shortcuts a:last-child { grid-column: 1 / -1; background: linear-gradient(140deg,#104562,#062544); color: #fff; }
 .menu-shortcuts a:last-child svg { color: #6ee7df; }
 .menu-shortcuts a[aria-current] { outline: 2px solid #07858b; outline-offset: 2px; }
 .menu-row { min-height: 3.75rem; border-bottom: 1px solid #e4ecef; padding-inline: .55rem; font-size: 1.08rem; }

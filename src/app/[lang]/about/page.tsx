@@ -1,3 +1,4 @@
+import { PlaneIcon } from "@/components/PlaneIcon";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -21,6 +22,7 @@ const valueIcons = [TagIcon, ClipboardListIcon, GlobeIcon];
 const services = [
   { Icon: DocumentIcon, path: "services/government-documents" },
   { Icon: CarIcon, path: "limousine" },
+  { Icon: PlaneIcon, path: "airport" },
 ];
 const plannedIcons = [HomeIcon, HeartIcon];
 

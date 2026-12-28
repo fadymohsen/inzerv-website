@@ -7,5 +7,5 @@ type Props = { params: Promise<{ lang: string }> };
 export default async function AirportLimousinePage({ params }: Props) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  redirect(`/${lang}/limousine`);
+  redirect(`/${lang}/services`);
 }

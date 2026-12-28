@@ -231,6 +231,18 @@ export type LimousineQuoteAddonLine = {
 };
 
 export type LimousinePriceBreakdown = {
+  requestOnly?: boolean;
+  estimated?: boolean;
+  total?: number;
+  from?: { ar:string; en:string };
+  to?: { ar:string; en:string };
+  car?: {id:string};
+  back?: string;
+  bookedBy?: string;
+  contact?: string;
+  forAnother?: boolean;
+  airline?: string;
+  arrival?: string;
   baseFare: number;
   distanceCharge: number;
   surcharge?: number;

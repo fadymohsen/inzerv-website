@@ -1,5 +1,6 @@
 "use client";
 
+import { PlaneIcon } from "@/components/PlaneIcon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -111,7 +112,8 @@ export function Header({ locale, t }: { locale: Locale; t: Dict["nav"]; footer?:
   ];
   const shortcuts = [
     { href: `/${locale}/services/government-documents`, label: ar ? "الأوراق الحكومية" : "Government documents", Icon: DocumentIcon },
-    { href: `/${locale}/limousine`, label: ar ? "الليموزين والمطار" : "Airport & limousine", Icon: CarIcon },
+    { href: `/${locale}/limousine`, label: ar ? "الليموزين" : "Limousine", Icon: CarIcon },
+    { href: `/${locale}/airport`, label: ar ? "المساعدة في المطار" : "Airport Meet & Assist", Icon: PlaneIcon },
   ];
 
   const swap = (l: Locale) => pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${l}`) || `/${l}`;

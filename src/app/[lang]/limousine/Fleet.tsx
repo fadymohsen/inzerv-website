@@ -5,7 +5,7 @@ const bodies = {
 };
 
 export function Vehicle({ name, id }: { name: string; id: string }) {
-  const kind = /\b(?:van|sprinter|mini\s?bus|bus)\b/i.test(name) ? "van" : /suv/i.test(name) ? "suv" : "sedan";
+  const kind = /\b(?:hiace|van|sprinter|mini\s?bus|bus)\b/i.test(name) ? "van" : /suv/i.test(name) ? "suv" : "sedan";
   const premium = /business|premium|luxury/i.test(name);
   const [body, windows] = bodies[kind];
   const paint = premium ? ["#638398","#122c45","#41617b","#07192b"] : ["#ffffff","#afc4d5","#f5ffff","#7b98ae"];
@@ -35,7 +35,7 @@ export function Vehicle({ name, id }: { name: string; id: string }) {
   );
 }
 
-export function AirportScene() {
+export function CityScene() {
   return (
     <div className="ride-scene" aria-hidden>
       <svg viewBox="0 0 600 380" className="w-full">
@@ -43,12 +43,11 @@ export function AirportScene() {
         <circle cx="319" cy="188" r="187" stroke="#49dad7" opacity=".4" fill="none"/>
         <circle cx="377" cy="136" r="88" fill="#ffcb8a" />
         <path d="M16 252H90v-52h33v-15h62v36h54v-29h48v29h55v-33h24v12h49v-36h44v35h47v23h53v30Z" fill="#0c405f"/>
-        <path d="M146 246l8-122h26l9 122M146 120l-12-33h67l-12 33Z" fill="#092440" />
-        <path d="M144 97h47l-5 13h-37Z" fill="#58d5db"/>
-        <path d="M167 86V54" stroke="#a9f2f4" strokeWidth="3"/>
-        <circle cx="167" cy="53" r="4" fill="#ff9673"/>
-        <path d="M49 247h498" stroke="#86f6ec" strokeWidth="3" strokeDasharray="5 12"/>
-        <path className="ride-flight" d="m253 114 41-17-58-28 18-7 82 20 59-23q22-8 30 0t-24 20l-52 19-41 62-19 5 17-57-54 14-28-17 12-5Z" fill="white"/>
+        <path d="M75 245 211 86l136 159Z" fill="#ffc888"/>
+        <path d="m211 86 36 159h100Z" fill="#cc7f47"/>
+        <path d="M264 245 366 131l105 114Z" fill="#ffdb99"/>
+        <path d="M366 131l30 114h75Z" fill="#d68e54"/>
+        <path d="M49 247h498" stroke="#86f6ec" strokeWidth="3"/>
         <path d="M0 255h600v125H0z" fill="#062544"/>
         <ellipse cx="300" cy="345" rx="278" ry="18" fill="#031a30"/>
       </svg>

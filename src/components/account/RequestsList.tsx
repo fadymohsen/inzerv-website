@@ -200,7 +200,7 @@ export function RequestsList({ locale, t }: { locale: Locale; t: Dict["account"]
         {!partial && <p className="text-ink-muted">{t.empty}</p>}
         <div className="flex flex-wrap justify-center gap-3">
           <Link href={`/${locale}/request`} className={buttonClass("primary")}>{t.startRequest}</Link>
-          <Link href={`/${locale}/limousine/book`} className={buttonClass("outline")}>{t.bookLimo}</Link>
+          <Link href={`/${locale}/limousine/request`} className={buttonClass("outline")}>{t.bookLimo}</Link>
         </div>
       </div>
     );
@@ -387,11 +387,11 @@ function LimousineBookingCard({
   }
 
   const ld = t.limoDetail;
-  const catName = b.category
+  const catName = b.priceSnapshot?.car?.id ?? (b.category
     ? locale === "ar"
       ? b.category.nameAr
       : b.category.nameEn
-    : t.limoBadge;
+    : t.limoBadge);
   const statusLabel = t.limoStatus[b.status] ?? b.status;
   const colorClass = STATUS_COLOR[b.status] ?? "bg-gray-100 text-gray-600";
   const amount = Number(b.totalAmount ?? 0);
@@ -415,7 +415,8 @@ function LimousineBookingCard({
           </span>
           <span className="hidden sm:inline">·</span>
           <span dir="ltr" className="tabular font-semibold text-navy">
-            {amount.toLocaleString("en-EG")} {locale === "ar" ? "ج.م" : "EGP"}
+            {b.priceSnapshot?.estimated && b.status === "request_received" && (locale === "ar" ? "تقديري · " : "Estimate · ")}
+            {amount === 0 ? (locale === "ar" ? "بانتظار التسعير" : "Quote pending") : amount.toLocaleString("en-EG") + (locale === "ar" ? " ج.م" : " EGP")}
           </span>
           <span className="request-expand">
             {open ? t.detail.collapse : t.expand}
@@ -546,7 +547,10 @@ function LimousineDetailPanel({
   const vehicleDesc = [vehicleMake, vehicleModel, vehicleYear].filter(Boolean).join(" ");
 
   const isAirportPickup = detail.tripType === "airport_pickup";
-  const timeLabel = isAirportPickup ? ld.expectedArrival : ld.requestedPickup;
+  const snapshot = detail.priceSnapshot;
+  const trip = snapshot?.requestOnly ? snapshot : null;
+  const tr = (ar:string,en:string)=>locale==="ar"?ar:en;
+  const timeLabel = isAirportPickup && !trip ? ld.expectedArrival : ld.requestedPickup;
   const paxText =
     detail.passengerCount === 1
       ? ld.onePassenger
@@ -602,6 +606,21 @@ function LimousineDetailPanel({
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
             {ld.tripSummary}
           </h4>
+          {trip && <>
+            <InfoRow label={tr("فئة السيارة","Car category")} value={trip.car?.id ?? "—"} dir="ltr" />
+            <InfoRow label={tr("نوع الرحلة","Journey")} value={trip.back ? tr("ذهاب وعودة","Round trip") : tr("ذهاب فقط","One way")} />
+            {trip.from && trip.to && <InfoRow label={tr("المسار","Route")} value={trip.from[locale]+" / "+trip.to[locale]} />}
+            {trip.back && <InfoRow label={tr("موعد العودة","Return")} value={trip.back.replace("T"," ")} dir="ltr" />}
+            {trip.bookedBy && <InfoRow label={tr("صاحب الطلب","Booked by")} value={trip.bookedBy} />}
+            {trip.contact && <InfoRow label={tr("هاتف التواصل","Contact number")} value={trip.contact} dir="ltr" />}
+            {trip.forAnother && detail.passengerName && <InfoRow label={tr("الراكب","Passenger")} value={detail.passengerName} />}
+            {trip.forAnother && detail.passengerPhone && <InfoRow label={tr("هاتف الراكب","Passenger phone")} value={detail.passengerPhone} dir="ltr" />}
+            {trip.airline && <InfoRow label={tr("شركة الطيران","Airline")} value={trip.airline} />}
+            {trip.arrival && <InfoRow label={ld.expectedArrival} value={trip.arrival.replace("T"," ")} dir="ltr" />}
+          </>}
+          {detail.pickupLat != null && detail.pickupLng != null && <InfoRow label={tr("موقع الاستلام","Pickup coordinates")} value={detail.pickupLat+", "+detail.pickupLng} dir="ltr" />}
+          {detail.dropoffLat != null && detail.dropoffLng != null && <InfoRow label={tr("موقع الوصول","Destination coordinates")} value={detail.dropoffLat+", "+detail.dropoffLng} dir="ltr" />}
+          {detail.notes && <InfoRow label={tr("ملاحظات","Notes")} value={detail.notes} />}
           <InfoRow label={ld.pickup} value={detail.pickupAddress} />
           <InfoRow label={ld.dropoff} value={detail.dropoffAddress} />
           <InfoRow label={timeLabel} value={`${detail.tripDate} · ${detail.tripTime}`} dir="ltr" />
@@ -637,17 +656,18 @@ function LimousineDetailPanel({
                   locale={locale}
                 />
               ))}
+              {trip?.total != null && trip.total !== Number(detail.totalAmount) && <PriceRow label={tr("تعديل السعر","Price adjustment")} amount={Number(detail.totalAmount)-trip.total} locale={locale} />}
               <div className="mt-2 border-t border-line pt-2">
                 <PriceRow
-                  label={t.detail.total}
-                  amount={Number(detail.priceSnapshot.totalAmount ?? detail.totalAmount)}
+                  label={trip?.estimated && detail.status==="request_received" ? tr("الإجمالي التقديري","Estimated total") : t.detail.total}
+                  amount={Number(detail.totalAmount ?? detail.priceSnapshot.totalAmount)}
                   locale={locale}
                   bold
                 />
               </div>
             </>
           ) : (
-            <PriceRow label={t.detail.total} amount={Number(detail.totalAmount ?? 0)} locale={locale} bold />
+            Number(detail.totalAmount) > 0 ? <PriceRow label={t.detail.total} amount={Number(detail.totalAmount)} locale={locale} bold /> : <p>{locale === "ar" ? "بانتظار التسعير" : "Quote pending"}</p>
           )}
         </div>
       </div>

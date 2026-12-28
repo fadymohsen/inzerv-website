@@ -29,28 +29,35 @@ export default async function RequestPage({ params }: PageProps<"/[lang]/request
       airport: false,
     },
     {
-      path: "limousine/book",
-      title: ar ? "الليموزين والاستقبال من المطار" : "Limousine & airport pickup",
+      path: "limousine/request",
+      title: ar ? "الليموزين" : "Limousine",
       detail: ar ? "حدّد مكان وموعد الاستقبال، واختار السيارة المناسبة لرحلتك." : "Set your pickup location and time, then choose a car for your trip.",
       action: ar ? "احجز رحلتك" : "Book a ride",
+      airport: false,
+    },
+    {
+      path: "airport",
+      title: ar ? "المساعدة في المطار" : "Airport Meet & Assist",
+      detail: ar ? "استكشف خدمات الاستقبال والمرافقة داخل صالة الوصول أو المغادرة." : "Explore assistance in the arrivals or departures terminal.",
+      action: ar ? "استكشف الخدمات" : "Explore services",
       airport: true,
     },
   ];
 
   return (
     <section className="request-hub">
-      <div className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
         <header className="text-center text-white">
           <p className="request-kicker">{ar ? "طلب جديد" : "New request"}</p>
           <h1 className="mt-3 text-3xl font-semibold leading-snug sm:text-5xl">
             {ar ? "محتاج إيه النهارده؟" : "What do you need today?"}
           </h1>
         </header>
-        <div className="mt-7 grid gap-5 md:mt-10 md:grid-cols-2">
+        <div className="mt-7 grid gap-5 md:mt-10 lg:grid-cols-3">
           {choices.map(({ path, title, detail, action, airport }) => (
             <Link key={path} href={`/${lang}/${path}`} className="request-option">
-              <div className={airport ? "request-scene ride" : "request-scene papers"}>
-                <ServiceArtwork airport={airport} />
+              <div className={path !== "services/government-documents" ? "request-scene ride" : "request-scene papers"}>
+                <ServiceArtwork airport={airport} ride={path === "limousine/request"} />
               </div>
               <div className="flex flex-1 flex-col p-4 sm:p-6">
                 <h2 className="text-xl font-semibold leading-snug lg:text-2xl">{title}</h2>

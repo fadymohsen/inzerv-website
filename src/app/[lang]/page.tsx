@@ -74,16 +74,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <ArrowIcon size={15} />
             </Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:gap-8">
+          <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
             {h.serviceGrid.cards.map((card) => (
               <Link
                 key={card.slug}
-                href={`/${lang}/services/${card.slug}`}
+                href={`/${lang}/${card.slug === "government-documents" ? "services/" + card.slug : card.slug}`}
                 className={`service-choice group reveal ${card.slug}`}
               >
                 <div className="choice-body">
                   <div className="choice-visual">
-                    <ServiceArtwork airport={card.slug === "airport-limousine"} />
+                    <ServiceArtwork airport={card.slug === "airport"} ride={card.slug === "limousine"} />
                   </div>
                   <div className="choice-copy">
                     <h3>{card.name}</h3>

@@ -1,0 +1,53 @@
+.air-intro {
+  background:
+    radial-gradient(ellipse at 50% 120%, #105c71, transparent 67%), #062544;
+}
+.air-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid #93f0eb55;
+  background: linear-gradient(#0f4664, #249294);
+  box-shadow: 0 18px 60px #00112555;
+}
+.air-window svg {
+  display: block;
+  width: 100%;
+  transform: scale(1.22);
+  transform-origin: 50% 15%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .air-window .choice-plane {
+    animation: air-cruise 6s ease-in-out infinite alternate;
+  }
+  @keyframes air-cruise {
+    from {
+      transform: translate(-32px, 14px);
+    }
+    to {
+      transform: translate(35px, -12px);
+    }
+  }
+}
+.air-field {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.925rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.air-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #b6cbd7;
+  border-radius: 0.85rem;
+  background: white;
+  color: #062544;
+  font-size: 1rem;
+  font-weight: 400;
+  min-height: 3.2rem;
+}
+.air-field :focus {
+  outline: 3px solid #12b8bd;
+}

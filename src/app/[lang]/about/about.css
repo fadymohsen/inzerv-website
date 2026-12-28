@@ -23,7 +23,8 @@
 .about-story p { color: #40576b; font-size: clamp(1.03rem,1.4vw,1.18rem); }
 .about-story p + p { margin-top: 1rem; }
 .about-values-title { margin-block: clamp(2.5rem,5vw,5rem) 2rem; }
-.about-values, .about-live, .about-planned { display: grid; gap: 1.25rem; }
+.about-values, .about-live { grid-template-columns: repeat(3,1fr); }
+  .about-planned { display: grid; gap: 1.25rem; }
 .about-values article { padding: clamp(1.3rem,2.4vw,2rem); border-radius: 1.5rem; background: #f2f6f9; }
 .about-values article:nth-child(2) { background: #d5f5ef; }
 .about-values svg { color: #057176; }
@@ -55,7 +56,8 @@
 .about-contact h2 { font-size: clamp(1.6rem,3vw,2.5rem); }
 @media (min-width: 760px) {
   .about-values { grid-template-columns: repeat(3,1fr); }
-  .about-live, .about-planned { grid-template-columns: 1fr 1fr; }
+  .about-live { grid-template-columns: repeat(3,1fr); }
+  .about-planned { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 960px) {
   .about-hero .about-wrap { grid-template-columns: 1fr 1.08fr; }

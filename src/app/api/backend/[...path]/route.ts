@@ -11,6 +11,8 @@ const ALLOWED: { method: string; pattern: RegExp; public?: boolean }[] = [
   { method: "POST", pattern: /^payments\/limousine\/[0-9a-f-]{36}$/i },
   { method: "GET", pattern: /^payments\/limousine\/[0-9a-f-]{36}\/status$/i },
   { method: "GET", pattern: /^payments\/limousine\/[0-9a-f-]{36}$/i },
+  { method: "GET", pattern: /^limousine\/request-config$/, public: true },
+  { method: "POST", pattern: /^limousine\/(request-quote|requests)$/, public: true },
   // Limousine public discovery & live quoting
   { method: "GET", pattern: /^limousine\/categories$/, public: true },
   { method: "GET", pattern: /^limousine\/meta$/, public: true },
@@ -39,6 +41,14 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
 
   const token = await getToken();
   if (!token && !matched.public) return json({ message: "Unauthorized" }, 401);
+
+  if (method === "POST" && (joined === "limousine/requests" || joined === "limousine/bookings")) {
+    if (!token) return json({ message: "Sign in required" }, 401);
+    // The upstream booking handlers also accept guests. Reject expired sessions before writing.
+    const session = await backend("/users/profile", { token });
+    if (!session.ok || !(session.data as {id?:string} | null)?.id)
+      return json({ message: "Unable to verify account" }, session.status === 401 || session.status === 403 ? 401 : 503);
+  }
 
   // The backend exposes gov-request cancel as PATCH; the browser calls it with POST through this proxy.
   const isGovCancel = /^requests\/[0-9a-f-]{36}\/cancel$/i.test(joined);

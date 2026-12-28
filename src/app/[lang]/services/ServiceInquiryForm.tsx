@@ -18,7 +18,8 @@ const copy = {
     servicePlaceholder: "Select a service",
     serviceOptions: [
       "Government Documents",
-      "Airport Reception & Limousine",
+      "Limousine",
+      "Airport Meet & Assist",
       "Real Estate",
       "Healthcare",
     ],
@@ -49,7 +50,8 @@ const copy = {
     servicePlaceholder: "اختر خدمة",
     serviceOptions: [
       "المستندات الحكومية",
-      "الاستقبال المطاري والليموزين",
+      "الليموزين",
+      "المساعدة في المطار",
       "العقارات",
       "الرعاية الصحية",
     ],
@@ -76,10 +78,10 @@ const copy = {
 const inputClass =
   "block min-h-12 w-full rounded-btn border border-line bg-white px-4 text-base text-navy placeholder:text-text-secondary focus:border-turquoise focus:outline-none focus:ring-2 focus:ring-turquoise aria-[invalid=true]:border-error";
 
-export function ServiceInquiryForm({ locale }: { locale: Locale }) {
+export function ServiceInquiryForm({ locale, airportMessage }: { locale: Locale; airportMessage?: string }) {
   const t = copy[locale];
   const [status, setStatus] = useState<Status>("idle");
-  const [serviceId, setServiceId] = useState("");
+  const [serviceId, setServiceId] = useState(airportMessage ? "2" : "");
   const service = serviceId === "other" ? "other" : serviceId ? t.serviceOptions[Number(serviceId)] : "";
   const [ticketRef, setTicketRef] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof typeof t.errors, string>>>({});
@@ -230,7 +232,7 @@ export function ServiceInquiryForm({ locale }: { locale: Locale }) {
       <div>
         <label htmlFor="inq-message" className="mb-2 block text-sm font-medium">{t.message} <span aria-hidden="true" className="text-error">*</span></label>
         <textarea
-          id="inq-message"
+          id="inq-message" defaultValue={airportMessage}
           name="message"
           required
           maxLength={4000}

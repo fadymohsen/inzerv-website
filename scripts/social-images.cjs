@@ -20,7 +20,8 @@ async function run() {
       await p.goto(base+"/"+lang,{waitUntil:"domcontentloaded"});
       await p.waitForSelector(".choice-art");
       const scenes = await p.locator(".choice-art").evaluateAll(nodes=>nodes.map(n=>n.outerHTML));
-      const ride = scenes.find(s=>s.includes("choice-plane"));
+      const air = scenes.find(s=>s.includes("choice-plane"));
+      const ride = scenes.find(s=>s.includes("car-paint"));
       const papers = scenes.find(s=>s.includes("choice-seal"));
       if(!ride || !papers) throw Error("Missing artwork");
       const docs = await browser.newPage();
@@ -56,7 +57,7 @@ async function run() {
       fs.mkdirSync("public/social/"+lang,{recursive:true});
       for(const [key,title] of titles) {
         const icon=key==="contact"?"support":/payment|checkout|refund/.test(key)?"payment":/password|privacy/.test(key)?"shield":/account|signin|signup/.test(key)?"account":"document";
-        const art=key.startsWith("limousine")?ride:/^services|^home|^about|^request/.test(key)?papers:
+        const art=key==="airport"?air:key.startsWith("limousine")?ride:/^services|^home|^about|^request/.test(key)?papers:
           '<svg viewBox="0 0 200 200" fill="none" stroke="#91fff2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">'+icons[icon]+'</svg>';
         await p.evaluate(async ({title,art})=>{
           const el=document.getElementById("headline");

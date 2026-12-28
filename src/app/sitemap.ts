@@ -12,6 +12,8 @@ type SitemapPage = {
 };
 
 const pages: SitemapPage[] = [
+  { path: "/airport", changeFrequency: "weekly", priority: 0.9, lastModified: "2026-12-28" },
+  { path: "/limousine", changeFrequency: "weekly", priority: 0.9, lastModified: "2026-12-28" },
   { path: "",                changeFrequency: "weekly",  priority: 1.0, lastModified: "2026-11-20" },
   { path: "/services",       changeFrequency: "weekly",  priority: 0.9, lastModified: "2026-11-20" },
   { path: "/about",          changeFrequency: "monthly", priority: 0.7, lastModified: "2026-10-20" },

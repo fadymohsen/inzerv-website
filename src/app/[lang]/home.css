@@ -234,12 +234,12 @@ main > .inzerv-home:last-child { padding-bottom: 0; }
   background: linear-gradient(145deg, #b9f2e9, #e6faf7 70%);
   color: var(--color-navy);
 }
-.airport-limousine {
+:is(.airport,.limousine) {
   color: white;
   background: var(--color-navy);
 }
 .choice-art { display: block; width: 100%; }
-.airport-limousine .choice-art { background: linear-gradient(#073058, #21839a 68%); }
+:is(.airport,.limousine) .choice-art { background: linear-gradient(#073058, #21839a 68%); }
 .choice-arrow { background: var(--color-turquoise); color: var(--color-navy); }
 .government-documents .choice-arrow { background: var(--color-navy); color: white; }
 @keyframes drive-in {
@@ -265,7 +265,7 @@ main > .inzerv-home:last-child { padding-bottom: 0; }
     box-shadow: 0 18px 34px -18px #06254466;
   }
   .service-choice:is(:hover, :focus-visible) .choice-plane { translate: 46% -24%; }
-  .airport-limousine:is(:hover, :focus-visible) .choice-main { translate: 6% 0; }
+  :is(.airport,.limousine):is(:hover, :focus-visible) .choice-main { translate: 6% 0; }
   .government-documents:is(:hover, :focus-visible) .choice-main { rotate: -6deg; }
   .service-choice:is(:hover, :focus-visible) :is(.choice-seal, .choice-arrow) { scale: 1.12; }
   @supports (animation-timeline: view()) {
@@ -301,7 +301,7 @@ main > .inzerv-home:last-child { padding-bottom: 0; }
   padding-block: .85rem 1.1rem;
   border-top: 1px solid rgb(6 37 68 / 15%);
 }
-.airport-limousine .choice-action {
+:is(.airport,.limousine) .choice-action {
   border-color: rgb(255 255 255 / 20%);
   color: #79eee6;
 }
@@ -334,11 +334,11 @@ main > .inzerv-home:last-child { padding-bottom: 0; }
   }
   .choice-art { grid-area: 1 / 1; width: 125%; max-width: none; }
   .government-documents .choice-art { width: 156%; }
-  .airport-limousine {
+  :is(.airport,.limousine) {
     background: radial-gradient(ellipse at 85% 30%, #195574, #062544 58%);
   }
-  .airport-limousine:dir(rtl) { background: radial-gradient(ellipse at 15% 30%, #195574, #062544 58%); }
-  .airport-limousine .choice-art {
+  :is(.airport,.limousine):dir(rtl) { background: radial-gradient(ellipse at 15% 30%, #195574, #062544 58%); }
+  :is(.airport,.limousine) .choice-art {
     background: transparent;
   }
   .choice-action { margin-inline: 1.1rem; padding-block: .6rem .75rem; font-size: .95rem; }
