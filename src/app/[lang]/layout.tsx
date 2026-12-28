@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
+import { LoadingSplash } from "@/components/LoadingSplash";
 import { Header } from "@/components/Header";
 import { SessionProvider } from "@/components/SessionProvider";
 import { getDictionary } from "@/lib/dictionaries";
@@ -148,6 +149,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
+        {/* Decide before first paint so a refresh never flashes the splash. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (!sessionStorage.getItem("inzerv:splash")) {
+              sessionStorage.setItem("inzerv:splash", "seen");
+              document.body.dataset.showSplash = "true";
+            }
+          } catch {}
+        ` }} />
+        <LoadingSplash label={lang === "ar" ? "جارٍ تحميل إنزيرف" : "Loading Inzerv"} />
         <SessionProvider>
           <ScrollToTop />
           <Header locale={lang} t={t.nav} footer={t.footer} />

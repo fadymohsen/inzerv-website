@@ -1,0 +1,62 @@
+body:not([data-show-splash]) .loading-splash { display: none; }
+.loading-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  touch-action: none;
+  background: radial-gradient(ellipse at center, #0c425c, #062544 55%, #031a30);
+  /* Reveal the site even if hydration fails. */
+  animation: splash-fallback .32s ease 5s forwards;
+}
+.loading-splash[data-phase="leaving"] { animation: splash-out .82s ease-in-out forwards; }
+.splash-mark {
+  position: relative;
+  width: clamp(8rem, 36vw, 11.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 26%;
+  box-shadow: 0 16px 40px #00102466, 0 0 36px #10b7be32;
+}
+.splash-mark img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .splash-mark {
+    animation: splash-reveal 1.85s cubic-bezier(.22,.75,.28,1) both;
+  }
+  .loading-splash[data-phase="leaving"] .splash-mark {
+    animation: splash-release .55s cubic-bezier(.55,0,.3,1) forwards;
+  }
+  .splash-mark::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background: linear-gradient(105deg, transparent 35%, #7af9ff1a 44%, #fff6 50%, transparent 62%);
+    animation: splash-shine .9s .54s ease-in-out both;
+  }
+}
+@keyframes splash-reveal {
+  0% { transform: perspective(480px) translateY(16px) rotateY(-42deg) rotateX(16deg) scale(.65); }
+  37% { transform: perspective(480px) translateY(-4px) rotateY(6deg) rotateX(-3deg) scale(1.09); }
+  65% {
+    transform: perspective(480px) translateY(-2px) rotateY(0) rotateX(0) scale(1.025);
+    box-shadow: 0 16px 40px #00102466, 0 0 56px #10b7be80;
+  }
+  100% { transform: none; }
+}
+@keyframes splash-shine {
+  from { transform: translateX(-75%); }
+  to { transform: translateX(75%); }
+}
+@keyframes splash-release {
+  0% { transform: scale(1); }
+  20% { transform: scale(.96); }
+  100% { transform: scale(1.48); opacity: 0; filter: blur(6px); }
+}
+@keyframes splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes splash-fallback {
+  to { opacity: 0; visibility: hidden; }
+}
