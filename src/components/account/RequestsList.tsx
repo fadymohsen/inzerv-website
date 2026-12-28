@@ -677,35 +677,121 @@ function LimousineDetailPanel({
 
       {/* Trip Summary & Price */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-btn border border-line bg-white p-4">
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            {ld.tripSummary}
-          </h4>
-          {trip && <>
-            <InfoRow label={tr("فئة السيارة","Car category")} value={trip.car?.id ?? "—"} dir="ltr" />
-            <InfoRow label={tr("نوع الرحلة","Journey")} value={trip.back ? tr("ذهاب وعودة","Round trip") : tr("ذهاب فقط","One way")} />
-            {trip.from && trip.to && <InfoRow label={tr("المسار","Route")} value={trip.from[locale]+" / "+trip.to[locale]} />}
-            {trip.back && <InfoRow label={tr("موعد العودة","Return")} value={trip.back.replace("T"," ")} dir="ltr" />}
-            {trip.bookedBy && <InfoRow label={tr("صاحب الطلب","Booked by")} value={trip.bookedBy} />}
-            {trip.contact && <InfoRow label={tr("هاتف التواصل","Contact number")} value={trip.contact} dir="ltr" />}
-            {trip.forAnother && detail.passengerName && <InfoRow label={tr("الراكب","Passenger")} value={detail.passengerName} />}
-            {trip.forAnother && detail.passengerPhone && <InfoRow label={tr("هاتف الراكب","Passenger phone")} value={detail.passengerPhone} dir="ltr" />}
-            {trip.airline && <InfoRow label={tr("شركة الطيران","Airline")} value={trip.airline} />}
-            {trip.arrival && <InfoRow label={ld.expectedArrival} value={trip.arrival.replace("T"," ")} dir="ltr" />}
-          </>}
-          {detail.pickupLat != null && detail.pickupLng != null && <InfoRow label={tr("موقع الاستلام","Pickup coordinates")} value={detail.pickupLat+", "+detail.pickupLng} dir="ltr" />}
-          {detail.dropoffLat != null && detail.dropoffLng != null && <InfoRow label={tr("موقع الوصول","Destination coordinates")} value={detail.dropoffLat+", "+detail.dropoffLng} dir="ltr" />}
-          {detail.notes && <InfoRow label={tr("ملاحظات","Notes")} value={detail.notes} />}
-          <InfoRow label={ld.pickup} value={detail.pickupAddress} />
-          <InfoRow label={ld.dropoff} value={detail.dropoffAddress} />
-          <InfoRow label={timeLabel} value={`${detail.tripDate} · ${detail.tripTime}`} dir="ltr" />
-          <InfoRow label="" value={`${paxText} · ${bagsText}`} />
-          {detail.airportName && <InfoRow label={ld.airport} value={detail.airportName} />}
-          {detail.terminal && <InfoRow label={ld.terminal} value={detail.terminal} />}
-          {detail.flightNumber && <InfoRow label={ld.flight} value={detail.flightNumber} dir="ltr" />}
-          {detail.meetAndGreetSign && detail.nameOnSign && (
-            <InfoRow label={ld.signName} value={detail.nameOnSign} />
-          )}
+        <div className="rounded-btn border border-line bg-white overflow-hidden">
+          {/* Header */}
+          <div className="border-b border-line bg-bg-light px-4 py-2.5">
+            <h4 className="text-[0.7rem] font-bold uppercase tracking-widest text-ink-muted">
+              {ld.tripSummary}
+            </h4>
+          </div>
+
+          <div className="flex flex-col gap-4 p-4">
+            {/* Route visualization */}
+            <div className="flex gap-3">
+              <div className="flex flex-col items-center pt-1 flex-shrink-0">
+                <span className="size-2.5 rounded-full bg-turquoise ring-2 ring-turquoise/25" />
+                <span className="my-1 w-px bg-line flex-1" style={{minHeight:"1.75rem"}} />
+                <span className="size-2.5 rounded-full bg-navy ring-2 ring-navy/15" />
+              </div>
+              <div className="flex flex-col gap-3 flex-1 min-w-0">
+                <div className="min-w-0">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-ink-muted">{ld.pickup}</p>
+                  <p className="text-sm font-semibold text-navy leading-snug">{detail.pickupAddress}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-ink-muted">{ld.dropoff}</p>
+                  <p className="text-sm font-semibold text-navy leading-snug">{detail.dropoffAddress}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Date · time · vehicle · trip-type chips */}
+            <div className="flex flex-wrap gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg-light px-2.5 py-1 text-xs font-medium text-navy" dir="ltr">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                {detail.tripDate}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg-light px-2.5 py-1 text-xs font-medium text-navy" dir="ltr">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {detail.tripTime}
+              </span>
+              {trip?.car?.id && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-navy/20 bg-navy/8 px-2.5 py-1 text-xs font-semibold text-navy">
+                  <CarIcon size={11} />{trip.car.id}
+                </span>
+              )}
+              <span className="inline-flex items-center rounded-full border border-line bg-bg-light px-2.5 py-1 text-xs text-ink-muted">
+                {trip?.back ? tr("ذهاب وعودة","Round trip") : tr("ذهاب فقط","One way")}
+              </span>
+            </div>
+
+            {/* Passengers & bags */}
+            <div className="flex items-center gap-2 text-sm text-navy">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="shrink-0 text-ink-muted"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span className="font-medium">{paxText}</span>
+              <span className="text-ink-muted">·</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="shrink-0 text-ink-muted"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              <span className="font-medium">{bagsText}</span>
+            </div>
+
+            {/* Return trip */}
+            {trip?.back && (
+              <div className="border-t border-line pt-3">
+                <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">{tr("موعد العودة","Return")}</p>
+                <p className="text-sm font-semibold text-navy" dir="ltr">{trip.back.replace("T"," ")}</p>
+              </div>
+            )}
+
+            {/* Contact */}
+            {(trip?.bookedBy || trip?.contact || (trip?.forAnother && detail.passengerName)) && (
+              <div className="border-t border-line pt-3 flex flex-col gap-0.5">
+                <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">{tr("التواصل","Contact")}</p>
+                {trip?.bookedBy && <InfoRow label={tr("صاحب الطلب","Booked by")} value={trip.bookedBy} />}
+                {trip?.contact && <InfoRow label={tr("الهاتف","Phone")} value={trip.contact} dir="ltr" />}
+                {trip?.forAnother && detail.passengerName && <InfoRow label={tr("الراكب","Passenger")} value={detail.passengerName} />}
+                {trip?.forAnother && detail.passengerPhone && <InfoRow label={tr("هاتف الراكب","Passenger phone")} value={detail.passengerPhone} dir="ltr" />}
+              </div>
+            )}
+
+            {/* Flight info */}
+            {(detail.flightNumber || trip?.airline || trip?.arrival || detail.terminal || detail.airportName) && (
+              <div className="border-t border-line pt-3 flex flex-col gap-0.5">
+                <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">{tr("بيانات الطيران","Flight")}</p>
+                {detail.flightNumber && <InfoRow label={ld.flight} value={detail.flightNumber} dir="ltr" />}
+                {trip?.airline && <InfoRow label={tr("شركة الطيران","Airline")} value={trip.airline} />}
+                {detail.airportName && <InfoRow label={ld.airport} value={detail.airportName} />}
+                {detail.terminal && <InfoRow label={ld.terminal} value={detail.terminal} />}
+                {trip?.arrival && <InfoRow label={ld.expectedArrival} value={trip.arrival.replace("T"," ")} dir="ltr" />}
+              </div>
+            )}
+
+            {/* Meet & greet sign */}
+            {detail.meetAndGreetSign && detail.nameOnSign && (
+              <div className="border-t border-line pt-3">
+                <InfoRow label={ld.signName} value={detail.nameOnSign} />
+              </div>
+            )}
+
+            {/* GPS coordinates */}
+            {(detail.pickupLat != null || detail.dropoffLat != null) && (
+              <div className="border-t border-line pt-3 flex flex-col gap-0.5">
+                {detail.pickupLat != null && detail.pickupLng != null && (
+                  <InfoRow label={tr("موقع الاستلام","Pickup pin")} value={detail.pickupLat+", "+detail.pickupLng} dir="ltr" />
+                )}
+                {detail.dropoffLat != null && detail.dropoffLng != null && (
+                  <InfoRow label={tr("موقع الوصول","Destination pin")} value={detail.dropoffLat+", "+detail.dropoffLng} dir="ltr" />
+                )}
+              </div>
+            )}
+
+            {/* Notes */}
+            {detail.notes && (
+              <div className="border-t border-line pt-3">
+                <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">{tr("ملاحظات","Notes")}</p>
+                <p className="text-sm leading-relaxed text-ink-muted">{detail.notes}</p>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="rounded-btn border border-line bg-white p-4">
