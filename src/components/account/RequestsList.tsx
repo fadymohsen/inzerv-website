@@ -32,6 +32,14 @@ const CANCELLABLE = new Set(["requested", "received", "under_review", "action_re
 // Request cancel: in_progress only (team reviews the request)
 const REQUEST_CANCELLABLE = new Set(["in_progress"]);
 
+// Statuses where a driver has been (or is being) assigned — reveal fulfilment info
+const DRIVER_ACTIVE = new Set([
+  "driver_assigned",
+  "driver_en_route",
+  "driver_arrived",
+  "trip_in_progress",
+]);
+
 // Limousine cancellable statuses before vehicle departs / trip starts
 const LIMO_CANCELLABLE = new Set([
   "awaiting_payment",
@@ -398,6 +406,9 @@ function LimousineBookingCard({
   const canCancel = LIMO_CANCELLABLE.has(b.status);
   const canPay = b.status === "awaiting_payment";
   const canRate = b.status === "completed" && ratedStars == null;
+  const driverActive = DRIVER_ACTIVE.has(b.status);
+  const snap = b.vehicleSnapshot;
+  const vehicleDesc = [snap?.color, snap?.make, snap?.model, snap?.year].filter(Boolean).join(" ");
 
   return (
     <li className="request-card">
@@ -467,6 +478,52 @@ function LimousineBookingCard({
             </button>
           )}
         </div>
+      )}
+
+      {/* Driver & vehicle banner — visible on the card surface without expanding */}
+      {driverActive && (
+        b.fulfilmentVisible === true && (b.driverName || vehicleDesc || snap?.plateNumber) ? (
+          <div className="border-t border-teal-200 bg-teal-50 px-4 py-3 sm:px-5">
+            <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-widest text-teal-700">
+              {locale === "ar" ? "السائق والمركبة" : "Driver & vehicle"}
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {b.driverName && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-navy">{b.driverName}</span>
+                  {b.driverPhone && (
+                    <a
+                      href={`tel:${b.driverPhone}`}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-turquoise/20 px-3 py-1.5 text-xs font-semibold text-navy hover:bg-turquoise/30"
+                    >
+                      <PhoneIcon size={13} />
+                      {locale === "ar" ? "اتصال بالسائق" : "Call driver"}
+                    </a>
+                  )}
+                </div>
+              )}
+              {vehicleDesc && (
+                <span className="text-xs text-ink-muted">{vehicleDesc}</span>
+              )}
+              {snap?.plateNumber && (
+                <span dir="ltr" className="inline-block w-fit rounded bg-navy/10 px-2 py-0.5 text-xs font-bold tracking-wider text-navy">
+                  {snap.plateNumber}
+                </span>
+              )}
+            </div>
+          </div>
+        ) : !b.fulfilmentVisible ? (
+          <div className="flex items-start gap-2 border-t border-line bg-bg-light px-4 py-2.5 sm:px-5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-turquoise" aria-hidden>
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p className="text-xs text-ink-muted">
+              {locale === "ar"
+                ? "ستظهر تفاصيل السائق والمركبة هنا قبل موعد رحلتك بوقت كافٍ."
+                : "Driver and vehicle details will appear here ahead of your trip."}
+            </p>
+          </div>
+        ) : null
       )}
 
       {open && detail && (
@@ -540,11 +597,14 @@ function LimousineDetailPanel({
   const showFulfilment = detail.fulfilmentVisible === true;
   const driverName = detail.driverName ?? null;
   const driverPhone = detail.driverPhone ?? null;
-  const vehicleMake = detail.vehicleSnapshot?.make ?? null;
-  const vehicleModel = detail.vehicleSnapshot?.model ?? null;
-  const vehicleYear = detail.vehicleSnapshot?.year ?? null;
-  const plateNumber = detail.vehicleSnapshot?.plateNumber ?? null;
-  const vehicleDesc = [vehicleMake, vehicleModel, vehicleYear].filter(Boolean).join(" ");
+  const vs = detail.vehicleSnapshot;
+  const vehicleColor = vs?.color ?? null;
+  const vehicleMake = vs?.make ?? null;
+  const vehicleModel = vs?.model ?? null;
+  const vehicleYear = vs?.year ?? null;
+  const plateNumber = vs?.plateNumber ?? null;
+  const vehicleDesc = [vehicleColor, vehicleMake, vehicleModel, vehicleYear].filter(Boolean).join(" ");
+  const detailDriverActive = DRIVER_ACTIVE.has(detail.status);
 
   const isAirportPickup = detail.tripType === "airport_pickup";
   const snapshot = detail.priceSnapshot;
@@ -586,9 +646,24 @@ function LimousineDetailPanel({
         </div>
       ) : (
         !isTerminal && (
-          <div className="rounded-btn border border-line bg-white px-4 py-3 text-xs text-ink-muted">
-            {ld.fulfilmentPending}
-          </div>
+          detailDriverActive ? (
+            <div className="rounded-btn border border-teal-200 bg-teal-50 px-4 py-3">
+              <div className="flex items-start gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-teal-600" aria-hidden>
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <p className="text-xs text-teal-800">
+                  {locale === "ar"
+                    ? "ستظهر تفاصيل السائق والمركبة هنا قبل موعد رحلتك بوقت كافٍ."
+                    : "Driver and vehicle details will appear here ahead of your trip."}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-btn border border-line bg-white px-4 py-3 text-xs text-ink-muted">
+              {ld.fulfilmentPending}
+            </div>
+          )
         )
       )}
 
