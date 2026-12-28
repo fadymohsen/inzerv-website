@@ -701,3 +701,24 @@
   outline: 2px solid #b42318;
   outline-offset: 3px;
 }
+
+.rq-details-body.rq-flight-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.rq-flight-fields .rq-field { justify-content: end; }
+.rq-flight-fields .rq-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  height: 3.2rem;
+}
+.rq-flight-fields input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rq-flight-fields input::-webkit-date-and-time-value { text-align: start; }
+@media (min-width: 700px) {
+  .rq-details-body.rq-flight-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

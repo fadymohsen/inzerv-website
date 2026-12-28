@@ -243,11 +243,6 @@ export default function RideRequest({
     if (!details.governorate) errors[id + "-governorate"] = t("اختر المحافظة.", "Select a governorate.");
     else if (!details.city) errors[id + "-city"] = t("اختر المدينة.", "Select a city.");
   }
-  if (airport) {
-    if (!form.flight.trim()) errors.flight = t("أدخل رقم الرحلة.", "Enter the flight number.");
-    if (!form.airline.trim()) errors.airline = t("أدخل اسم شركة الطيران.", "Enter the airline name.");
-    if (!form.arrival) errors.arrival = t("أدخل تاريخ ووقت الوصول.", "Enter the arrival date and time.");
-  }
   const visibleError = (id: string) => showErrors || touched[id] ? errors[id] : undefined;
   const feedback = (id: string) => visibleError(id) && (
     <span id={id + "-error"} className="rq-field-error">{errors[id]}</span>
@@ -275,30 +270,22 @@ export default function RideRequest({
       </label>
     );
   };
-  const field = (
-    k: keyof typeof form,
+  const flightField = (
+    k: "flight" | "airline" | "arrival" | "terminal",
     label: string,
-    type = "text",
-    minimum?: string,
     max = 120,
   ) => (
     <label className="rq-field">
-      <span>{label}{k !== "terminal" && <Required />}</span>
+      <span>{label}</span>
       <input
-        lang={type === "text" ? lang : "en"}
-        dir={type === "text" ? "auto" : "ltr"}
-        required={k !== "terminal"}
+        dir={k === "arrival" ? "ltr" : "auto"}
         maxLength={max}
         className="rq-input"
-        type={type}
+        type={k === "arrival" ? "datetime-local" : "text"}
         name={k}
-        aria-invalid={!!visibleError(k)}
-        aria-describedby={visibleError(k) ? k + "-error" : undefined}
-        min={minimum}
         value={form[k]}
         onChange={(e) => update(k, digits(e.target.value))}
       />
-      {feedback(k)}
     </label>
   );
   const location = (k: "from" | "to", label: string) => (
@@ -445,9 +432,9 @@ export default function RideRequest({
       : {}),
     ...(airport
       ? {
-          flight: form.flight.trim(),
-          airline: form.airline.trim(),
-          arrival: form.arrival,
+          flight: form.flight.trim() || undefined,
+          airline: form.airline.trim() || undefined,
+          arrival: form.arrival || undefined,
           terminal: form.terminal.trim() || undefined,
         }
       : {}),
@@ -843,34 +830,13 @@ export default function RideRequest({
                     {airport && (
                       <div className="rq-review-group">
                         <div className="rq-review-heading">
-                          {t("بيانات رحلة الطيران", "Flight details")}
+                          {t("بيانات رحلة الطيران (اختياري)", "Flight details (optional)")}
                         </div>
-                        <div className="rq-details-body">
-                          <div className="rq-pair">
-                            {field(
-                              "flight",
-                              t("رقم الرحلة", "Flight number"),
-                              "text",
-                              undefined,
-                              20,
-                            )}
-                            {field("airline", t("شركة الطيران", "Airline"))}
-                          </div>
-                          {field(
-                            "arrival",
-                            t(
-                              "موعد الوصول المتوقع بتوقيت مصر",
-                              "Expected arrival in Egypt local time",
-                            ),
-                            "datetime-local",
-                          )}
-                          {field(
-                            "terminal",
-                            t("صالة الوصول (اختياري)", "Terminal (optional)"),
-                            "text",
-                            undefined,
-                            80,
-                          )}
+                        <div className="rq-details-body rq-flight-fields">
+                          {flightField("flight", t("رقم الرحلة", "Flight number"), 20)}
+                          {flightField("airline", t("شركة الطيران", "Airline"))}
+                          {flightField("arrival", t("موعد الوصول المتوقع بتوقيت مصر", "Expected arrival in Egypt local time"))}
+                          {flightField("terminal", t("صالة الوصول", "Terminal"), 80)}
                         </div>
                       </div>
                     )}
@@ -992,7 +958,7 @@ export default function RideRequest({
                         )}
                     </div>
 
-                    {airport && (
+                    {airport && (data.flight || data.airline || data.arrival || data.terminal) && (
                       <div className="rq-review-group">
                         <div className="rq-review-heading">
                           {t("بيانات الطيران", "Flight details")}
