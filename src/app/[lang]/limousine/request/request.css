@@ -470,3 +470,187 @@
     width: 4rem;
   }
 }
+
+/* ── Date / Time pickers ── */
+.rq-date-trigger,
+.rq-time-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: #062544;
+}
+.rq-date-trigger svg,
+.rq-time-trigger svg { flex-shrink: 0; color: #0a7d84; opacity: 0.75; }
+.rq-cal-pop,
+.rq-time-pop {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  background: white;
+  border: 1px solid #c5d9e1;
+  border-radius: 1.15rem;
+  box-shadow: 0 14px 40px #07254520;
+  padding: 1rem;
+  min-width: 17rem;
+}
+.rq-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #062544;
+}
+.rq-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  color: #496075;
+  cursor: pointer;
+  transition: background 0.13s;
+}
+.rq-cal-nav:hover { background: #d2f5ef; color: #062544; }
+.rq-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+.rq-cal-dow {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6a8898;
+  padding: 0.3rem 0 0.5rem;
+}
+.rq-cal-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  color: #062544;
+  cursor: pointer;
+  transition: background 0.11s;
+}
+.rq-cal-day:hover:not(:disabled) { background: #d2f5ef; }
+.rq-cal-day:disabled { color: #b8cdd7; cursor: default; }
+.rq-cal-today { outline: 2px solid #13c1c6; outline-offset: -2px; font-weight: 600; }
+.rq-cal-sel { background: #062544 !important; color: white !important; outline: none; font-weight: 600; }
+.rq-cal-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #edf2f4;
+}
+.rq-cal-foot-btn { font-size: 0.84rem; font-weight: 600; color: #067779; cursor: pointer; }
+.rq-cal-foot-btn:hover { text-decoration: underline; }
+
+/* Time picker */
+.rq-time-pop { min-width: 13rem; padding: 0.9rem 0.75rem 0.75rem; }
+.rq-time-col-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+.rq-time-col-labels span {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #6a8898;
+  text-transform: uppercase;
+}
+.rq-time-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.3rem;
+}
+.rq-time-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 13rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c5d9e1 transparent;
+  padding: 2px;
+}
+.rq-time-btn {
+  width: 100%;
+  padding: 0.42rem 0.25rem;
+  border-radius: 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #062544;
+  cursor: pointer;
+  transition: background 0.1s;
+  text-align: center;
+  flex-shrink: 0;
+}
+.rq-time-btn:hover:not(.rq-time-sel):not(:disabled) { background: #d2f5ef; }
+.rq-time-btn:disabled { color: #b8cdd7; cursor: default; }
+.rq-time-sel { background: #062544 !important; color: white !important; }
+.rq-time-done {
+  display: block;
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.55rem;
+  background: #062544;
+  color: white;
+  border-radius: 0.7rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.13s;
+}
+.rq-time-done:hover { background: #0a3465; }
+
+/* ── Stepper (passengers / bags) ── */
+.rq-stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #baccd6;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+  overflow: hidden;
+  min-height: 3.2rem;
+}
+.rq-stepper-btn {
+  flex-shrink: 0;
+  width: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: #062544;
+  cursor: pointer;
+  transition: background 0.12s;
+  line-height: 1;
+}
+.rq-stepper-btn:hover:not(:disabled) { background: #d2f5ef; }
+.rq-stepper-btn:disabled { color: #b8cdd7; cursor: default; }
+.rq-stepper-val {
+  flex: 1;
+  text-align: center;
+  border: none;
+  border-inline: 1px solid #dde6ea;
+  background: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #062544;
+  min-width: 0;
+  outline: none;
+  padding: 0 0.25rem;
+}

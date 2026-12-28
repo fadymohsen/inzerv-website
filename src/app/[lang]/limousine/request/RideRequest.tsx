@@ -244,26 +244,46 @@ export default function RideRequest({
       />
     </div>
   );
-  const counter = (k: "passengers" | "bags", label: string, min: number) => (
-    <label className="rq-field">
-      {label}
-      <input
-        className="rq-input"
-        dir="ltr"
-        required
-        inputMode="numeric"
-        pattern="[0-9]+"
-        maxLength={5}
-        value={form[k]}
-        onChange={(e) => {
-          const v = digits(e.target.value);
-          if (/^\d*$/.test(v)) update(k, v);
-        }}
-        onBlur={() => {
-          if (form[k] !== "" && +form[k] >= min) update(k, String(+form[k]));
-        }}
-      />
-    </label>
+  const stepper = (k: "passengers" | "bags", label: string, minV: number, maxV = 30) => (
+    <div className="rq-field">
+      <label htmlFor={`rq-${k}`}>{label}</label>
+      <div className="rq-stepper">
+        <button
+          type="button"
+          className="rq-stepper-btn"
+          disabled={Number(form[k]) <= minV}
+          onClick={() => update(k, String(Math.max(minV, Number(form[k]) - 1)))}
+          aria-label="decrease"
+        >−</button>
+        <input
+          id={`rq-${k}`}
+          className="rq-stepper-val"
+          dir="ltr"
+          required
+          inputMode="numeric"
+          pattern="[0-9]+"
+          maxLength={3}
+          value={form[k]}
+          onChange={(e) => {
+            const v = digits(e.target.value);
+            if (/^\d*$/.test(v)) update(k, v);
+          }}
+          onBlur={() => {
+            const raw = form[k];
+            const n = Number(raw);
+            if (raw === "" || isNaN(n) || n < minV) update(k, String(minV));
+            else if (n > maxV) update(k, String(maxV));
+          }}
+        />
+        <button
+          type="button"
+          className="rq-stepper-btn"
+          disabled={Number(form[k]) >= maxV}
+          onClick={() => update(k, String(Math.min(maxV, Number(form[k]) + 1)))}
+          aria-label="increase"
+        >+</button>
+      </div>
+    </div>
   );
   const phone = (guest: boolean) => {
     const k = guest ? "guestPhone" : "phone";
@@ -549,33 +569,37 @@ export default function RideRequest({
                           {location("to", t("الوجهة", "Destination"))}
                         </div>
                         <div className="rq-pair">
-                          {field(
-                            "day",
-                            t("تاريخ الذهاب", "Departure date"),
-                            "date",
-                            min.slice(0, 10),
-                          )}
-                          {field(
-                            "time",
-                            t("وقت الاستلام", "Pickup time"),
-                            "time",
-                            day === min.slice(0, 10) ? min.slice(11) : undefined,
-                          )}
+                          <DateField
+                            label={t("تاريخ الذهاب", "Departure date")}
+                            value={form.day}
+                            min={min.slice(0, 10)}
+                            onChange={(v) => update("day", v)}
+                            lang={lang}
+                          />
+                          <TimeField
+                            label={t("وقت الاستلام", "Pickup time")}
+                            value={form.time}
+                            min={day === min.slice(0, 10) ? min.slice(11) : undefined}
+                            onChange={(v) => update("time", v)}
+                            lang={lang}
+                          />
                         </div>
                         {round && (
                           <div className="rq-pair">
-                            {field(
-                              "returnDay",
-                              t("تاريخ العودة", "Return date"),
-                              "date",
-                              day || min.slice(0, 10),
-                            )}
-                            {field(
-                              "returnTime",
-                              t("وقت العودة", "Return time"),
-                              "time",
-                              returnDay === day ? time : undefined,
-                            )}
+                            <DateField
+                              label={t("تاريخ العودة", "Return date")}
+                              value={form.returnDay}
+                              min={day || min.slice(0, 10)}
+                              onChange={(v) => update("returnDay", v)}
+                              lang={lang}
+                            />
+                            <TimeField
+                              label={t("وقت العودة", "Return time")}
+                              value={form.returnTime}
+                              min={returnDay === day ? time : undefined}
+                              onChange={(v) => update("returnTime", v)}
+                              lang={lang}
+                            />
                           </div>
                         )}
                         <p className="rq-hint">
@@ -595,8 +619,8 @@ export default function RideRequest({
                       </div>
                       <div className="rq-details-body">
                         <div className="rq-pair">
-                          {counter("passengers", t("عدد الركاب", "Passengers"), 1)}
-                          {counter("bags", t("عدد الحقائب", "Bags"), 0)}
+                          {stepper("passengers", t("عدد الركاب", "Passengers"), 1, 20)}
+                          {stepper("bags", t("عدد الحقائب", "Bags"), 0, 30)}
                         </div>
                         {!counts && (
                           <p role="alert">
@@ -972,5 +996,185 @@ export default function RideRequest({
         </div>
       </div>
     </section>
+  );
+}
+
+function DateField({
+  label, value, min: minProp, onChange, lang,
+}: {
+  label: string; value: string; min?: string;
+  onChange: (v: string) => void; lang: "ar" | "en";
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const sel = value ? new Date(value + "T12:00") : null;
+  const minD = minProp ? new Date(minProp + "T12:00") : null;
+  const todayD = new Date(); todayD.setHours(12, 0, 0, 0);
+  const [vy, setVy] = useState(sel?.getFullYear() ?? todayD.getFullYear());
+  const [vm, setVm] = useState(sel?.getMonth() ?? todayD.getMonth());
+  const months = lang === "ar"
+    ? ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
+    : ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const dows = lang === "ar"
+    ? ["أح","إث","ثل","أر","خم","جم","سب"]
+    : ["S","M","T","W","T","F","S"];
+  const toggleOpen = () => {
+    if (!open) {
+      const d = sel ?? (minD && minD > todayD ? minD : todayD);
+      setVy(d.getFullYear()); setVm(d.getMonth());
+    }
+    setOpen((o) => !o);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [open]);
+  const daysInMonth = new Date(vy, vm + 1, 0).getDate();
+  const startDow = new Date(vy, vm, 1).getDay();
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < startDow; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+  const prevM = () => { if (vm === 0) { setVm(11); setVy((y) => y - 1); } else setVm((m) => m - 1); };
+  const nextM = () => { if (vm === 11) { setVm(0); setVy((y) => y + 1); } else setVm((m) => m + 1); };
+  const selectDay = (d: number) => { onChange(`${vy}-${pad(vm + 1)}-${pad(d)}`); setOpen(false); };
+  const isDisabled = (d: number) => !!minD && new Date(vy, vm, d, 12) < minD;
+  const isSel = (d: number) => !!sel && sel.getFullYear() === vy && sel.getMonth() === vm && sel.getDate() === d;
+  const isToday = (d: number) => todayD.getFullYear() === vy && todayD.getMonth() === vm && todayD.getDate() === d;
+  const display = sel ? `${pad(sel.getDate())}/${pad(sel.getMonth() + 1)}/${sel.getFullYear()}` : "";
+  return (
+    <div className="rq-field" ref={ref} style={{ position: "relative" }}>
+      <label>{label}</label>
+      <button type="button" className="rq-input rq-date-trigger" onClick={toggleOpen} aria-haspopup="dialog" aria-expanded={open}>
+        <span style={{ flex: 1, textAlign: "start" }}>
+          {display || <span style={{ opacity: 0.38, fontWeight: 400 }}>DD/MM/YYYY</span>}
+        </span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2.5" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      </button>
+      {open && (
+        <div className="rq-cal-pop" role="dialog" dir="ltr">
+          <div className="rq-cal-header">
+            <button type="button" className="rq-cal-nav" onClick={prevM}>‹</button>
+            <span>{months[vm]} {vy}</span>
+            <button type="button" className="rq-cal-nav" onClick={nextM}>›</button>
+          </div>
+          <div className="rq-cal-grid">
+            {dows.map((d, i) => <span key={i} className="rq-cal-dow">{d}</span>)}
+            {cells.map((d, i) =>
+              d ? (
+                <button key={i} type="button" disabled={isDisabled(d)} onClick={() => selectDay(d)}
+                  className={`rq-cal-day${isSel(d) ? " rq-cal-sel" : ""}${isToday(d) && !isSel(d) ? " rq-cal-today" : ""}`}
+                >{d}</button>
+              ) : <span key={i} />
+            )}
+          </div>
+          <div className="rq-cal-footer">
+            <button type="button" className="rq-cal-foot-btn" onClick={() => { onChange(""); setOpen(false); }}>
+              {lang === "ar" ? "مسح" : "Clear"}
+            </button>
+            <button type="button" className="rq-cal-foot-btn" onClick={() => {
+              const d = new Date();
+              onChange(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+              setOpen(false);
+            }}>
+              {lang === "ar" ? "اليوم" : "Today"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TimeField({
+  label, value, min: minTime, onChange, lang,
+}: {
+  label: string; value: string; min?: string;
+  onChange: (v: string) => void; lang: "ar" | "en";
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const to24 = (h12: number, m: number, ap: "AM" | "PM") => {
+    const h = ap === "PM" ? (h12 === 12 ? 12 : h12 + 12) : h12 === 12 ? 0 : h12;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  };
+  const parse = (v: string) => {
+    if (!v || !/^\d{2}:\d{2}$/.test(v)) return { h12: 12, m: 0, ap: "PM" as const };
+    const [hh, mm] = v.split(":").map(Number);
+    const rounded = Math.round(mm / 5) * 5;
+    return {
+      h12: hh === 0 ? 12 : hh > 12 ? hh - 12 : hh,
+      m: rounded >= 60 ? 55 : rounded,
+      ap: (hh < 12 ? "AM" : "PM") as "AM" | "PM",
+    };
+  };
+  const { h12, m: selMin, ap: ampm } = parse(value);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [open]);
+  const hours = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const minutes = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  const isDisabled = (h2: number, m2: number, a2: "AM" | "PM") =>
+    !!minTime && to24(h2, m2, a2) < minTime;
+  const set = (h2: number, m2: number, a2: "AM" | "PM") => onChange(to24(h2, m2, a2));
+  const display = value ? `${h12}:${String(selMin).padStart(2, "0")} ${ampm}` : "";
+  return (
+    <div className="rq-field" ref={ref} style={{ position: "relative" }}>
+      <label>{label}</label>
+      <button type="button" className="rq-input rq-time-trigger" onClick={() => setOpen((o) => !o)} aria-haspopup="dialog" aria-expanded={open}>
+        <span style={{ flex: 1, textAlign: "start" }}>
+          {display || <span style={{ opacity: 0.38, fontWeight: 400 }}>--:-- --</span>}
+        </span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 12" />
+        </svg>
+      </button>
+      {open && (
+        <div className="rq-time-pop" role="dialog" dir="ltr">
+          <div className="rq-time-col-labels">
+            <span>{lang === "ar" ? "الساعة" : "Hour"}</span>
+            <span>{lang === "ar" ? "الدقيقة" : "Min"}</span>
+            <span />
+          </div>
+          <div className="rq-time-cols">
+            <div className="rq-time-col">
+              {hours.map((h) => (
+                <button key={h} type="button" disabled={isDisabled(h, selMin, ampm)}
+                  onClick={() => set(h, selMin, ampm)}
+                  className={`rq-time-btn${h === h12 ? " rq-time-sel" : ""}`}
+                >{h}</button>
+              ))}
+            </div>
+            <div className="rq-time-col">
+              {minutes.map((m) => (
+                <button key={m} type="button" disabled={isDisabled(h12, m, ampm)}
+                  onClick={() => set(h12, m, ampm)}
+                  className={`rq-time-btn${m === selMin ? " rq-time-sel" : ""}`}
+                >{String(m).padStart(2, "0")}</button>
+              ))}
+            </div>
+            <div className="rq-time-col">
+              {(["AM", "PM"] as const).map((a) => (
+                <button key={a} type="button" disabled={isDisabled(h12, selMin, a)}
+                  onClick={() => set(h12, selMin, a)}
+                  className={`rq-time-btn${a === ampm ? " rq-time-sel" : ""}`}
+                >{a}</button>
+              ))}
+            </div>
+          </div>
+          <button type="button" className="rq-time-done" onClick={() => setOpen(false)}>
+            {lang === "ar" ? "تأكيد" : "Done"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
