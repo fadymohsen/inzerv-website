@@ -98,15 +98,6 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
             <p className="fade-up">{hero.text}</p>
           </div>
           <ServiceScene />
-          <nav className="service-shortcuts" aria-label={t.nav.services}>
-            {services.map(({ slug, Icon, cta }) => (
-              <Link key={slug} href={`/${lang}/${slug === "government-documents" ? "services/" + slug : slug}`}>
-                <span className="service-symbol"><Icon size={24} /></span>
-                {cta}
-                <ArrowIcon size={20} className="service-go" />
-              </Link>
-            ))}
-          </nav>
         </div>
       </section>
 
