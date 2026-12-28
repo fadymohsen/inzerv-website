@@ -1,5 +1,6 @@
 "use client";
 
+import { MapLink } from "@/components/limousine/MapLink";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/Button";
@@ -776,10 +777,10 @@ function LimousineDetailPanel({
             {(detail.pickupLat != null || detail.dropoffLat != null) && (
               <div className="border-t border-line pt-3 flex flex-col gap-0.5">
                 {detail.pickupLat != null && detail.pickupLng != null && (
-                  <InfoRow label={tr("موقع الاستلام","Pickup pin")} value={detail.pickupLat+", "+detail.pickupLng} dir="ltr" />
+                  <InfoRow label={tr("موقع الاستلام","Pickup pin")} value={<MapLink lat={detail.pickupLat} lng={detail.pickupLng} locale={locale} />} />
                 )}
                 {detail.dropoffLat != null && detail.dropoffLng != null && (
-                  <InfoRow label={tr("موقع الوصول","Destination pin")} value={detail.dropoffLat+", "+detail.dropoffLng} dir="ltr" />
+                  <InfoRow label={tr("موقع الوصول","Destination pin")} value={<MapLink lat={detail.dropoffLat} lng={detail.dropoffLng} locale={locale} />} />
                 )}
               </div>
             )}
@@ -1171,7 +1172,7 @@ function Timeline({
 
 /* ── Helpers ───────────────────────────────────────────────── */
 
-function InfoRow({ label, value, dir }: { label: string; value: string; dir?: string }) {
+function InfoRow({ label, value, dir }: { label: string; value: React.ReactNode; dir?: string }) {
   return (
     <div className="flex items-baseline gap-2 py-1">
       {label && <span className="shrink-0 text-xs text-ink-muted">{label}</span>}

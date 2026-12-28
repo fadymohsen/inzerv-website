@@ -1,5 +1,6 @@
 "use client";
 
+import { MapLink } from "@/components/limousine/MapLink";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AddressFields, addressLine, blankDetails, type Details } from "./AddressFields";
@@ -140,11 +141,8 @@ export function LocationMapPicker({
       )}
 
       {lat != null && lng != null && (
-        <p dir="ltr" className="tabular tabular-nums text-start text-xs text-ink-muted">
-          {t.mapPinned
-            .replace("{lat}", lat.toFixed(4))
-            .replace("{lng}", lng.toFixed(4))}
-        </p>
+        <MapLink lat={lat} lng={lng} locale={locale} />
+
       )}
 
       {airports.length > 0 && (
@@ -313,9 +311,6 @@ function MapPinModal({
     const next = worldToLatLng(worldX, worldY, zoom);
     setPin(next);
     setPickedAirportId(null);
-    if (!addr.trim()) {
-      setAddr(`${next.lat.toFixed(4)}, ${next.lng.toFixed(4)}`);
-    }
     void reverseGeocode(next.lat, next.lng);
   }
 
@@ -525,9 +520,8 @@ function MapPinModal({
             }}
             className="min-h-11 w-full rounded-btn border border-line px-3.5 text-sm text-navy focus:border-turquoise focus:outline-none"
           />
-          <p dir="ltr" className="tabular text-start text-xs text-ink-muted">
-            {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}
-          </p>
+          <MapLink {...pin} locale={locale} />
+
         </div>
 
         <div className="flex justify-end gap-2">
@@ -536,9 +530,10 @@ function MapPinModal({
           </button>
           <button
             type="button"
+            disabled={!addr.trim()}
             onClick={() =>
               onConfirm({
-                address: addr.trim() || `${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)}`,
+                address: addr.trim(),
                 lat: pin.lat,
                 lng: pin.lng,
                 airportId: pickedAirportId,

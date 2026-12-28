@@ -1,4 +1,5 @@
 "use client";
+import { MapLink } from "@/components/limousine/MapLink";
 import { useState, useEffect, useRef, useId } from "react";
 import type { Dict } from "@/dictionaries/en";
 import { models, notice, type Config, type Car, type Label } from "@/lib/ride";
@@ -55,6 +56,7 @@ type Quote = {
   available: boolean;
   reason?: string;
   car?: Car;
+  upgrades?: (Quote & { car: Car })[];
   rackFee: number;
   fare: number;
   extras: (Label & { price: number })[];
@@ -96,8 +98,12 @@ export default function RideRequest({
     [busy, setBusy] = useState(false),
     [reference, setReference] = useState("");
   const top = useRef<HTMLDivElement>(null);
+  const [upgrade, setUpgrade] = useState<Car["id"] | null>(null);
   const update = (key: keyof typeof form, value: string) => {
     setError("");
+    if (["from", "to", "passengers", "bags"].includes(key) && form[key] !== value) {
+      setUpgrade(null);
+    }
     setForm((f) => ({ ...f, [key]: value }));
   };
   const { status, setUser } = useSession();
@@ -196,7 +202,8 @@ export default function RideRequest({
       ctrl.abort();
     };
   }, [key]);
-  const quote = result?.key === key ? result.quote : undefined;
+  const recommendation = result?.key === key ? result.quote : undefined;
+  const quote = recommendation?.upgrades?.find(q => q.car.id === upgrade) ?? recommendation;
   const car = quote?.car;
   const money = (n: number) =>
     n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + t(" ج.م", " EGP");
@@ -209,6 +216,7 @@ export default function RideRequest({
     setFailed(false);
     setConfig(null);
     setResult(undefined);
+    setUpgrade(null);
     setExtras([]);
     setRetry((x) => x + 1);
   };
@@ -529,7 +537,7 @@ export default function RideRequest({
       {t("تواصل معنا عبر واتساب", "Ask us on WhatsApp")}
     </a>
   );
-  const row = (label: string, value?: string | number | null) =>
+  const row = (label: string, value?: React.ReactNode) =>
     value != null && value !== "" ? (
       <div className="rq-row">
         <span>{label}</span>
@@ -733,10 +741,9 @@ export default function RideRequest({
                           </div>
                           <div>
                             <small>
-                              {t(
-                                "السيارة المناسبة لرحلتك",
-                                "Your recommended ride",
-                              )}
+                              {quote === recommendation
+                                ? t("السيارة المناسبة لرحلتك", "Your recommended ride")
+                                : t("الترقية المختارة", "Your selected upgrade")}
                             </small>
                             <h2>{car.id}</h2>
                             <p>{models[car.id][lang]}</p>
@@ -759,6 +766,32 @@ export default function RideRequest({
                             )}
                           </div>
                         </div>
+                        {recommendation?.car && !!recommendation.upgrades?.length && (
+                          <fieldset className="rq-upgrades">
+                            <legend>{t("اختر السيارة المناسبة أو رقِّ الفئة", "Keep your recommended ride or upgrade")}</legend>
+                            {[recommendation, ...recommendation.upgrades].map((option, index) => {
+                              const vehicle = option.car!;
+                              const difference = option.total - recommendation.total;
+                              return (
+                                <label key={vehicle.id} className="rq-vehicle-choice">
+                                  <input type="radio" name="vehicle-class" value={vehicle.id}
+                                    checked={car.id === vehicle.id}
+                                    onChange={() => setUpgrade(index ? vehicle.id : null)} />
+                                  <span>
+                                    <bdi>{vehicle.id}</bdi>
+                                    <small>{models[vehicle.id][lang]}</small>
+                                  </span>
+                                  <span className="rq-option-price">
+                                    <bdi>{money(option.total)}</bdi>
+                                    <small>{index === 0 ? t("موصى بها", "Recommended")
+                                      : difference > 0 ? <bdi dir="ltr">+{money(difference)}</bdi>
+                                      : difference === 0 ? t("بنفس السعر", "Same fare") : t("ترقية", "Upgrade")}</small>
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </fieldset>
+                        )}
                         <p className="rq-hint">{notice[lang]}</p>
                       </>
                     )}
@@ -948,13 +981,13 @@ export default function RideRequest({
                       {data.pin &&
                         row(
                           t("موقع الاستلام", "Pickup pin"),
-                          data.pin.lat + ", " + data.pin.lng,
+                          <MapLink {...data.pin} locale={lang} />,
                         )}
                       {row(t("الوصول", "Destination"), data.dropoff)}
                       {data.endPin &&
                         row(
                           t("موقع الوصول", "Destination pin"),
-                          data.endPin.lat + ", " + data.endPin.lng,
+                          <MapLink {...data.endPin} locale={lang} />,
                         )}
                     </div>
 
