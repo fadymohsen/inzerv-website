@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS script supports an external Playwright installation via NODE_PATH. */
 // Run with the local site running and playwright-core plus Chrome available.
 const { chromium } = require("playwright-core");
 const fs = require("node:fs");

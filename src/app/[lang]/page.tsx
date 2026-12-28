@@ -17,9 +17,15 @@ import { HeroWords, ScrollWords } from "@/components/Motion";
 
 import { getDictionary } from "@/lib/dictionaries";
 import { StepCards } from "@/components/StepCards";
+import { pageMetadata } from "@/lib/page-metadata";
 import { hasLocale } from "@/lib/i18n";
 
 const vars = (o: Record<string, string>) => o as React.CSSProperties;
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  return hasLocale(lang) ? pageMetadata(lang, "home") : {};
+}
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
