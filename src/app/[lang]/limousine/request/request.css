@@ -292,6 +292,13 @@
   height: auto;
 }
 
+/* ── Trip step (step 0) ── */
+.rq-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 /* ── Details step (step 1) ── */
 .rq-details {
   display: flex;

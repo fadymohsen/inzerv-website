@@ -518,74 +518,91 @@ export default function RideRequest({
               </ol>
               <div className="rq-part" key={step}>
                 {step === 0 && (
-                  <>
-                    <div className="rq-toggle">
-                      {[false, true].map((v) => (
-                        <button
-                          key={String(v)}
-                          type="button"
-                          aria-pressed={round === v}
-                          onClick={() => setRound(v)}
-                        >
-                          {v
-                            ? t("ذهاب وعودة", "Round trip")
-                            : t("ذهاب فقط", "One way")}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="rq-pair">
-                      {location("from", t("مكان الاستلام", "Pickup"))}
-                      {location("to", t("الوجهة", "Destination"))}
-                    </div>
-                    <div className="rq-pair">
-                      {field(
-                        "day",
-                        t("تاريخ الذهاب", "Departure date"),
-                        "date",
-                        min.slice(0, 10),
-                      )}
-                      {field(
-                        "time",
-                        t("وقت الاستلام", "Pickup time"),
-                        "time",
-                        day === min.slice(0, 10) ? min.slice(11) : undefined,
-                      )}
-                    </div>
-                    {round && (
-                      <div className="rq-pair">
-                        {field(
-                          "returnDay",
-                          t("تاريخ العودة", "Return date"),
-                          "date",
-                          day || min.slice(0, 10),
+                  <div className="rq-trip">
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("المسار والموعد", "Route & schedule")}
+                      </div>
+                      <div className="rq-details-body">
+                        <div className="rq-toggle">
+                          {[false, true].map((v) => (
+                            <button
+                              key={String(v)}
+                              type="button"
+                              aria-pressed={round === v}
+                              onClick={() => setRound(v)}
+                            >
+                              {v
+                                ? t("ذهاب وعودة", "Round trip")
+                                : t("ذهاب فقط", "One way")}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="rq-pair">
+                          {location("from", t("مكان الاستلام", "Pickup"))}
+                          {location("to", t("الوجهة", "Destination"))}
+                        </div>
+                        <div className="rq-pair">
+                          {field(
+                            "day",
+                            t("تاريخ الذهاب", "Departure date"),
+                            "date",
+                            min.slice(0, 10),
+                          )}
+                          {field(
+                            "time",
+                            t("وقت الاستلام", "Pickup time"),
+                            "time",
+                            day === min.slice(0, 10) ? min.slice(11) : undefined,
+                          )}
+                        </div>
+                        {round && (
+                          <div className="rq-pair">
+                            {field(
+                              "returnDay",
+                              t("تاريخ العودة", "Return date"),
+                              "date",
+                              day || min.slice(0, 10),
+                            )}
+                            {field(
+                              "returnTime",
+                              t("وقت العودة", "Return time"),
+                              "time",
+                              returnDay === day ? time : undefined,
+                            )}
+                          </div>
                         )}
-                        {field(
-                          "returnTime",
-                          t("وقت العودة", "Return time"),
-                          "time",
-                          returnDay === day ? time : undefined,
+                        <p className="rq-hint">
+                          {t(
+                            "بتوقيت مصر · الحد الأدنى للحجز المسبق",
+                            "Egypt local time · Book at least",
+                          )}{" "}
+                          {config?.leadMinutes ?? 60}{" "}
+                          {t("دقيقة", "minutes ahead")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("الركاب والحقائب", "Passengers & bags")}
+                      </div>
+                      <div className="rq-details-body">
+                        <div className="rq-pair">
+                          {counter("passengers", t("عدد الركاب", "Passengers"), 1)}
+                          {counter("bags", t("عدد الحقائب", "Bags"), 0)}
+                        </div>
+                        {!counts && (
+                          <p role="alert">
+                            {t(
+                              "أدخل عدد الركاب والحقائب. الحد الأدنى راكب واحد.",
+                              "Enter both counts with at least one passenger.",
+                            )}
+                          </p>
                         )}
                       </div>
-                    )}
-                    <p className="rq-hint">
-                      {t(
-                        "بتوقيت مصر · الحد الأدنى للحجز المسبق",
-                        "Egypt local time · Book at least",
-                      )}{" "}
-                      {config?.leadMinutes ?? 60} {t("دقيقة", "minutes ahead")}
-                    </p>
-                    <div className="rq-pair">
-                      {counter("passengers", t("عدد الركاب", "Passengers"), 1)}
-                      {counter("bags", t("عدد الحقائب", "Bags"), 0)}
                     </div>
-                    {!counts && (
-                      <p role="alert">
-                        {t(
-                          "أدخل عدد الركاب والحقائب. الحد الأدنى راكب واحد.",
-                          "Enter both counts with at least one passenger.",
-                        )}
-                      </p>
-                    )}
+
                     {failed || (config && !config.routes.length) ? (
                       <div className="rq-unavailable">
                         {t(
@@ -602,6 +619,7 @@ export default function RideRequest({
                         {t("جارٍ تحميل المسارات…", "Loading routes…")}
                       </p>
                     ) : null}
+
                     {car && (
                       <>
                         <div className="rq-car">
@@ -644,11 +662,13 @@ export default function RideRequest({
                         <p className="rq-hint">{notice[lang]}</p>
                       </>
                     )}
+
                     {key && result?.key !== key && (
                       <p role="status">
                         {t("جارٍ تحديد السيارة…", "Finding your ride…")}
                       </p>
                     )}
+
                     {!!config?.routes.length &&
                     counts &&
                     result?.key === key &&
@@ -669,7 +689,7 @@ export default function RideRequest({
                         {assist}
                       </div>
                     ) : null}
-                  </>
+                  </div>
                 )}
                 {step === 1 && (
                   <div className="rq-details">
