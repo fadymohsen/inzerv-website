@@ -767,39 +767,95 @@ export default function RideRequest({
                   </>
                 )}
                 {step === 2 && (
-                  <>
+                  <div className="rq-review">
                     <h2>{t("راجع تفاصيل الرحلة", "Review your ride")}</h2>
-                    {row(t("المسار", "Route"), start + t(" ← ", " → ") + end)}
-                    {row(t("الذهاب", "Departure"), departure.replace("T", " "))}
-                    {row(t("العودة", "Return"), back.replace("T", " "))}
-                    {row(t("السيارة", "Vehicle"), car?.id)}
-                    {row(t("الركاب", "Passengers"), passengers)}
-                    {row(t("الحقائب", "Bags"), bags)}
-                    {row(t("الاسم", "Name"), data.name)}
-                    {row(t("الموبايل", "Phone"), data.phone)}
-                    {row(t("المسافر", "Passenger"), data.guestName)}
-                    {row(t("هاتف المسافر", "Passenger phone"), data.guestPhone)}
-                    {row(t("الاستلام", "Pickup"), data.pickup)}
-                    {data.pin &&
-                      row(
-                        t("موقع الاستلام", "Pickup pin"),
-                        data.pin.lat + ", " + data.pin.lng,
-                      )}
-                    {row(t("الوصول", "Destination"), data.dropoff)}
-                    {data.endPin &&
-                      row(
-                        t("موقع الوصول", "Destination pin"),
-                        data.endPin.lat + ", " + data.endPin.lng,
-                      )}
-                    {row(t("الطيران", "Flight"), data.flight)}
-                    {row(t("الشركة", "Airline"), data.airline)}
-                    {row(
-                      t("الوصول المتوقع", "Arrival"),
-                      data.arrival?.replace("T", " "),
+
+                    {car && (
+                      <div className="rq-review-mini-car">
+                        <div className="rq-review-mini-car-visual">
+                          {car.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={car.image} alt={models[car.id][lang]} />
+                          ) : (
+                            <Vehicle name={car.id} id="review-vehicle" />
+                          )}
+                        </div>
+                        <div className="rq-review-mini-car-info">
+                          <strong>{car.id}</strong>
+                          <span>{models[car.id][lang]}</span>
+                          <span>
+                            {t("حتى", "Up to")} {car.seats}{" "}
+                            {t("ركاب", "passengers")} ·{" "}
+                            {quote?.rackFee ? 20 : car.bags}{" "}
+                            {t("حقائب", "bags")}
+                          </span>
+                        </div>
+                      </div>
                     )}
-                    {row(t("الصالة", "Terminal"), data.terminal)}
-                    {row(t("ملاحظات", "Notes"), data.notes)}
-                  </>
+
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("تفاصيل الرحلة", "Trip details")}
+                      </div>
+                      {row(t("المسار", "Route"), start + t(" ← ", " → ") + end)}
+                      {row(t("الذهاب", "Departure"), departure.replace("T", " "))}
+                      {round && row(t("العودة", "Return"), back.replace("T", " "))}
+                      {row(t("الركاب", "Passengers"), passengers)}
+                      {row(t("الحقائب", "Bags"), bags)}
+                    </div>
+
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("بيانات التواصل", "Contact")}
+                      </div>
+                      {row(t("الاسم", "Name"), data.name)}
+                      {row(t("الموبايل", "Phone"), data.phone)}
+                      {row(t("المسافر", "Passenger"), data.guestName)}
+                      {row(t("هاتف المسافر", "Passenger phone"), data.guestPhone)}
+                    </div>
+
+                    <div className="rq-review-group">
+                      <div className="rq-review-heading">
+                        {t("العناوين", "Addresses")}
+                      </div>
+                      {row(t("الاستلام", "Pickup"), data.pickup)}
+                      {data.pin &&
+                        row(
+                          t("موقع الاستلام", "Pickup pin"),
+                          data.pin.lat + ", " + data.pin.lng,
+                        )}
+                      {row(t("الوصول", "Destination"), data.dropoff)}
+                      {data.endPin &&
+                        row(
+                          t("موقع الوصول", "Destination pin"),
+                          data.endPin.lat + ", " + data.endPin.lng,
+                        )}
+                    </div>
+
+                    {airport && (
+                      <div className="rq-review-group">
+                        <div className="rq-review-heading">
+                          {t("بيانات الطيران", "Flight details")}
+                        </div>
+                        {row(t("رقم الرحلة", "Flight"), data.flight)}
+                        {row(t("شركة الطيران", "Airline"), data.airline)}
+                        {row(
+                          t("الوصول المتوقع", "Expected arrival"),
+                          data.arrival?.replace("T", " "),
+                        )}
+                        {row(t("الصالة", "Terminal"), data.terminal)}
+                      </div>
+                    )}
+
+                    {data.notes && (
+                      <div className="rq-review-group">
+                        <div className="rq-review-heading">
+                          {t("ملاحظات", "Notes")}
+                        </div>
+                        <p className="rq-review-note">{data.notes}</p>
+                      </div>
+                    )}
+                  </div>
                 )}
                 {total}
                 {step === 2 && (status === "anonymous" || needsLogin) && (
