@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { remainingBags, seatPlan, trunk, fullness } from "@/lib/seat-plan";
 import { models, type Car } from "@/lib/ride";
 import "./builder.css";
@@ -480,13 +481,19 @@ export function RideBuilder({
     : remainingBags(capacity(id), cargo);
   const rackRoom = 20-bags.small-bags.medium-bags.large;
   const full = sizes.every(size=>remaining[size]===0);
-  const capacityRow = (label:string, values:Bags) => <tr>
-    <th scope="row">{label}</th>
-    {sizes.map(size=><td key={size}><b key={values[size]} data-full={!values[size]}>{values[size]}</b></td>)}
-  </tr>;
   const names = ar
     ? ["صغيرة", "متوسطة", "كبيرة"]
     : ["Small", "Medium", "Large"];
+  const capacityRow = (label:string, values:Bags, alternatives=false) => <tr>
+    <th scope="row">{label}</th>
+    {sizes.map((size,index)=><Fragment key={size}>
+      <td className={alternatives ? "rb-room-option" : undefined}>
+        {alternatives && <span className="rb-room-size">{names[index]}</span>}
+        <b key={values[size]} data-full={!values[size]}>{values[size]}</b>
+      </td>
+      {alternatives && index < sizes.length-1 && <td className="rb-room-or">{ar ? "أو" : "or"}</td>}
+    </Fragment>)}
+  </tr>;
   return (
     <div className="rb">
       <div className="rb-road">
@@ -564,10 +571,9 @@ export function RideBuilder({
         {!over && <div className="rb-room" aria-live="polite" aria-atomic="true">
           <table>
             <caption>{ar?"كم حقيبة إضافية تتسع لها السيارة؟":"How many more bags fit?"}</caption>
-            <thead><tr><td />
-            {names.map(name=><th scope="col" key={name}>{name}</th>)}</tr></thead>
+
             <tbody>
-              {capacityRow(ar ? "المتبقي" : "Remaining", remaining)}
+              {capacityRow(ar ? "المتبقي" : "Remaining", remaining, true)}
               {rack && capacityRow(ar?"مع الشبكة":"With rack",{small:rackRoom,medium:rackRoom,large:rackRoom})}
             </tbody>
           </table>

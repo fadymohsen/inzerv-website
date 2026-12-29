@@ -527,3 +527,12 @@
   .rq-builder .rb-road { padding-block: .25rem; }
   .rq-builder .rb-illustration { margin-block: 0; max-height: 14svh; }
 }
+.rb-room-or { display:inline-block; margin-inline-start:.25rem; color:#526b7c; font-size:.68rem; font-weight:600; }
+.rb-bags > div { padding-bottom:.65rem; }
+.rb-room td { position:relative; }
+.rb-room-or { display:block; margin:.15rem auto 0; text-align:center; }
+.rb-room-or { display:inline-block; margin:0 .28rem; vertical-align:middle; }
+.rb-room-or { width:1.45rem; padding-inline:0!important; text-align:center; color:#526b7c; font-size:.68rem; font-weight:600; }
+.rb-room-option { vertical-align:middle; }
+.rb-room-size { display:block; margin-bottom:.25rem; color:#456071; font-size:.74rem; font-weight:600; white-space:nowrap; }
+.rb-room-or { width:2rem; padding-inline:0!important; text-align:center; color:#526b7c; font-size:.68rem; font-weight:600; }
