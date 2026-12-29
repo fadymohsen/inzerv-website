@@ -747,75 +747,66 @@ export function Assistance({ lang }: { lang: Locale }) {
                   </>
                 ) : (
                   <>
-                    <div className="air-summary">
-                      {f.flight} · {f.airline} {f.otherAirport}
-                      <button type="button" onClick={() => move(2)}>
-                        {t("تعديل البيانات", "Edit details")}
-                      </button>
-                    </div>
-                    <p>
-                      {f.name} · <bdi>{toE164(f.phone, f.country)}</bdi>{" "}
-                      {f.email}
-                    </p>
-                    {f.other && (
-                      <p>
-                        {f.traveller} ·{" "}
-                        <bdi>{toE164(f.contact, f.guestCountry)}</bdi>
-                      </p>
-                    )}
-                    <p>
-                      {[
-                        ...(pack.companions
-                          ? f.companions.slice(0, n - 1)
-                          : []),
-                        f.notes,
-                        f.unusual,
-                        f.mobility,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    <p>
-                      {t("الحقائب الكبيرة", "Large bags")} {f.large} ·{" "}
-                      {t("الصغيرة", "Small bags")} {f.small}
-                    </p>
-                    <p>
-                      {t(pack.startAr, pack.startEn)} {t("←", "→")}{" "}
-                      {t(pack.endAr, pack.endEn)} ·{" "}
-                      {t(pack.detailsAr, pack.detailsEn)}
-                    </p>
-                    {breakdown(pack)}
-                    {f.extras.map((k) => (
-                      <p key={k}>
-                        {extra(k)} +
-                        {subtotal(k === "porter" ? pack.porter! : pack.lounge!)}
-                      </p>
-                    ))}
-                    <p>
-                      {t("شروط التغيير والإلغاء", "Changes and cancellations")}{" "}
-                      · {t(pack.termsAr, pack.termsEn)}
-                    </p>
-                    <p>
-                      {t(
-                        "يتاح الدفع بعد تأكيد التوافر. يتأكد الحجز بعد نجاح الدفع.",
-                        "Payment opens after availability is verified. Payment confirms your booking.",
-                      )}
-                    </p>
-                    {login && (
-                      <a
-                        className="underline"
-                        href={"/" + lang + "/signin?next=/" + lang + "/airport"}
-                      >
+                    <div className="air-review">
+                      <section className="air-review-card air-review-flight">
+                        <div className="air-review-title">
+                          <span className="air-review-icon"><RideIcon name={out ? "departure" : "arrival"} /></span>
+                          <div><small>{t("تفاصيل الرحلة", "Flight details")}</small><h3>{t("المطار والموعد", "Airport & schedule")}</h3></div>
+                          <button type="button" onClick={() => move(0)}>{t("تعديل", "Edit")}</button>
+                        </div>
+                        <p>{summary}</p>
+                        <div className="air-review-facts">
+                          <div><small>{t("رقم الرحلة", "Flight number")}</small><bdi>{f.flight}</bdi></div>
+                          {f.airline && <div><small>{t("شركة الطيران", "Airline")}</small>{f.airline}</div>}
+                          {f.otherAirport && <div><small>{t("المطار الآخر", "Other airport")}</small>{f.otherAirport}</div>}
+                        </div>
+                      </section>
+                      <section className="air-review-card air-review-package">
+                        <div className="air-review-title">
+                          <span className="air-review-icon"><RideIcon name="ticket" /></span>
+                          <div><small>{t("اختيارك", "Your selection")}</small><h3>{label(pack)}</h3></div>
+                          <button type="button" onClick={() => move(1)}>{t("تغيير", "Change")}</button>
+                        </div>
+                        <p>{t(pack.startAr, pack.startEn)} <span aria-hidden>←</span> {t(pack.endAr, pack.endEn)}</p>
+                        <p>{t(pack.detailsAr, pack.detailsEn)}</p>
+                        <div className="air-review-facts">
+                          <div><small>{t("البالغون", "Adults")}</small>{f.counts[0]}</div>
+                          <div><small>{t("الأطفال", "Children")}</small>{f.counts[1]}</div>
+                          <div><small>{t("الرضّع", "Infants")}</small>{f.counts[2]}</div>
+                          <div><small>{t("الأمتعة", "Bags")}</small>{t("كبيرة", "Large")} {f.large} · {t("صغيرة", "Small")} {f.small}</div>
+                        </div>
+                        <div className="air-review-pricing">
+                          {breakdown(pack)}
+                          {f.extras.map(k => <div className="air-review-extra" key={k}>{extra(k)}<bdi>+{subtotal(k === "porter" ? pack.porter! : pack.lounge!)}</bdi></div>)}
+                        </div>
+                        <p className="air-review-terms">{t(pack.termsAr, pack.termsEn)}</p>
+                      </section>
+                      <section className="air-review-card air-review-contact">
+                        <div className="air-review-title">
+                          <span className="air-review-icon"><RideIcon name="sign" /></span>
+                          <div><small>{t("بيانات التواصل", "Contact details")}</small><h3>{f.name}</h3></div>
+                          <button type="button" onClick={() => move(2)}>{t("تعديل البيانات", "Edit details")}</button>
+                        </div>
+                        <div className="air-review-facts">
+                          <div><small>{t("الهاتف", "Phone")}</small><bdi>{toE164(f.phone, f.country)}</bdi></div>
+                          {f.email && <div><small>{t("البريد الإلكتروني", "Email")}</small><bdi>{f.email}</bdi></div>}
+                          {f.other && <div><small>{t("المسافر", "Traveller")}</small>{f.traveller} · <bdi>{toE164(f.contact, f.guestCountry)}</bdi></div>}
+                          {!!f.companions.filter(Boolean).length && <div><small>{t("المرافقون", "Companions")}</small>{f.companions.filter(Boolean).join("، ")}</div>}
+                          {(f.notes || f.unusual || f.mobility) && <div><small>{t("ملاحظات وطلبات", "Notes & requests")}</small>{[f.unusual,f.mobility,f.notes].filter(Boolean).join(" · ")}</div>}
+                        </div>
+                      </section>
+                      <p className="air-review-payment">{t("يتاح الدفع بعد تأكيد التوافر. يتأكد الحجز بعد نجاح الدفع.", "Payment opens after availability is verified. Payment confirms your booking.")}</p>
+                      {login && <a className="air-review-login" href={"/" + lang + "/signin?next=/" + lang + "/airport"}>
                         {t("سجل الدخول لإرسال الطلب", "Sign in to submit")}
-                      </a>
-                    )}
+                      </a>}
+                    </div>
                   </>
                 )}
               </>
             )}
             {step !== 1 && (
-              <div className="air-actions">
-                {pack && step >= 2 && <strong>{subtotal(total)}</strong>}
+              <div className={step === 0 ? "air-actions" : "air-actions air-actions-sticky"}>
+                {pack && step >= 2 && <strong className="air-actions-total"><small>{t("الإجمالي التقديري", "Estimated total")}</small>{subtotal(total)}</strong>}
                 <button
                   className={buttonClass("primary", "flex-1")}
                   disabled={busy}

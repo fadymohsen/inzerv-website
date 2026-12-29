@@ -161,14 +161,16 @@
   text-decoration: underline;
   font-weight: 600;
 }
-.air-actions {
+.air-actions-sticky {
   position: sticky;
   bottom: 5.7rem;
+  z-index: 2;
+}
+.air-actions {
   padding: 0.55rem;
   border: 1px solid #dae6ea;
   border-radius: 1rem;
   background: white;
-  z-index: 2;
   box-shadow: 0 6px 25px #06254414;
 }
 .air-book input[type="checkbox"] {
@@ -243,4 +245,90 @@
 }
 @media (max-width: 365px) {
   .air-flight { grid-template-columns: minmax(0, 1fr); }
+}
+
+.air-review { display:grid; gap:1rem; }
+.air-review-card { min-width:0; display:grid; gap:.9rem; padding:clamp(1rem,3vw,1.5rem); border:1px solid #d8e5eb; border-radius:1.15rem; background:linear-gradient(145deg,#fff,#f8fbfc); box-shadow:0 8px 24px #06254408; }
+.air-review-title { display:flex; align-items:center; gap:.8rem; min-width:0; }
+.air-review-icon { flex:none; display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:.85rem; color:#08767c; background:#e3f7f4; }
+.air-review-title > div { flex:1; min-width:0; }
+.air-review-title small,.air-review-facts small,.air-actions-total small { display:block; color:#647b8a; font-size:.78rem; }
+.air-review-title h3 { margin:0; color:#062544; font-size:1.06rem; font-weight:700; }
+.air-review-title button,.air-review-login { flex:none; color:#08777c; font-size:.88rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.air-review-card > p { margin:0; line-height:1.75; }
+.air-review-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; padding-top:.8rem; border-top:1px solid #e2ebef; overflow-wrap:anywhere; }
+.air-review-facts > div { display:grid; align-content:start; gap:.2rem; min-width:0; }
+.air-review-pricing { display:grid; gap:.45rem; padding:.9rem 1rem; border-radius:.85rem; background:#f0f6f8; }
+.air-review-extra { display:flex; justify-content:space-between; gap:.5rem; }
+.air-review-terms,.air-review-payment { color:#607789; font-size:.87rem; }
+.air-review-payment { margin:0; padding:.85rem 1rem; border-inline-start:3px solid #11b7bd; border-radius:.5rem; background:#eff8f8; }
+.air-actions-sticky { flex-wrap:wrap; }
+.air-actions-total { display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%; color:#08777c; font-size:1.1rem; }
+@media(min-width:760px) {
+ .air-review { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .air-review-package,.air-review-contact { grid-column:span 1; }
+ .air-review-payment { grid-column:1/-1; }
+ .air-actions-total { width:auto; display:block; }
+}
+
+/* Keep the airport review in a deliberate single column at tablet and phone widths. */
+.air-review { grid-template-columns:minmax(0,1fr); gap:.8rem; }
+.air-review-card { gap:.75rem; padding:1rem; border-radius:1rem; box-shadow:0 5px 18px #0625440a; }
+.air-review-title { gap:.65rem; }
+.air-review-icon { width:2.35rem; height:2.35rem; }
+.air-review-title h3 { font-size:1rem; line-height:1.4; }
+.air-review-title button { padding:.4rem .2rem; border-radius:.45rem; }
+.air-review-title button:focus-visible,.air-actions button:focus-visible { outline:3px solid #11b7bd; outline-offset:3px; }
+.air-review-card > p { font-size:.9rem; }
+.air-review-flight { background:linear-gradient(140deg,#f3fbfc,#fff 64%); }
+.air-review-package { border-color:#c6e3e5; }
+.air-review-pricing { gap:.35rem; }
+.air-review-pricing .grid > div { padding:.15rem 0; }
+.air-review-terms { padding-top:.65rem; border-top:1px solid #e2ebef; }
+.air-review-payment { line-height:1.6; }
+.air-actions-sticky { position:static; bottom:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem; }
+.air-actions-total { width:auto; min-width:5.5rem; text-align:end; line-height:1.35; }
+.air-actions button { min-height:2.8rem; }
+@media(min-width:760px) {
+ .air-review { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .air-review-flight,.air-review-package,.air-review-contact { grid-column:span 1; }
+ .air-review-flight { grid-row:span 2; }
+ .air-review-payment { grid-column:1/-1; }
+ .air-actions-sticky { display:flex; }
+}
+@media(max-width:420px) {
+ .air-review-title { flex-wrap:wrap; }
+ .air-review-title button { margin-inline-start:auto; }
+ .air-review-facts { gap:.65rem; }
+ .air-review-facts > div { font-size:.9rem; }
+ .air-actions-sticky { grid-template-columns:minmax(0,1fr) auto; }
+ .air-actions-total { min-width:4.5rem; font-size:1rem; }
+}
+
+.air-review-flight { align-content:start; gap:.85rem; }
+.air-review-flight .air-review-title { min-height:2.5rem; }
+.air-review-flight > p { padding:.7rem .8rem; border-radius:.7rem; background:#edf5f8; font-weight:600; }
+.air-review-flight .air-review-facts { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+.air-review-flight .air-review-facts > div { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.55rem .65rem; border-radius:.65rem; background:#f7fafb; }
+.air-review-flight .air-review-facts small { flex:none; }
+@media(min-width:760px) {
+ .air-review-flight { grid-row:auto; }
+}
+.air-review-contact .air-review-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.air-review-contact .air-review-facts > div { display:grid; grid-template-columns:minmax(0,1fr); justify-content:start; gap:.3rem; padding:.65rem .7rem; border:1px solid #e3edf0; border-radius:.7rem; background:#f8fbfc; }
+.air-review-contact .air-review-facts small { font-size:.74rem; }
+@media(max-width:420px) {
+ .air-review-contact .air-review-facts { grid-template-columns:minmax(0,1fr); }
+}
+@media(min-width:760px) {
+ .air-review-flight,.air-review-contact { grid-column:1; grid-row:auto; }
+ .air-review-package { grid-column:2; grid-row:1 / span 2; align-self:start; }
+ .air-review-payment { grid-column:1/-1; }
+}
+@media(min-width:760px) {
+ .air-review { grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto; align-items:stretch; }
+ .air-review-flight { grid-column:1; grid-row:1; height:100%; }
+ .air-review-contact { grid-column:1; grid-row:2; height:100%; }
+ .air-review-package { grid-column:2; grid-row:1 / span 2; height:100%; align-content:start; }
+ .air-review-payment { grid-row:3; }
 }
