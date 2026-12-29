@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
-import { ArrowIcon, DocumentIcon } from "@/components/Icons";
+import { ArrowIcon, DocumentIcon, PhoneIcon } from "@/components/Icons";
 import { getCatalog } from "@/lib/catalog";
-import { WHATSAPP_CONTACTS } from "@/lib/config";
+import { SUPPORT_PHONE_MOBILE, WHATSAPP_CONTACTS } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { processingTime, serviceDescription, serviceName } from "@/lib/format";
 import { hasLocale } from "@/lib/i18n";
@@ -47,7 +47,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
     href: `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`,
     label: lang === "ar" ? `واتساب · ${contactName}` : `WhatsApp · ${contactName}`,
   }));
-  const webRegisterLabel = lang === "ar" ? "تسجيل عبر الويبسايت" : "Register via Website";
+  const webRegisterLabel = lang === "ar" ? "تسجيل عبر الموقع" : "Register via Website";
+  const callLabel = lang === "ar" ? "اتصال" : "Call";
   const description = serviceDescription(s, lang);
   const time = processingTime(s, lang);
   const price = money(s.servicePrice, lang);
@@ -151,8 +152,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
             </dl>
 
             {!s.isBlocked && (
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 px-8 text-base">
+              <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 w-full px-6 text-base sm:w-auto">
                   {webRegisterLabel}
                   <ArrowIcon size={20} />
                 </ButtonLink>
@@ -162,12 +163,20 @@ export default async function ServicePage({ params }: ServicePageProps) {
                     href={c.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-14 items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-8 text-base font-semibold text-white transition-opacity hover:opacity-90"
+                    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-5 text-base font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1fbd5b] sm:w-auto"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     {c.label}
                   </a>
                 ))}
+                <a
+                  href={`tel:+2${SUPPORT_PHONE_MOBILE}`}
+                  aria-label={`${callLabel} · +2${SUPPORT_PHONE_MOBILE}`}
+                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-btn border-2 border-navy bg-navy px-7 text-base font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#0b3b61] sm:w-auto"
+                >
+                  <PhoneIcon size={19} />
+                  {callLabel}
+                </a>
               </div>
             )}
           </div>
@@ -253,8 +262,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
                   : `Start your order now · ${price} ${dict.common.perCopy}`}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 px-8 text-base">
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap lg:w-auto">
+              <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 w-full px-6 text-base sm:w-auto">
                 {webRegisterLabel}
                 <ArrowIcon size={20} />
               </ButtonLink>
@@ -264,12 +273,20 @@ export default async function ServicePage({ params }: ServicePageProps) {
                   href={c.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-8 text-base font-semibold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-5 text-base font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1fbd5b] sm:w-auto"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                   {c.label}
                 </a>
               ))}
+              <a
+                href={`tel:+2${SUPPORT_PHONE_MOBILE}`}
+                aria-label={`${callLabel} · +2${SUPPORT_PHONE_MOBILE}`}
+                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-btn border-2 border-navy bg-navy px-7 text-base font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#0b3b61] sm:w-auto"
+              >
+                <PhoneIcon size={19} />
+                {callLabel}
+              </a>
             </div>
           </div>
         </section>

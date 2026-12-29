@@ -1,4 +1,5 @@
 import { backend, clearToken, getToken, isSameOrigin, json, readJson } from "@/lib/server/backend";
+import { sendOrderNotification } from "@/lib/server/order-notification";
 
 /** Only these backend calls may be made through this proxy. */
 const ALLOWED: { method: string; pattern: RegExp; public?: boolean }[] = [
@@ -72,12 +73,33 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
 
   // The backend exposes gov-request cancel as PATCH; the browser calls it with POST through this proxy.
   const isGovCancel = /^requests\/[0-9a-f-]{36}\/cancel$/i.test(joined);
+  const requestBody = method === "POST" ? await readJson(req) : undefined;
   const res = await backend(`/${joined}`, {
     method: isGovCancel ? "PATCH" : method,
     token,
-    body: method === "POST" ? await readJson(req) : undefined,
+    body: requestBody,
   });
   if (res.status === 401 && token) await clearToken();
+
+  const orderKind = joined === "requests"
+    ? "Government documents" as const
+    : joined === "airport/orders"
+      ? "Airport service" as const
+      : joined === "limousine/requests" || joined === "limousine/bookings"
+        ? "Limousine" as const
+        : null;
+  if (method === "POST" && res.ok && orderKind && requestBody) {
+    try {
+      await sendOrderNotification({
+        kind: orderKind,
+        payload: requestBody,
+        order: res.data,
+      });
+    } catch (error) {
+      // The order is already saved upstream; keep its successful response and log only the mail failure.
+      console.error("Order notification email failed", orderKind, error instanceof Error ? error.message : "Unknown error");
+    }
+  }
   if (joined.startsWith("airport/") && res.ok && !res.data)
     return json({ message: "Invalid airport response" }, 502);
   return Response.json(res.data ?? { message: "Error" }, {

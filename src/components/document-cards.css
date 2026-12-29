@@ -38,12 +38,15 @@
 .doc-footer { margin: 0 1.15rem 1.15rem; border-top: 1px dashed #cadbe4; }
 .doc-footer button { width: 100%; min-height: 48px; justify-content: space-between; cursor: pointer; font-weight: 600; color: #08646b; }
 .doc-footer button span { font-size: 1.35rem; }
-.doc-actions { display: grid; grid-template-columns: 1.18fr 1fr; gap: .55rem; }
+.doc-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap: .55rem; }
 .doc-actions a { justify-content: center; gap: .4rem; min-height: 48px; border-radius: .85rem; font-size: .9rem; font-weight: 600; background: #062544; color: white; padding: .4rem; text-align: center; }
 .doc-actions svg { flex: none; }
-.doc-actions a + a { background: #e1f8ec; color: #075e40; }
-.doc-actions a:hover { background: #10b7be; color: #062544; }
-.doc-actions a + a:hover { background: #b5f0d2; color: #06452f; }
+.doc-actions .doc-action--website { background: #10b7be; color: #062544; }
+.doc-actions .doc-action--website:hover { background: #0da5ad; color: #062544; }
+.doc-actions .doc-action--whatsapp { background: #25d366; color: #fff; }
+.doc-actions .doc-action--whatsapp:hover { background: #1fbd5b; color: #fff; }
+.doc-actions .doc-action--call { background: #062544; color: #fff; }
+.doc-actions .doc-action--call:hover { background: #0b3b61; color: #fff; }
 .doc-blocked { padding: .8rem; font-size: .9rem; background: #fff4df; color: #784810; border-radius: .7rem; }
 .doc-sheet { position: fixed; margin: auto; inset: 0; width: min(100%,34rem); max-width: none; max-height: 90dvh; border-radius: 1.6rem; color: #062544; }
 .doc-sheet::backdrop { background: #031a30a6; backdrop-filter: blur(5px); }

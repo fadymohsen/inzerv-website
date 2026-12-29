@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/PageHero";
 import { ServiceGrid, type CardData } from "@/components/ServiceGrid";
 import { getCatalog } from "@/lib/catalog";
-import { WHATSAPP_CONTACTS } from "@/lib/config";
+import { SUPPORT_PHONE_MOBILE, WHATSAPP_CONTACTS } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { serviceNotices } from "@/lib/service-rules";
 import { processingTime, serviceDescription, serviceName } from "@/lib/format";
@@ -83,6 +83,8 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
                 checkoutHref: `/${lang}/checkout?service=${s.type}`,
                 orderLabel: lang === "ar" ? "اطلب أونلاين" : "Order online",
                 whatsappContacts,
+                callHref: `tel:+2${SUPPORT_PHONE_MOBILE}`,
+                callLabel: lang === "ar" ? "اتصال" : "Call",
                 isBlocked: !!s.isBlocked,
                 blockedLabel: t.checkout.rules.blocked,
                 showLabel: t.services.showDetails,

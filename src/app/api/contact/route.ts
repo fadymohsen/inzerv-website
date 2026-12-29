@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { isSameOrigin } from "@/lib/server/backend";
+import { backend, isSameOrigin } from "@/lib/server/backend";
 
 const ADMIN_EMAIL = "hello@inzerv.com";
 const FROM_EMAIL = "Inzerv <hello@inzerv.com>";
@@ -74,6 +74,24 @@ export async function POST(req: Request) {
 
     const lang: Lang = locale === "ar" ? "ar" : "en";
     const ticketRef = generateTicketRef();
+    const savedTicket = await backend("/support/tickets/intake", {
+      method: "POST",
+      body: {
+        name: name.trim(),
+        email: cleanEmail.toLowerCase(),
+        topic: topic ? String(topic).trim() : (lang === "ar" ? "استفسار عام" : "General enquiry"),
+        message: message.trim(),
+        orderRef: orderRef ? String(orderRef).trim() : "",
+        ticketRef,
+        locale: lang,
+        source: service ? "services" : "contact",
+      },
+    });
+    if (!savedTicket.ok) {
+      console.error("Support ticket persistence failed", savedTicket.status);
+      return NextResponse.json({ error: "We could not save your enquiry. Please try again." }, { status: 503 });
+    }
+
     const safeName = escapeHtml(name.trim());
     const safeEmail = escapeHtml(cleanEmail);
     const safeTopic = escapeHtml(topic ? String(topic).trim() : "General");

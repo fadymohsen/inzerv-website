@@ -1,0 +1,90 @@
+import "server-only";
+import { Resend } from "resend";
+
+const ADMIN_EMAIL = "hello@inzerv.com";
+const FROM_EMAIL = "Inzerv <hello@inzerv.com>";
+
+type OrderKind = "Government documents" | "Airport service" | "Limousine";
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]!);
+}
+
+function printable(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return "[unavailable]";
+  }
+}
+
+function getReference(order: Record<string, unknown> | null) {
+  if (!order) return "Not returned";
+  for (const key of ["referenceNumber", "reference", "orderNumber", "id"]) {
+    const value = order[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "Not returned";
+}
+
+export async function sendOrderNotification({
+  kind,
+  payload,
+  order,
+}: {
+  kind: OrderKind;
+  payload: Record<string, unknown>;
+  order: Record<string, unknown> | null;
+}) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
+
+  const reference = getReference(order);
+  const entries = Object.entries(payload).filter(([key]) =>
+    !/(password|secret|token|authorization|cardnumber|cvv)/i.test(key),
+  );
+  const rows = entries.map(([key, value]) => `
+    <tr>
+      <th style="padding:10px 12px;border-bottom:1px solid #e2eaf0;text-align:left;color:#526779;font-size:13px;font-weight:600;vertical-align:top">${escapeHtml(key)}</th>
+      <td style="padding:10px 12px;border-bottom:1px solid #e2eaf0;color:#062544;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(printable(value))}</td>
+    </tr>`).join("");
+  const text = [
+    `New Inzerv order: ${kind}`,
+    `Reference: ${reference}`,
+    "",
+    ...entries.map(([key, value]) => `${key}: ${printable(value)}`),
+  ].join("\n");
+
+  const resend = new Resend(apiKey);
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `[New order] ${kind} · ${reference}`,
+    text,
+    html: `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+<body style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544">
+  <main style="max-width:680px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden">
+    <header style="padding:22px 26px;background:#062544;border-top:5px solid #10b7be;color:#fff">
+      <p style="margin:0 0 6px;color:#72e4df;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Inzerv order notification</p>
+      <h1 style="margin:0;font-size:22px">New ${escapeHtml(kind)} order</h1>
+    </header>
+    <section style="padding:22px 26px">
+      <p style="margin:0 0 18px;color:#526779">A new order was submitted and saved in the dashboard.</p>
+      <p style="margin:0 0 18px;padding:14px 16px;background:#e7f8f6;border-radius:12px"><strong>Order reference:</strong> <span dir="ltr">${escapeHtml(reference)}</span></p>
+      <table role="presentation" style="width:100%;border-collapse:collapse">${rows}</table>
+    </section>
+    <footer style="padding:16px 26px;background:#f3f6f8;color:#526779;font-size:12px">Inzerv · <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a></footer>
+  </main>
+</body></html>`,
+  });
+  if (error) throw new Error(`Resend rejected order notification: ${error.name}`);
+}
