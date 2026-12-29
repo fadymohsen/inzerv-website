@@ -2,6 +2,10 @@ import { backend, clearToken, getToken, isSameOrigin, json, readJson } from "@/l
 
 /** Only these backend calls may be made through this proxy. */
 const ALLOWED: { method: string; pattern: RegExp; public?: boolean }[] = [
+  { method: "GET", pattern: /^airport\/config$/, public: true },
+  { method: "POST", pattern: /^airport\/search$/, public: true },
+  { method: "GET", pattern: /^airport\/orders$/ },
+  { method: "POST", pattern: /^airport\/orders(?:\/[0-9a-f-]{36}\/(?:pay|report))?$/i },
   { method: "POST", pattern: /^requests$/ },
   { method: "GET", pattern: /^requests$/ },
   { method: "GET", pattern: /^requests\/[0-9a-f-]{36}$/i },
@@ -39,6 +43,22 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   }
   if (method !== "GET" && !isSameOrigin(req)) return json({ message: "Forbidden" }, 403);
 
+  // Never forward account credentials or create real orders from preview offers.
+  if (process.env.NODE_ENV === "development" && process.env.AIRPORT_PREVIEW_URL && joined.startsWith("airport/")) {
+    if (joined === "airport/orders" && method === "POST") return json({ message: "Preview only" }, 503);
+    if (matched.public) {
+      try {
+        const response = await fetch(process.env.AIRPORT_PREVIEW_URL + "/" + joined, {
+          method, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
+          headers: { "Content-Type": "application/json" },
+          body: method === "POST" ? JSON.stringify(await readJson(req)) : undefined,
+        });
+        return json(await response.json(), response.status);
+      } catch {
+        return json({ message: "Airport preview unavailable" }, 503);
+      }
+    }
+  }
   const token = await getToken();
   if (!token && !matched.public) return json({ message: "Unauthorized" }, 401);
 
@@ -58,6 +78,8 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
     body: method === "POST" ? await readJson(req) : undefined,
   });
   if (res.status === 401 && token) await clearToken();
+  if (joined.startsWith("airport/") && res.ok && !res.data)
+    return json({ message: "Invalid airport response" }, 502);
   return Response.json(res.data ?? { message: "Error" }, {
     status: res.status,
     headers: { "Cache-Control": "no-store" },

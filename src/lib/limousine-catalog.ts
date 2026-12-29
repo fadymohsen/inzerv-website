@@ -4,8 +4,8 @@ import type { Car, Config } from "./ride";
 
 const fallback: Car[] = [
   { id: "SEDAN", seats: 4, bags: 2, image: "", active: true },
-  { id: "SUV", seats: 6, bags: 6, image: "", active: true },
-  { id: "HIACE", seats: 13, bags: 7, image: "", active: true },
+  { id: "SUV", seats: 6, bags: 3, image: "", active: true },
+  { id: "HIACE", seats: 13, bags: 5, image: "", active: true },
 ];
 export async function getLimousineCategories() {
   "use cache";

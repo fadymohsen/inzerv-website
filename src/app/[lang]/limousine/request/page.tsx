@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -13,6 +14,6 @@ export default async function Request({ params }: Props) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   return (
-    <RideRequest lang={lang} wizard={getDictionary(lang).limousine.wizard} />
+    <Suspense><RideRequest lang={lang} wizard={getDictionary(lang).limousine.wizard} /></Suspense>
   );
 }

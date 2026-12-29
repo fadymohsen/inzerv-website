@@ -51,3 +51,196 @@
 .air-field :focus {
   outline: 3px solid #12b8bd;
 }
+
+.air-choice {
+  position: relative;
+  cursor: pointer;
+  border: 2px solid #aac3d0;
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  background: white;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.air-choice-mark {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  border: 2px solid #69869a;
+  color: #062544;
+}
+.air-choice:hover {
+  background: #effbfb;
+  border-color: #09868c;
+}
+.air-choice:has(:checked) {
+  background: #062544;
+  border-color: #12b8bd;
+  color: white;
+  box-shadow: 0 5px 14px #0625441a;
+}
+.air-choice:has(:checked) .air-choice-mark {
+  background: #68ede2;
+  border-color: transparent;
+}
+.air-choice:has(:focus-visible) {
+  outline: 3px solid #08767c;
+  outline-offset: 3px;
+}
+.air-book,
+.air-offer {
+  display: grid;
+  gap: 1.15rem;
+  background: white;
+  border: 1px solid #d3e2e9;
+  border-radius: 1.4rem;
+  padding: clamp(0.9rem, 3vw, 2rem);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.air-offer {
+  gap: 0.7rem;
+  box-shadow: 0 8px 25px #06254409;
+}
+.air-steps,
+.air-summary,
+.air-count,
+.air-count div,
+.air-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.air-steps {
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  color: #526879;
+  font-size: clamp(0.75rem, 2vw, 1rem);
+}
+.air-steps b,
+.air-count button {
+  display: inline-grid;
+  place-items: center;
+  background: #deeaef;
+  color: #062544;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-end: 0.4rem;
+}
+.air-steps [aria-current] b,
+.air-count button:enabled {
+  background: #062544;
+  color: white;
+}
+.air-count,
+.air-summary {
+  padding: 0.8rem;
+  background: #f2f7fa;
+  border-radius: 1rem;
+  flex-wrap: wrap;
+}
+.air-count button {
+  font-size: 1.3rem;
+  margin: 0;
+  cursor: pointer;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.air-count b {
+  min-width: 1.5rem;
+  text-align: center;
+}
+.air-summary button {
+  color: #00696c;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.air-actions {
+  position: sticky;
+  bottom: 5.7rem;
+  padding: 0.55rem;
+  border: 1px solid #dae6ea;
+  border-radius: 1rem;
+  background: white;
+  z-index: 2;
+  box-shadow: 0 6px 25px #06254414;
+}
+.air-book input[type="checkbox"] {
+  accent-color: #08747a;
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+}
+@media (max-width: 600px) {
+  .air-steps li {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+  }
+  .air-book .air-choice {
+    padding: 0.8rem;
+  }
+  .air-field input {
+    padding: 0.55rem;
+  }
+  .air-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.air-flight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  color: #062544;
+}
+.air-flight > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: .5rem;
+  font-size: .925rem;
+  font-weight: 600;
+}
+.air-airport { grid-column: 1 / -1; }
+.air-flight :is(.rq-input, [role="combobox"], div#air-terminal, div#air-airport) {
+  width: 100%;
+  min-height: 3.2rem;
+  min-width: 0;
+  padding-inline: 1rem;
+  gap: .5rem;
+  border: 1px solid #baccd6;
+  border-radius: .85rem;
+  background: #f8fafc;
+  font-weight: 400;
+  font-size: 1rem;
+}
+.air-flight [role="combobox"] { cursor: pointer; }
+.air-flight [role="combobox"] svg { flex: none; color: #08787e; }
+.air-flight :is(.rq-input, [role="combobox"]):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: #0aa9ad;
+  background: white;
+  box-shadow: 0 0 0 3px #10b7be22;
+}
+.air-flight [role="listbox"] { padding: .35rem; }
+.air-flight [role="option"] { white-space: normal; border-radius: .6rem; font-weight: 500; }
+.air-flight [role="option"]:hover { background: #e1f8f5; }
+.air-flight [role="option"][aria-selected="true"] { background: #062544; color: white; }
+.air-flight [aria-selected="true"] svg { color: #60efe4; }
+@media (max-width: 480px) {
+  .air-flight { gap: .85rem .6rem; }
+  .air-flight :is(.rq-input, [role="combobox"], div#air-terminal) {
+    padding-inline: .65rem;
+    font-size: .9rem;
+    gap: .25rem;
+  }
+}
+@media (max-width: 365px) {
+  .air-flight { grid-template-columns: minmax(0, 1fr); }
+}

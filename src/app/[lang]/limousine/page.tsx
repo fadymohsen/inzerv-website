@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -10,6 +11,7 @@ import { Rings } from "@/components/Rings";
 import { getDictionary } from "@/lib/dictionaries";
 import { hasLocale } from "@/lib/i18n";
 import { models, notice } from "@/lib/ride";
+import { trunk } from "@/lib/seat-plan";
 import { getLimousineCategories } from "@/lib/limousine-catalog";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -18,17 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   return pageMetadata(lang, "limousine");
-}
-
-function CityIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="2" y="9" width="9" height="12" />
-      <path d="M13 5h9v16H13V5z" />
-      <path d="M5 9V6l5-3" />
-      <path d="M6 13h2M6 17h2M15 9h2M15 13h2M15 17h2" />
-    </svg>
-  );
 }
 
 export default async function LimousinePage({ params }: Props) {
@@ -40,7 +31,7 @@ export default async function LimousinePage({ params }: Props) {
   const noticeText = notice[lang];
   const bookHref = `/${lang}/limousine/request`;
   const bookLabel = lang === "ar" ? "اعرف السعر واحجز" : "Check price & book";
-  const tripIcons = [<CityIcon key="city" size={25} />, <RideIcon key="route" name="route" />];
+  const ar = lang === "ar";
   const stepIcons = [MapPinIcon, CarIcon, ShieldIcon];
 
   return (
@@ -55,47 +46,25 @@ export default async function LimousinePage({ params }: Props) {
             <h1>
               {d.heroTitle.split("\n").map((line) => <span key={line}>{line}</span>)}
             </h1>
-            <p className="mt-5 max-w-[48ch] leading-relaxed text-white/85 sm:text-lg">{d.heroSub}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <ButtonLink href={bookHref} className="min-h-14 flex-1 sm:flex-none">
-                <CarIcon size={21} />{bookLabel}
-              </ButtonLink>
-              <ButtonLink href="#fleet" variant="outline-light" className="min-h-14 flex-1 sm:flex-none">
-                <CarIcon size={21} />{d.galleryTitle}
-              </ButtonLink>
-            </div>
+            <nav id="ride-options" className="ride-options" aria-label={ar?"نوع الحجز":"Booking type"}>
+              <Link href={bookHref}>
+                <span><RideIcon name="route"/></span>
+                <div><strong>{ar?"حجز رحلة":"Trip Booking"}</strong>
+                  <p>{ar?"ذهاب فقط، أو ذهاب وعودة، أو ذهاب وعودة مع تنقلات داخل المدينة.":"One way, round trip, or round trip with rides around the city."}</p>
+                </div>
+                <b aria-hidden>{ar?"←":"→"}</b>
+              </Link>
+              <Link href={bookHref+"?mode=hourly"}>
+                <span><RideIcon name="time"/></span>
+                <div><strong>{ar?"سيارة بسائق بالساعة":"Hourly Chauffeur Service"}</strong>
+                  <p>{ar?"سيارة خاصة بسائق تحت تصرفك للتنقل بين عدة وجهات داخل المدينة طوال مدة الحجز.":"A private car and driver at your disposal for multiple stops within the city throughout your booking."}</p>
+                  <small>{ar?"القاهرة أو الإسكندرية · 8 أو 12 ساعة":"Cairo or Alexandria · 8 or 12 hours"}</small>
+                </div>
+                <b aria-hidden>{ar?"←":"→"}</b>
+              </Link>
+            </nav>
           </div>
           <CityScene />
-        </div>
-      </section>
-
-      {/* ── Trip Types ── */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-          <div className="mb-10 max-w-[48ch] lg:mb-14">
-            <h2 className="text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.025em] rtl:leading-snug">
-              {d.tripTypesTitle}
-            </h2>
-            <p className="mt-3 text-ink-muted">{d.tripTypesSub}</p>
-          </div>
-          <ul className="ride-trips grid gap-4 sm:grid-cols-2">
-            {d.tripTypes.map((trip, i) => (
-                <li
-                  key={i}
-                  className="ride-trip"
-                >
-                  <span className="ride-icon">
-                    {tripIcons[i]}
-                  </span>
-                  <div>
-                    <p className="font-semibold text-navy">{trip.title}</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                      {trip.text}
-                    </p>
-                  </div>
-                </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -113,6 +82,7 @@ export default async function LimousinePage({ params }: Props) {
             {categories.map((cat) => {
               const name = cat.id;
               const desc = models[cat.id][lang];
+              const limit = trunk(cat.id,1,cat.bags);
               return (
                 <li
                   key={cat.id}
@@ -130,6 +100,9 @@ export default async function LimousinePage({ params }: Props) {
 
                   <div className="flex flex-1 flex-col gap-2 p-5">
                     <h3 className="flex items-center gap-2 text-xl font-semibold text-navy"><CarIcon size={23} className="text-[#087679]" />{name}</h3>
+                    <p className="text-sm font-medium text-[#07696c]">
+                      {lang==="ar" ? `سعة الصندوق حتى ${limit.small} صغيرة أو ${limit.medium} متوسطة أو ${limit.large} كبيرة` : `Trunk capacity up to ${limit.small} small, ${limit.medium} medium or ${limit.large} large bags`}
+                    </p>
                     {desc && (
                       <p className="text-sm leading-relaxed text-ink-muted">{desc}</p>
                     )}
@@ -151,7 +124,7 @@ export default async function LimousinePage({ params }: Props) {
               <h2 className="text-2xl font-semibold">{lang==="ar"?"عايز تعرف سعر رحلتك؟":"How much will your ride cost?"}</h2>
               <p className="mt-2 max-w-[52ch] leading-relaxed text-white/80">{lang==="ar"?"املأ تفاصيل رحلتك عشان تعرف السعر وتحجز راحتك دلوقتي، من غير دفع إلكتروني.":"Enter your trip details to see the fare and request a comfortable ride. No online payment required."}</p>
             </div>
-            <ButtonLink href={bookHref} variant="primary" className="min-h-14 w-full px-10 text-base lg:w-auto">
+            <ButtonLink href="#ride-options" variant="primary" className="min-h-14 w-full px-10 text-base lg:w-auto">
               <CarIcon size={21} />{bookLabel}
             </ButtonLink>
           </div>
@@ -206,7 +179,7 @@ export default async function LimousinePage({ params }: Props) {
             </p>
             <p className="mt-2 max-w-[48ch] text-ink-muted">{d.ctaSub}</p>
           </div>
-          <ButtonLink href={bookHref} variant="primary" className="min-h-14 shrink-0 px-8 text-base">
+          <ButtonLink href="#ride-options" variant="primary" className="min-h-14 shrink-0 px-8 text-base">
             <CarIcon size={21} />{bookLabel}
           </ButtonLink>
         </div>

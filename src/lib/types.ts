@@ -232,6 +232,12 @@ export type LimousineQuoteAddonLine = {
 
 export type LimousinePriceBreakdown = {
   requestOnly?: boolean;
+  bookingMode?: "hourly" | "one" | "round" | "cityRound";
+  rentalHours?: 8 | 12;
+  bagSizes?: {small:number;medium:number;large:number};
+  backpackAllowance?: number;
+  seatBags?: {small:number;medium:number};
+  saved?:number;
   estimated?: boolean;
   total?: number;
   from?: { ar:string; en:string };

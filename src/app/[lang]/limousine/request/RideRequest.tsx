@@ -1,8 +1,10 @@
 "use client";
+import { RideBuilder, type Bags } from "./RideBuilder";
+import { DateField, TimeField } from "@/components/BookingPickers";
 import { MapLink } from "@/components/limousine/MapLink";
-import { useState, useEffect, useRef, useId } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Dict } from "@/dictionaries/en";
-import { models, notice, type Config, type Car, type Label } from "@/lib/ride";
+import { models, type Config, type Car, type Label } from "@/lib/ride";
 import { Select } from "@/components/Select";
 import { PhoneField } from "@/components/PhoneField";
 import { blankDetails, routeGovernorate } from "@/components/limousine/AddressFields";
@@ -13,6 +15,8 @@ import { CheckIcon, ArrowIcon, CarIcon } from "@/components/Icons";
 import { useSession } from "@/components/SessionProvider";
 import { auth } from "@/lib/api-client";
 import Link from "next/link";
+import {RideIcon} from "../RideIcon";
+import {useSearchParams} from "next/navigation";
 
 const base = "/api/backend/limousine/";
 const timeInEgypt = (ms: number) =>
@@ -39,8 +43,7 @@ const initial = {
   time: "",
   returnDay: "",
   returnTime: "",
-  passengers: "0",
-  bags: "0",
+  passengers: "1",
   name: "",
   phone: "",
   guestName: "",
@@ -53,9 +56,11 @@ const initial = {
   notes: "",
 };
 type Quote = {
+  estimated?: boolean;
   available: boolean;
   reason?: string;
   car?: Car;
+  seatOffer?: Quote & {car:Car; saved:number;seatBags:{small:number;medium:number}};
   upgrades?: (Quote & { car: Car })[];
   rackFee: number;
   fare: number;
@@ -72,10 +77,16 @@ const empty = {
 function digits(s: string) {
   return s.replace(/[٠-٩۰-۹]/g, (n) => String(n.charCodeAt(0) % 16));
 }
-export default function RideRequest({
+export default function RideRequest(props: {lang:"ar"|"en"; wizard:Dict["limousine"]["wizard"]}) {
+  const hourly=useSearchParams().get("mode")==="hourly";
+  return <BookingForm key={hourly?"hourly":"trip"} {...props} hourly={hourly}/>;
+}
+function BookingForm({
+  hourly,
   lang,
   wizard,
 }: {
+  hourly:boolean;
   lang: "ar" | "en";
   wizard: Dict["limousine"]["wizard"];
 }) {
@@ -85,7 +96,8 @@ export default function RideRequest({
     [retry, setRetry] = useState(0);
   const [step, setStep] = useState(0),
     [form, setForm] = useState(initial),
-    [round, setRound] = useState(false),
+    [rentalHours, setRentalHours] = useState<8 | 12>(),
+    [tripKind,setTripKind]=useState<"one"|"round"|"cityRound">("one"),
     [other, setOther] = useState(false);
   const [country, setCountry] = useState<CountryCode>("EG"),
     [guestCode, setGuestCode] = useState<CountryCode>("EG");
@@ -98,10 +110,11 @@ export default function RideRequest({
     [busy, setBusy] = useState(false),
     [reference, setReference] = useState("");
   const top = useRef<HTMLDivElement>(null);
+  const [seatChoice,setSeatChoice]=useState(false);
   const [upgrade, setUpgrade] = useState<Car["id"] | null>(null);
   const update = (key: keyof typeof form, value: string) => {
     setError("");
-    if (["from", "to", "passengers", "bags"].includes(key) && form[key] !== value) {
+    if (["from", "to", "passengers"].includes(key) && form[key] !== value) {
       setUpgrade(null);
     }
     setForm((f) => ({ ...f, [key]: value }));
@@ -122,7 +135,14 @@ export default function RideRequest({
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [step, reference, setUser]);
-  const estimated = config?.estimated;
+  const bookingMode=hourly?"hourly":tripKind;
+  const round=tripKind!=="one";
+  const modes={
+    one:t("ذهاب فقط","One way"),
+    round:t("ذهاب وعودة","Round trip"),
+    cityRound:t("ذهاب وعودة مع تنقلات داخل المدينة","Round trip with city rides"),
+    hourly:t("سيارة بسائق بالساعة","Hourly Chauffeur Service")
+  };
   useEffect(() => {
     const tick = () => setNow(Date.now());
     tick();
@@ -143,14 +163,21 @@ export default function RideRequest({
       ctrl.abort();
     };
   }, [retry]);
-  const { from, to, day, time, returnDay, returnTime } = form;
+  const { from, day, time, returnDay, returnTime } = form;
+  const to=hourly?from:form.to;
   const departure = day + "T" + time,
     back = round ? returnDay + "T" + returnTime : "";
-  const passengers = Number(form.passengers),
-    bags = Number(form.bags);
+  const [bagSizes, setBagSizes] = useState<Bags>({small:0,medium:0,large:0});
+  const passengers = Number(form.passengers);
+  const bags = bagSizes.small + bagSizes.medium + bagSizes.large;
   const place = (id: string) => config?.places.find((p) => p.id === id);
   const airport = place(from)?.airport;
   const destinationAirport = place(to)?.airport;
+  const sameAirport = (id: string, other: string) => {
+    const a = place(id), b = place(other);
+    return a?.airport && b?.airport && (id === other ||
+      a.ar.trim() === b.ar.trim() || a.en.trim().toLowerCase() === b.en.trim().toLowerCase());
+  };
   const today = timeInEgypt(now).slice(0, 10);
   const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
   const min = timeInEgypt(
@@ -158,7 +185,7 @@ export default function RideRequest({
   );
   const start = place(from)?.[lang],
     end = place(to)?.[lang];
-  const counts = !!form.bags && passengers > 0 && passengers <= 20 && bags >= 0 && bags <= 30;
+  const counts = passengers > 0 && passengers <= 13 && bags <= 20;
   const expired = !!day && !!time && departure < min;
   const invalidReturn = round && !!returnDay && !!returnTime && back <= departure;
   const earliestDay = min.slice(0, 10);
@@ -168,16 +195,33 @@ export default function RideRequest({
     returnDay: round && returnDay && returnDay < day ? t("اختر تاريخًا لا يسبق الذهاب.", "Choose the departure date or a later date.") : "",
     returnTime: invalidReturn && day === returnDay ? t("اختر وقتًا بعد الاستلام.", "Choose a time after pickup.") : "",
   };
+  const localRental = hourly;
+  const durationLabel = t("مدة الإيجار", "Rental duration");
+  const durationText = (h: number) => t(h === 8 ? "8 ساعات" : "12 ساعة", h + " hours");
   const complete = start && end && counts && day && time && !expired &&
     (!round || (returnDay && returnTime && !invalidReturn));
+  // Preview a labelled example until the actual fare inputs are known.
+  const cities = config?.places.filter(p => !p.airport) ?? [];
+  const exampleCity = cities.find(p => /^(greater )?cairo$/i.test(p.en.trim()));
+  const preview = !start || !end || (hourly && !rentalHours);
+  const origin = start ? place(from) : exampleCity;
+  const destination = hourly ? origin : end ? place(to) :
+    cities.find(p => p.id !== origin?.id && /giza/i.test(p.en)) ??
+    cities.find(p => p.id !== origin?.id);
+  const previewLabel = hourly
+    ? origin?.[lang] + " · " + durationText(rentalHours ?? 8)
+    : origin?.[lang] + t(" ← ", " → ") + destination?.[lang];
   const key =
-    config && !failed && (complete || step > 0)
+    config && !failed && counts && origin && destination && !sameAirport(origin.id, destination.id)
       ? JSON.stringify({
-          from,
-          to,
+          from: origin.id,
+          to: destination.id,
+          bookingMode,
+          rentalHours: hourly ? rentalHours ?? 8 : undefined,
           back: round ? "round" : "",
           passengers,
           bags,
+          bagSizes,
           extras,
           revision: config.revision,
         })
@@ -206,7 +250,20 @@ export default function RideRequest({
     };
   }, [key]);
   const recommendation = result?.key === key ? result.quote : undefined;
-  const quote = recommendation?.upgrades?.find(q => q.car.id === upgrade) ?? recommendation;
+  const candidate = recommendation?.seatOffer;
+  const offer = candidate && candidate.seatBags.small <= bagSizes.small &&
+    candidate.seatBags.medium <= bagSizes.medium &&
+    candidate.seatBags.medium + Math.ceil(candidate.seatBags.small / 2) <= candidate.car.seats - passengers
+    ? candidate : undefined;
+  const standard = recommendation?.car ? [recommendation, ...(recommendation.upgrades ?? [])] : [];
+  const choices = seatChoice && offer
+    ? [offer, ...standard.filter(q => q.car?.id !== offer.car.id)]
+    : standard;
+  const selectedUpgrade = choices.slice(1).find(q => q.car?.id === upgrade);
+  const useRearSeats = !!offer && seatChoice && !selectedUpgrade;
+  const quote = selectedUpgrade ?? choices[0] ?? recommendation;
+  const seatBags = useRearSeats ? offer.seatBags : undefined;
+  const estimated = preview || (quote?.estimated ?? config?.estimated);
   const car = quote?.car;
   const money = (n: number) =>
     n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + t(" ج.م", " EGP");
@@ -250,7 +307,7 @@ export default function RideRequest({
   checkContact(false);
   if (other) checkContact(true);
   for (const [id, { details }] of Object.entries({ pickup, dropoff })) {
-    if (id === "pickup" ? airport : destinationAirport) continue;
+    if (id === "pickup" ? airport : hourly || destinationAirport) continue;
     if (!details.street.trim()) errors[id] = t("أدخل اسم الشارع أو معلمًا قريبًا.", "Enter a street name or landmark.");
     if (!details.governorate) errors[id + "-governorate"] = t("اختر المحافظة.", "Select a governorate.");
     else if (!details.city) errors[id + "-city"] = t("اختر المدينة.", "Select a city.");
@@ -321,7 +378,9 @@ export default function RideRequest({
         fitViewport
         searchPlaceholder={t("ابحث بالاسم", "Search by name")}
         placeholder={t("مدينة أو مطار", "City or airport")}
-        options={(config?.places ?? []).map((p) => ({
+        options={(config?.places ?? [])
+          .filter(p => !sameAirport(p.id, k === "from" ? to : from))
+          .map((p) => ({
           value: p.id,
           label: !p.airport && p.en === "Sharm El Sheikh"
             ? t("مدينة شرم الشيخ", "Sharm El Sheikh City")
@@ -337,7 +396,7 @@ export default function RideRequest({
       />
     </div>
   );
-  const stepper = (k: "passengers" | "bags", label: string, minV: number, maxV = 30) => (
+  const stepper = (k: "passengers", label: string, minV: number, maxV = 30) => (
     <div className="rq-field">
       <label htmlFor={`rq-${k}`}>{label}<Required /></label>
       <div className="rq-stepper">
@@ -361,7 +420,7 @@ export default function RideRequest({
           value={form[k]}
           onChange={(e) => {
             const v = digits(e.target.value);
-            if (/^\d*$/.test(v)) update(k, v.replace(/^0+(?=\d)/, ""));
+            if (/^\d*$/.test(v)) update(k, v ? String(Math.min(maxV, Math.max(minV, Number(v)))) : "");
           }}
           onBlur={() => {
             const raw = form[k];
@@ -447,8 +506,12 @@ export default function RideRequest({
     to,
     passengers,
     bags,
+    bagSizes,
+    useRearSeats,
     extras,
     departure,
+    bookingMode,
+    rentalHours: localRental ? rentalHours : undefined,
     back,
     car: car?.id,
     total: quote?.total,
@@ -456,9 +519,9 @@ export default function RideRequest({
     name: normalizeName(form.name),
     phone: toE164(form.phone, country),
     pickup: airport ? start : pickup.address.trim(),
-    dropoff: destinationAirport ? end : dropoff.address.trim(),
+    dropoff: hourly ? t("تنقلات داخل المدينة","Multiple stops within the city") : destinationAirport ? end : dropoff.address.trim(),
     pin: airport ? undefined : pin(pickup),
-    endPin: destinationAirport ? undefined : pin(dropoff),
+    endPin: hourly || destinationAirport ? undefined : pin(dropoff),
     notes: form.notes.trim() || undefined,
     ...(other
       ? {
@@ -475,7 +538,9 @@ export default function RideRequest({
         }
       : {}),
   };
+  const tripReady = complete && !preview && (!hourly || !Object.keys(errors).some(k => k.startsWith("pickup")));
   const submit = async () => {
+    if (preview) return;
     if (!config || busy || !counts || !quote?.available || !start || !end)
       return;
     if (
@@ -492,6 +557,13 @@ export default function RideRequest({
       return;
     }
     if (step === 0) {
+      if(hourly && Object.keys(errors).some(k=>k.startsWith("pickup"))){
+        setShowErrors(true);
+        document.getElementById("pickup")?.scrollIntoView({block:"center"});
+        setError(t("أكمل عنوان الاستلام للمتابعة.","Complete the pickup address to continue."));
+        return;
+      }
+      setShowErrors(false);
       move(1);
       return;
     }
@@ -574,7 +646,7 @@ export default function RideRequest({
     ) : null;
   const total = quote?.available && (
     <div className="rq-price" aria-live="polite">
-      {row(t("سعر الرحلة", "Trip fare"), money(quote.fare))}
+      {row(hourly?durationText(rentalHours??8):modes[bookingMode], money(quote.fare))}
       {quote.rackFee > 0 &&
         row(t("رسوم شبكة السقف", "Roof rack"), money(quote.rackFee))}
       {quote.extras.map((e) => (
@@ -582,7 +654,7 @@ export default function RideRequest({
       ))}
       <strong>
         {row(
-          estimated
+          preview ? t("مثال للسعر · ", "Sample fare · ") + previewLabel : estimated
             ? t("الإجمالي التقديري", "Estimated total")
             : t("الإجمالي", "Total"),
           money(quote.total),
@@ -595,8 +667,12 @@ export default function RideRequest({
       <div className="rq-wrap">
         <h1>
           <CarIcon size={32} />
-          {t("احجز الليموزين", "Book your ride")}
+          {hourly ? modes.hourly : t("حجز رحلة","Trip Booking")}
         </h1>
+        {step===0 && <nav className="rq-mode" aria-label={t("نوع الخدمة","Service")}>
+          <Link aria-current={!hourly?"page":undefined} href={`/${lang}/limousine/request`}><CarIcon size={20}/>{t("حجز رحلة","Trip Booking")}</Link>
+          <Link aria-current={hourly?"page":undefined} href={`/${lang}/limousine/request?mode=hourly`}><RideIcon name="time"/>{modes.hourly}</Link>
+        </nav>}
         <div className="rq-card" ref={top}>
           {reference ? (
             <div role="status" className="rq-success">
@@ -663,27 +739,49 @@ export default function RideRequest({
                         {t("المسار والموعد", "Route & schedule")}
                       </div>
                       <div className="rq-details-body">
-                        <div className="rq-toggle">
-                          {[false, true].map((v) => (
-                            <button
-                              key={String(v)}
-                              type="button"
-                              aria-pressed={round === v}
-                              onClick={() => setRound(v)}
-                            >
-                              {v
-                                ? t("ذهاب وعودة", "Round trip")
-                                : t("ذهاب فقط", "One way")}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="rq-pair">
-                          {location("from", t("مكان الاستلام", "Pickup"))}
-                          {location("to", t("الوجهة", "Destination"))}
-                        </div>
+                        {hourly ? <>
+                          <p className="rq-hint">{t("سيارة خاصة بسائق تحت تصرفك للتنقل بين عدة وجهات داخل المدينة طوال مدة الحجز.","A private car and driver at your disposal for multiple stops within the city throughout your booking.")}</p>
+                          <fieldset className="rq-field">
+                            <legend>{t("المدينة","City")}<Required/></legend>
+                            <div className="rq-toggle">
+                              {(["Cairo","Alexandria"] as const).map(city=>{
+                                const zone=config?.places.find(p=>!p.airport && p.en.trim().toLowerCase().replace(/^greater /,"")===city.toLowerCase());
+                                return <button key={city} type="button" disabled={!zone} aria-pressed={zone?.id===from}
+                                  onClick={()=>{
+                                    if(!zone || from===zone.id)return;
+                                    update("from",zone.id);
+                                    setPickup({...empty,details:{...blankDetails,governorate:routeGovernorate(zone)}});
+                                  }}>{city==="Cairo"?t("القاهرة","Cairo"):t("الإسكندرية","Alexandria")}</button>
+                              })}
+                            </div>
+                          </fieldset>
+                        </> : <>
+                          <div className="rq-toggle rq-directions">
+                            {(["one","round","cityRound"] as const).map(v=><button key={v}
+                              type="button" aria-pressed={tripKind===v}
+                              onClick={()=>{setTripKind(v);setUpgrade(null);setError("")}}>{modes[v]}</button>)}
+                          </div>
+                          <div className="rq-pair">
+                            {location("from", t("مكان الاستلام", "Pickup"))}
+                            {location("to", t("الوجهة", "Destination"))}
+                          </div>
+                        </>}
+                        {localRental && (
+                          <fieldset className="rq-field">
+                            <legend className="mb-2">{durationLabel}<Required /></legend>
+                            <div className="rq-toggle">
+                              {([8, 12] as const).map(hours => (
+                                <button key={hours} type="button" aria-pressed={rentalHours === hours}
+                                  onClick={() => { setRentalHours(hours); setError(""); }}>
+                                  {durationText(hours)}
+                                </button>
+                              ))}
+                            </div>
+                          </fieldset>
+                        )}
                         <div className="rq-pair">
                           <DateField today={today}
-                            label={t("تاريخ الذهاب", "Departure date")}
+                            label={hourly?t("تاريخ الاستلام","Pickup date"):t("تاريخ الذهاب", "Departure date")}
                             error={tripErrors.day} value={form.day}
                             min={min.slice(0, 10)}
                             onChange={(v) => update("day", v)}
@@ -726,17 +824,37 @@ export default function RideRequest({
                       </div>
                     </div>
 
-                    <div className="rq-review-group">
+                    {hourly && from && <div className="rq-review-group rq-details"><div className="rq-details-body">{address(true)}</div></div>}
+                    {preview && quote?.available && <p className="rq-hint text-center">
+                      {t("مثال للسعر · ", "Sample fare · ")}{previewLabel}
+                    </p>}
+                    <div className="rq-review-group rq-builder">
                       <div className="rq-review-heading">
                         {t("الركاب والحقائب", "Passengers & bags")}
                       </div>
-                      <div className="rq-details-body">
-                        <div className="rq-pair">
-                          {stepper("passengers", t("عدد الركاب", "Passengers"), 0, 20)}
-                          {stepper("bags", t("عدد الحقائب", "Bags"), 0, 30)}
-                        </div>
-                        {passengers === 0 && !visibleError("passengers") && <p className="rq-hint">{t("اختر راكبًا واحدًا على الأقل", "Select at least one passenger")}</p>}
-                      </div>
+                      <RideBuilder ar={lang==="ar"} people={passengers} bags={bagSizes}
+                        car={car} cars={config?.cars} assist={assist}
+                        seatBags={seatBags} allowSeats={seatChoice && !selectedUpgrade} previewSeats={seatChoice && !recommendation && !upgrade}
+                        offerControl={<label className="rb-offer">
+                          <input type="checkbox" checked={seatChoice} onChange={e => setSeatChoice(e.target.checked)}/>
+                          <span>
+                            <strong>{t("أسمح بتثبيت الحقائب على المقاعد الخلفية الفارغة","Allow secured bags on empty rear seats")}</strong>
+                            <small>{t("لكل مقعد فارغ حقيبتان صغيرتان أو حقيبة متوسطة واحدة. تبقى الحقائب الكبيرة في صندوق السيارة.","Up to two small bags or one medium bag per empty seat. Large bags stay in the trunk.")}</small>
+                            {offer && !selectedUpgrade && <span aria-live="polite">
+                              <b>{useRearSeats?t("وفّرت ","You saved "):t("وفّر ","Save ")}{money(offer.saved)}</b>
+                              <small className="block">{models[offer.car.id][lang]} · {t("عدد المقاعد للحقائب","Seats for bags")} {offer.seatBags.medium + Math.ceil(offer.seatBags.small / 2)}</small>
+                              <small><s>{money(recommendation!.total)}</s> · <b>{money(offer.total)}</b></small>
+                            </span>}
+                          </span>
+                        </label>}
+                        price={quote?.available ? (preview ? "≈ " : "") + money(quote.total) : undefined}
+                        passengerControl={stepper("passengers",t("عدد الركاب","Passengers"),1,14)}
+                        onBag={(size,delta)=>{
+                          setBagSizes(prev=>({...prev,[size]: Math.max(0,prev[size]+delta)}));
+                          setError("");
+                          setUpgrade(null);
+                        }}
+                      />
                     </div>
 
                     {failed ? (
@@ -756,31 +874,12 @@ export default function RideRequest({
                       </p>
                     ) : null}
 
-                    {car && (
-                      <>
-                        <div className="rq-car">
-                          <div>
-                            <RidePhoto car={car} lang={lang} />
-                          </div>
-                          <div>
-                            <small>
-                              {quote === recommendation
-                                ? t("السيارة المناسبة لرحلتك", "Your recommended ride")
-                                : t("الترقية المختارة", "Your selected upgrade")}
-                            </small>
-                            <h2>{car.id}</h2>
-                            <p>{models[car.id][lang]}</p>
-                            {quote?.available && (
-                              <strong>{money(quote.total)}</strong>
-                            )}
-                          </div>
-                        </div>
-                        {recommendation?.car && !!recommendation.upgrades?.length && (
+                    {car && choices.length > 1 && (
                           <fieldset className="rq-upgrades">
                             <legend>{t("اختر السيارة المناسبة أو رقِّ الفئة", "Keep your recommended ride or upgrade")}</legend>
-                            {[recommendation, ...recommendation.upgrades].map((option, index) => {
+                            {choices.map((option, index) => {
                               const vehicle = option.car!;
-                              const difference = option.total - recommendation.total;
+                              const difference = option.total - choices[0].total;
                               return (
                                 <label key={vehicle.id} className="rq-vehicle-choice">
                                   <input type="radio" name="vehicle-class" value={vehicle.id}
@@ -801,10 +900,6 @@ export default function RideRequest({
                             })}
                           </fieldset>
                         )}
-                        <p className="rq-hint">{notice[lang]}</p>
-                      </>
-                    )}
-
                     {key && result?.key !== key && (
                       <p role="status">
                         {t("جارٍ تحديد السيارة…", "Finding your ride…")}
@@ -859,7 +954,7 @@ export default function RideRequest({
                       </div>
                     </div>
 
-                    <div className="rq-review-group">
+                    {!hourly && <div className="rq-review-group">
                       <div className="rq-review-heading">
                         {t("العناوين", "Addresses")}
                       </div>
@@ -867,7 +962,7 @@ export default function RideRequest({
                         {address(true)}
                         {address(false)}
                       </div>
-                    </div>
+                    </div>}
 
                     {airport && (
                       <div className="rq-review-group">
@@ -979,11 +1074,17 @@ export default function RideRequest({
                       <div className="rq-review-heading">
                         {t("تفاصيل الرحلة", "Trip details")}
                       </div>
-                      {row(t("المسار", "Route"), start + t(" ← ", " → ") + end)}
+                      {row(t("نوع الحجز","Booking type"),modes[bookingMode])}
+                      {hourly ? row(t("المدينة","City"),start) : row(t("المسار", "Route"), start + t(" ← ", " → ") + end)}
                       {row(t("الذهاب", "Departure"), departure.replace("T", " "))}
+                      {localRental && rentalHours && row(durationLabel, durationText(rentalHours))}
                       {round && row(t("العودة", "Return"), back.replace("T", " "))}
                       {row(t("الركاب", "Passengers"), passengers)}
-                      {row(t("الحقائب", "Bags"), bags)}
+                      {row(t("حقائب السفر", "Travel bags"), bags)}
+                      {row(t("صغيرة / متوسطة / كبيرة","Small / medium / large"), <bdi dir="ltr">{bagSizes.small} / {bagSizes.medium} / {bagSizes.large}</bdi>)}
+                      {seatBags && row(t("على المقاعد الخلفية","Secured on rear seats"),t("صغيرة","Small")+" "+seatBags.small+" · "+t("متوسطة","Medium")+" "+seatBags.medium)}
+                      {useRearSeats && row(t("التوفير","Savings"),money(offer.saved))}
+                      {row(t("حقائب ظهر مجانية", "Free backpack allowance"), passengers)}
                     </div>
 
                     <div className="rq-review-group">
@@ -1006,7 +1107,7 @@ export default function RideRequest({
                           t("موقع الاستلام", "Pickup pin"),
                           <MapLink {...data.pin} locale={lang} />,
                         )}
-                      {row(t("الوصول", "Destination"), data.dropoff)}
+                      {!hourly && row(t("الوصول", "Destination"), data.dropoff)}
                       {data.endPin &&
                         row(
                           t("موقع الوصول", "Destination pin"),
@@ -1049,7 +1150,6 @@ export default function RideRequest({
                   </p>
                 )}
                 {error && <p role="alert">{error}</p>}
-                {(step > 0 || quote?.available) && <>
                 <div className="rq-actions">
                   {step > 0 && (
                     <button
@@ -1072,7 +1172,7 @@ export default function RideRequest({
                   ) : (
                     <button
                       type="submit"
-                      disabled={busy || !quote?.available || !counts}
+                      disabled={busy || !quote?.available || !counts || (step === 0 && !tripReady)}
                     >
                       {busy
                         ? t("جارٍ الإرسال…", "Sending…")
@@ -1096,7 +1196,6 @@ export default function RideRequest({
                         "No payment now. We’ll contact you to confirm your ride.",
                       )}
                 </p>
-                </>}
               </div>
             </form>
           )}
@@ -1126,177 +1225,5 @@ function RidePhoto({ car, lang }: { car: Car; lang: "ar" | "en" }) {
         if (e.currentTarget.getAttribute("src") !== fallback) e.currentTarget.src = fallback;
       }}
     />
-  );
-}
-
-function DateField({
-  label, value, error, min: minProp, today, onChange, lang,
-}: {
-  today: string; label: string; value: string; error?: string; min?: string;
-  onChange: (v: string) => void; lang: "ar" | "en";
-}) {
-  const errorId = useId();
-  const ref = useRef<HTMLDialogElement>(null);
-  const sel = value ? new Date(value + "T12:00") : null;
-  const minD = minProp ? new Date(minProp + "T12:00") : null;
-  const todayD = new Date(today + "T12:00");
-  const [vy, setVy] = useState(2000);
-  const [vm, setVm] = useState(0);
-  const ar = lang === "ar";
-  const months = lang === "ar"
-    ? ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
-    : ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  const dows = lang === "ar"
-    ? ["أح","إث","ثل","أر","خم","جم","سب"]
-    : ["S","M","T","W","T","F","S"];
-  const toggleOpen = () => {
-    const d = sel && (!minD || sel >= minD) ? sel : minD ?? todayD;
-    setVy(d.getFullYear());
-    setVm(d.getMonth());
-    ref.current?.showModal();
-  };
-  const daysInMonth = new Date(vy, vm + 1, 0).getDate();
-  const startDow = new Date(vy, vm, 1).getDay();
-  const cells: (number | null)[] = [];
-  for (let i = 0; i < startDow; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-  const prevM = () => { if (vm === 0) { setVm(11); setVy((y) => y - 1); } else setVm((m) => m - 1); };
-  const nextM = () => { if (vm === 11) { setVm(0); setVy((y) => y + 1); } else setVm((m) => m + 1); };
-  const selectDay = (d: number) => { onChange(`${vy}-${pad(vm + 1)}-${pad(d)}`); ref.current?.close(); };
-  const isDisabled = (d: number) => !!minD && new Date(vy, vm, d, 12) < minD;
-  const isSel = (d: number) => !!sel && sel.getFullYear() === vy && sel.getMonth() === vm && sel.getDate() === d;
-  const isToday = (d: number) => todayD.getFullYear() === vy && todayD.getMonth() === vm && todayD.getDate() === d;
-  const display = sel ? `${pad(sel.getDate())}/${pad(sel.getMonth() + 1)}/${sel.getFullYear()}` : "";
-  return (
-    <div className="rq-field">
-      <span>{label}<Required /></span>
-      <button type="button" data-invalid={!!error} aria-describedby={error ? errorId : undefined} className="rq-input rq-date-trigger" onClick={toggleOpen} aria-haspopup="dialog" aria-label={label + " " + display}>
-        <span style={{ flex: 1, textAlign: "start" }}>
-          {display || <span style={{ color: "#526879", fontWeight: 400 }}>{ar ? "اختر التاريخ" : "Choose date"}</span>}
-        </span>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="18" rx="2.5" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-      </button>
-      {error && <span id={errorId} className="rq-field-error" role="status">{error}</span>}
-      <dialog ref={ref} className="rq-cal-pop" aria-label={label} dir={ar ? "rtl" : "ltr"}
-        onClick={e => { if (e.target === e.currentTarget) ref.current?.close(); }}>
-        <div className="rq-picker-body">
-          <div className="rq-cal-header">
-            <button type="button" className="rq-cal-nav" disabled={!!minD && new Date(vy, vm, 1, 12) <= minD} aria-label={ar ? "الشهر السابق" : "Previous month"} onClick={prevM}>{ar ? "›" : "‹"}</button>
-            <span aria-live="polite">{months[vm]} {vy}</span>
-            <button type="button" className="rq-cal-nav" aria-label={ar ? "الشهر التالي" : "Next month"} onClick={nextM}>{ar ? "‹" : "›"}</button>
-          </div>
-          <div className="rq-cal-grid">
-            {dows.map((d, i) => <span key={i} className="rq-cal-dow">{d}</span>)}
-            {cells.map((d, i) =>
-              d ? (
-                <button key={i} type="button" aria-pressed={isSel(d)} disabled={isDisabled(d)} onClick={() => selectDay(d)}
-                  className={`rq-cal-day${isSel(d) ? " rq-cal-sel" : ""}${isToday(d) && !isSel(d) ? " rq-cal-today" : ""}`}
-                >{d}</button>
-              ) : <span key={i} />
-            )}
-          </div>
-          <div className="rq-cal-footer">
-            <button type="button" className="rq-cal-foot-btn" onClick={() => { onChange(""); ref.current?.close(); }}>
-              {lang === "ar" ? "مسح" : "Clear"}
-            </button>
-            <button type="button" className="rq-cal-foot-btn" disabled={!!minProp && today < minProp}
-              onClick={() => { onChange(today); ref.current?.close(); }}>
-              {ar ? "اليوم" : "Today"}
-            </button>
-            <button type="button" className="rq-cal-foot-btn" onClick={() => ref.current?.close()}>
-              {ar ? "إلغاء" : "Cancel"}
-            </button>
-          </div>
-        </div>
-      </dialog>
-    </div>
-  );
-}
-
-function TimeField({
-  label, value, error, min: minTime, onChange, lang,
-}: {
-  label: string; value: string; error?: string; min?: string;
-  onChange: (v: string) => void; lang: "ar" | "en";
-}) {
-  const errorId = useId();
-  const ref = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState("12:00");
-  const ar = lang === "ar";
-  const minimum = minTime || "00:00";
-  const [hour, minute] = draft.split(":").map(Number);
-  const period = hour >= 12 ? 12 : 0;
-  const periods = ar ? ["صباحًا", "مساءً"] : ["AM", "PM"];
-  const format = (v: string) => {
-    const h = Number(v.slice(0, 2));
-    return (h % 12 || 12) + v.slice(2) + " " + periods[Number(h >= 12)];
-  };
-  const display = value ? format(value) : "";
-  const openPicker = () => {
-    const initialTime = value || "12:00";
-    setDraft(initialTime < minimum ? minimum : initialTime);
-    ref.current?.showModal();
-    requestAnimationFrame(() => {
-      ref.current?.querySelectorAll(".rq-time-sel").forEach(el => el.scrollIntoView({block: "center"}));
-    });
-  };
-  const column = (size: number, selected: number, candidate: (i: number) => string,
-    title: (i: number) => string, unavailable: (i: number) => boolean) => (
-    <div className="rq-time-col">
-      {Array.from({ length: size }, (_, i) => (
-        <button type="button" key={i} aria-pressed={selected === i} disabled={unavailable(i)}
-          className={selected === i ? "rq-time-btn rq-time-sel" : "rq-time-btn"}
-          onClick={() => setDraft(candidate(i) < minimum ? minimum : candidate(i))}>
-          {title(i)}
-        </button>
-      ))}
-    </div>
-  );
-  return (
-    <div className="rq-field">
-      <span>{label}<Required /></span>
-      <button type="button" data-invalid={!!error} aria-describedby={error ? errorId : undefined} className="rq-input rq-time-trigger" onClick={openPicker}
-        aria-haspopup="dialog" aria-label={label + " " + display}>
-        <span style={{ flex: 1, textAlign: "start" }}>
-          {display ? <bdi dir="ltr">{display}</bdi> : <span style={{color: "#526879"}}>{ar ? "اختر الوقت" : "Choose time"}</span>}
-        </span>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 12" />
-        </svg>
-      </button>
-      {error && <span id={errorId} className="rq-field-error" role="status">{error}</span>}
-      <dialog ref={ref} className="rq-time-pop" aria-label={label}
-        onClick={e => { if (e.target === e.currentTarget) ref.current?.close(); }}>
-        <div className="rq-picker-body">
-          <div className="rq-cal-header">
-            <strong>{label}</strong>
-            {minimum !== "24:00" && <bdi dir="ltr">{format(draft)}</bdi>}
-          </div>
-          {minimum === "24:00" ? <p>{ar ? "اختر يومًا لاحقًا للعودة" : "Choose a later return date"}</p> : <>
-            <div className="rq-time-col-labels" dir="ltr">
-              <span>{ar ? "الساعة" : "Hour"}</span>
-              <span>{ar ? "الدقيقة" : "Minute"}</span>
-              <span>{ar ? "الفترة" : "Period"}</span>
-            </div>
-            <div className="rq-time-cols" dir="ltr">
-              {column(12, hour % 12, i => pad(period+i)+":"+pad(minute), i => pad(i || 12), i => pad(period+i)+":59" < minimum)}
-              {column(60, minute, i => pad(hour)+":"+pad(i), pad, i => pad(hour)+":"+pad(i) < minimum)}
-              {column(2, period / 12, i => pad(hour%12+i*12)+":"+pad(minute), i => periods[i], i => i === 0 && minimum >= "12:00")}
-            </div>
-            <button type="button" className="rq-time-done" disabled={draft < minimum}
-              onClick={() => { onChange(draft); ref.current?.close(); }}>
-              {ar ? "تأكيد الوقت" : "Confirm time"}
-            </button>
-          </>}
-          <div className="rq-cal-footer">
-            <button type="button" className="rq-cal-foot-btn" onClick={() => { onChange(""); ref.current?.close(); }}>{ar ? "مسح" : "Clear"}</button>
-            <button type="button" className="rq-cal-foot-btn" onClick={() => ref.current?.close()}>{ar ? "إلغاء" : "Cancel"}</button>
-          </div>
-        </div>
-      </dialog>
-    </div>
   );
 }

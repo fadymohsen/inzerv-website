@@ -1,30 +1,403 @@
 "use client";
-import { useState } from "react";
+import { DateField, TimeField } from "@/components/BookingPickers";
+import { Select } from "@/components/Select";
+import { CheckIcon } from "@/components/Icons";
+import { useState, useEffect } from "react";
 import type { Locale } from "@/lib/i18n";
-import { ServiceInquiryForm } from "../services/ServiceInquiryForm";
+import { PhoneField } from "@/components/PhoneField";
+import { toE164, isPhoneLengthValid, type CountryCode } from "@/lib/phone";
+import { eligible, type Airport, type Offer } from "./flight";
 import { RideIcon } from "../limousine/RideIcon";
 import { buttonClass } from "@/components/Button";
 
-function egyptTime(local: string) {
-  const utc = Date.parse(local + "Z");
-  const format = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Africa/Cairo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return [2, 3]
-    .map((offset) => utc - offset * 3600000)
-    .find((ms) => format.format(ms).replace(" ", "T") === local);
+const initial = {
+  direction: "arrival",
+  code: "",
+  terminal: "",
+  type: "international",
+  date: "",
+  clock: "",
+  counts: [1, 0, 0],
+  flight: "",
+  airline: "",
+  otherAirport: "",
+  large: 0,
+  small: 0,
+  unusual: "",
+  notes: "",
+  mobility: "",
+  other: false,
+  name: "",
+  phone: "",
+  email: "",
+  traveller: "",
+  contact: "",
+  companions: [] as string[],
+  extras: [] as string[],
+  country: "EG" as CountryCode,
+  guestCountry: "EG" as CountryCode,
+  packageId: "",
+  key: "",
+};
+const cache = "inzerv-airport-draft-v1";
+async function request(path: string, data?: unknown) {
+  const r = await fetch(
+    "/api/backend/airport/" + path,
+    data
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        }
+      : { cache: "no-store" },
+  );
+  if (!r.ok) throw Error(String(r.status));
+  const result = await r.json();
+  if (path === "config" && (!Array.isArray(result?.airports) ||
+    !result.airports.length || !result.airports.every((a: Airport) =>
+      typeof a?.code === "string" && typeof a.ar === "string" &&
+      typeof a.en === "string" && Array.isArray(a.terminals) &&
+      a.terminals.every(x => typeof x === "string")))) throw Error("Invalid airport list");
+  if (path === "search" && (!Array.isArray(result?.offers) ||
+    !result.offers.every((p: Offer) => typeof p?.id === "string" && Array.isArray(p.rates))))
+    throw Error("Invalid airport offers");
+  if (path === "orders" && !result?.reference) throw Error("Missing order reference");
+  return result;
 }
-
 export function Assistance({ lang }: { lang: Locale }) {
   const t = (ar: string, en: string) => (lang === "ar" ? ar : en);
-  const [out, setOut] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [f, set] = useState(initial),
+    [step, go] = useState(0),
+    [error, fail] = useState(""),
+    [busy, wait] = useState(false),
+    [receipt, done] = useState(""),
+    [login, sign] = useState(false);
+  const [attempt, reload] = useState(0);
+  const [airports, load] = useState<Airport[]>([]),
+    [offers, list] = useState<Offer[]>([]),
+    [revision, version] = useState(0);
+  const out = f.direction === "departure",
+    airport = airports.find((a) => a.code === f.code),
+    pack = offers.find((p) => p.id === f.packageId);
+  const n = f.counts.reduce((a, b) => a + b, 0);
+  const total =
+    (pack?.total || 0) +
+    (f.extras.includes("porter") ? pack?.porter || 0 : 0) +
+    (f.extras.includes("lounge") ? pack?.lounge || 0 : 0);
+  const time = f.date + "T" + f.clock;
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const cairo = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  const [firstDate, firstTime] = cairo.format(Math.ceil(now / 60000) * 60000 + 86400000).split(" ");
+  const trip = {
+    code: f.code,
+    type: f.type,
+    direction: f.direction,
+    terminal: f.terminal,
+    time,
+    counts: f.counts,
+  };
+  const cutoff = t(
+    "يجب الحجز قبل موعد الرحلة بـ٢٤ ساعة على الأقل.",
+    "Book at least 24 hours before the flight.",
+  );
+  const retry = t(
+    "تعذر تحميل الخدمة. حاول مرة أخرى.",
+    "Could not load the service. Please retry.",
+  );
+  const move = (i: number) => {
+    go(i);
+    fail("");
+    requestAnimationFrame(() =>
+      document.querySelector("#assistance")?.scrollIntoView({ block: "start" }),
+    );
+  };
+  const patch = (v: Partial<typeof initial>) => {
+    if (airports.length) fail("");
+    set((old) => ({ ...old, ...v }));
+  };
+  useEffect(() => {
+    let active = true;
+    async function restore() {
+      try {
+        const config = await request("config");
+        if (!active) return;
+        load(config.airports);
+        const raw = sessionStorage.getItem(cache);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (Date.now() - saved.at > 3600000) {
+          sessionStorage.removeItem(cache);
+          return;
+        }
+        set(saved.form);
+        if (saved.step > 0) {
+          const data = await request("search", {
+            code: saved.form.code,
+            type: saved.form.type,
+            direction: saved.form.direction,
+            terminal: saved.form.terminal,
+            counts: saved.form.counts,
+            time: saved.form.date + "T" + saved.form.clock,
+          });
+          if (!active) return;
+          list(data.offers);
+          version(data.revision);
+          go(
+            data.revision === saved.revision &&
+              data.offers.some((p: Offer) => p.id === saved.form.packageId)
+              ? saved.step
+              : 1,
+          );
+        }
+      } catch {
+        if (active) fail(retry);
+      }
+    }
+    void restore();
+    return () => {
+      active = false;
+    };
+  }, [retry, attempt]);
+  useEffect(() => {
+    if (!airports.length || receipt) return;
+    try {
+      sessionStorage.setItem(
+        cache,
+        JSON.stringify({ form: f, step, revision, at: Date.now() }),
+      );
+    } catch {}
+  }, [airports, f, step, revision, receipt]);
+  const countLabels = [
+    t("بالغون", "Adults"),
+    t("أطفال", "Children"),
+    t("رضّع", "Infants"),
+  ];
+  const steps = [
+    t("الرحلة", "Flight"),
+    t("الباقات", "Packages"),
+    t("البيانات", "Details"),
+    t("المراجعة", "Review"),
+  ];
+  const label = (p: Offer) => p[lang];
+  const subtotal = (v: number) => v.toLocaleString("en-US") + t(" ج.م", " EGP");
+  const summary = [
+    airport?.[lang],
+    out ? t("المغادرة", "Departure") : t("الوصول", "Arrival"),
+    f.type === "domestic"
+      ? t("داخلية", "Domestic")
+      : t("دولية", "International"),
+    f.terminal || t("الصالة غير معلومة", "Terminal unknown"),
+    time.replace("T", " "),
+  ].join(" · ");
+  const contact = (guest: boolean) => {
+    const id = guest ? "contact" : "phone",
+      country = guest ? f.guestCountry : f.country;
+    return (
+      <div className="min-w-0">
+        <label className="block mb-2 text-sm font-semibold" htmlFor={id}>
+          {guest
+            ? t("هاتف المسافر", "Traveller mobile")
+            : t("رقم الهاتف", "Mobile")}{" "}
+          *
+        </label>
+        <PhoneField
+          id={id}
+          countryLabel={t("رمز الدولة", "Country code")}
+          locale={lang}
+          country={country}
+          onCountryChange={(c) =>
+            patch(guest ? { guestCountry: c } : { country: c })
+          }
+          value={f[id]}
+          onChange={(v) => patch({ [id]: v })}
+          invalid={!!error && !isPhoneLengthValid(f[id], country)}
+        />
+      </div>
+    );
+  };
+  const input = (
+    id:
+      | "name"
+      | "flight"
+      | "email"
+      | "traveller"
+      | "airline"
+      | "notes"
+      | "mobility"
+      | "unusual"
+      | "otherAirport",
+    title: string,
+    required = false,
+  ) => (
+    <label className="air-field">
+      {title}
+      {required ? " *" : ""}
+      <input
+        name={id}
+        type={id === "email" ? "email" : "text"}
+        maxLength={id === "flight" ? 20 : 160}
+        required={required}
+        pattern={required ? ".*\\S.*" : undefined}
+        value={f[id]}
+        onChange={(e) => patch({ [id]: e.target.value })}
+      />
+    </label>
+  );
+  const counter = (
+    name: string,
+    value: number,
+    change: (v: number) => void,
+  ) => (
+    <div className="air-count" key={name}>
+      <span>{name}</span>
+      <div dir="ltr">
+        <button
+          type="button"
+          aria-label={"− " + name}
+          disabled={!value}
+          onClick={() => change(value - 1)}
+        >
+          −
+        </button>
+        <b>{value}</b>
+        <button
+          type="button"
+          aria-label={"+ " + name}
+          disabled={value >= 99}
+          onClick={() => change(value + 1)}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+  const breakdown = (p: Offer) => (
+    <div className="grid gap-1">
+      {f.counts.map(
+        (v, i) =>
+          v > 0 && (
+            <div key={i} className="flex justify-between gap-2 text-sm">
+              <span>
+                {countLabels[i]}{" "}
+                <bdi>
+                  {v} × {p.rates[i]}
+                </bdi>
+              </span>
+              <bdi>{subtotal(v * p.rates[i])}</bdi>
+            </div>
+          ),
+      )}
+    </div>
+  );
+  async function submit() {
+    if (busy) return;
+    if (!airports.length) return fail(retry);
+    if (!airport) return fail(t("اختر المطار.", "Select an airport."));
+    if (!f.date || !f.clock) return fail(t("اختر تاريخ الرحلة ووقتها.", "Choose the flight date and time."));
+    if (!eligible(time, Date.now())) {
+      move(0);
+      fail(cutoff);
+      return;
+    }
+    if (!n)
+      return fail(
+        t("أضف مسافرًا واحدًا على الأقل.", "Add at least one traveller."),
+      );
+    if (step === 0) {
+      wait(true);
+      try {
+        const data = await request("search", trip);
+        list(data.offers);
+        version(data.revision);
+        const selected =
+          data.offers.find((p: Offer) => p.id === f.packageId) ||
+          data.offers[0];
+        patch({
+          key: f.key || crypto.randomUUID(),
+          packageId: selected?.id || "",
+          extras: f.extras.filter(
+            (k) => selected?.id === f.packageId && selected?.[k],
+          ),
+          mobility: selected?.mobility ? f.mobility : "",
+        });
+        move(1);
+      } catch {
+        fail(retry);
+      } finally {
+        wait(false);
+      }
+      return;
+    }
+    if (!pack) return;
+    if (step === 2) {
+      if (
+        !isPhoneLengthValid(f.phone, f.country) ||
+        (f.other && !isPhoneLengthValid(f.contact, f.guestCountry))
+      )
+        return fail(
+          t(
+            "راجع رقم الهاتف ورمز الدولة.",
+            "Check the mobile number and country code.",
+          ),
+        );
+      move(3);
+      return;
+    }
+    wait(true);
+    try {
+      const data = await request("orders", {
+        ...trip,
+        total,
+        revision,
+        key: f.key,
+        lang,
+        packageId: pack.id,
+        extras: f.extras,
+        name: f.name.trim(),
+        phone: toE164(f.phone, f.country),
+        email: f.email.trim(),
+        flight: f.flight.trim(),
+        airline: f.airline,
+        otherAirport: f.otherAirport,
+        large: f.large,
+        small: f.small,
+        unusual: f.unusual,
+        notes: f.notes,
+        mobility: pack.mobility ? f.mobility : "",
+        other: f.other,
+        traveller: f.other ? f.traveller : f.name,
+        contact: f.other
+          ? toE164(f.contact, f.guestCountry)
+          : toE164(f.phone, f.country),
+        companions: pack.companions ? f.companions.slice(0, n - 1) : [],
+      });
+      done(data.reference);
+      sessionStorage.removeItem(cache);
+      move(4);
+    } catch (e) {
+      if (String(e) === "Error: 401") sign(true);
+      else if (String(e) === "Error: 409") {
+        move(0);
+        fail(
+          t(
+            "تغيرت الأسعار. استعرض الباقات مرة أخرى.",
+            "Rates changed. Browse again.",
+          ),
+        );
+      } else fail(retry);
+    } finally {
+      wait(false);
+    }
+  }
   const options = [
     {
       icon: "arrival",
@@ -43,170 +416,421 @@ export function Assistance({ lang }: { lang: Locale }) {
       ),
     },
   ] as const;
-  const counts = [
-    t("بالغون", "Adults"),
-    t("أطفال", "Children"),
-    t("رضّع", "Infants"),
-  ];
-  const timeLabel = out
-    ? t("موعد الإقلاع", "Scheduled takeoff")
-    : t("موعد الهبوط", "Scheduled landing");
+  const extra = (k: string) =>
+    k === "porter"
+      ? t("حمل الحقائب", "Porter")
+      : t("دخول الاستراحة", "Lounge access");
   return (
     <section
       id="assistance"
       className="scroll-mt-20 bg-bg-light px-4 py-12 text-navy sm:py-20"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="mb-6 text-2xl font-semibold sm:text-3xl">
-          {t("متى تحتاج المساعدة؟", "When do you need assistance?")}
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {options.map(({ title, body, icon }, i) => (
-            <button
-              key={icon}
-              type="button"
-              aria-pressed={Number(out) === i}
-              onClick={() => {
-                setOut(i === 1);
-                setError("");
-                setMessage("");
-              }}
-              className="rounded-2xl border border-line bg-white p-5 text-start transition-colors aria-pressed:border-turquoise aria-pressed:bg-navy aria-pressed:text-white"
-            >
-              <span className="mb-2 flex items-center gap-3 text-xl font-semibold">
-                <span className="rounded-xl bg-turquoise p-2 text-navy">
-                  <RideIcon name={icon} />
-                </span>
-                {title}
-              </span>
-              <span className="leading-relaxed opacity-85">{body}</span>
-            </button>
+        <ol className="air-steps">
+          {steps.map((v, i) => (
+            <li key={v} aria-current={step === i ? "step" : undefined}>
+              <b>{i + 1}</b>
+              {v}
+            </li>
           ))}
-        </div>
-        <form
-          className="mt-5 grid gap-5 rounded-3xl border border-line bg-white p-5 sm:p-8"
-          onChange={() => {
-            setError("");
-            setMessage("");
-          }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget);
-            const time = String(data.get("time"));
-            const ms = egyptTime(time);
-            if (!ms || ms - Date.now() < 86400000)
-              return setError(
-                t(
-                  "اختر موعدًا صحيحًا بعد 24 ساعة على الأقل.",
-                  "Choose a valid flight time at least 24 hours from now.",
-                ),
-              );
-            if (!counts.some((key) => Number(data.get(key)) > 0))
-              return setError(
-                t(
-                  "أضف مسافرًا واحدًا على الأقل.",
-                  "Add at least one traveller.",
-                ),
-              );
-            setMessage(
-              [
-                options[Number(out)].title,
-                data.get("airport"),
-                t("الصالة", "Terminal") + " " + (data.get("terminal") || t("غير محددة", "unknown")),
-                data.get("type"),
-                timeLabel + " " + time.replace("T", " "),
-                ...counts.map((key) => key + " " + data.get(key)),
-              ].join(" • "),
-            );
-            requestAnimationFrame(() =>
-              document
-                .getElementById("air-result")
-                ?.scrollIntoView({ block: "center" }),
-            );
-          }}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="air-field">
-              {t("المطار في مصر", "Airport in Egypt")}
-              <input
-                name="airport"
-                required
-                pattern=".*\S.*"
-                placeholder={t("اسم المطار أو رمزه", "Airport name or code")}
-              />
-            </label>
-            <label className="air-field">
-              {t("الصالة", "Terminal")}
-              <input
-                name="terminal"
-                placeholder={t("لا أعرف", "I don’t know")}
-              />
-            </label>
-            <label className="air-field">
-              {t("نوع الرحلة", "Flight type")}
-              <select name="type">
-                <option>{t("دولية", "International")}</option>
-                <option>{t("داخلية", "Domestic")}</option>
-              </select>
-            </label>
-            <label className="air-field">
-              {timeLabel}
-              <input
-                type="datetime-local"
-                required
-                name="time"
-                lang="en"
-                dir="ltr"
-              />
-            </label>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            {counts.map((key, i) => (
-              <label key={key} className="air-field">
-                {key}
-                <input
-                  type="number"
-                  lang="en"
-                  dir="ltr"
-                  required
-                  min="0"
-                  defaultValue={i === 0 ? 1 : 0}
-                  name={key}
-                />
-              </label>
-            ))}
-          </div>
-          <p className="text-sm text-ink-muted">
-            {t(
-              "أدخل الموعد بتوقيت مصر كما يظهر على التذكرة، قبل الرحلة بـ24 ساعة على الأقل.",
-              "Use the time on your ticket in Egypt local time, at least 24 hours in advance.",
+        </ol>
+        {error && (
+          <p role="alert" className="rounded-xl bg-red-50 p-4 text-error">
+            {error}
+            {!airports.length && (
+              <button type="button" className="ms-3 font-bold underline"
+                onClick={() => { fail(""); reload(i => i + 1); }}>
+                {t("إعادة المحاولة", "Retry")}
+              </button>
             )}
           </p>
-          {error && (
-            <p role="alert" className="text-error">
-              {error}
-            </p>
-          )}
-          <button className={buttonClass("primary")}>
-            {t("استعرض الخدمات", "Browse services")}
-          </button>
-        </form>
-        {message && (
-          <div id="air-result" className="mt-6 rounded-3xl bg-white p-5 sm:p-8">
-            <h3 role="status" className="text-xl font-semibold">
+        )}
+        {receipt ? (
+          <div className="air-offer" role="status">
+            <h2 className="font-bold text-xl">
+              {t("استلمنا طلبك", "Request received")} <bdi>{receipt}</bdi>
+            </h2>
+            {summary}
+            <p>
               {t(
-                "لا توجد باقات منشورة لهذه الرحلة حاليًا",
-                "No published packages for this flight yet",
-              )}
-            </h3>
-            <p className="mb-6 mt-2 text-ink-muted">
-              {t(
-                "عدّل تفاصيل الرحلة أو أرسل استفسارًا للفريق عن التوافر والأسعار. الاستفسار لا يؤكد الحجز.",
-                "Change the flight details above or ask our team about availability and prices. Sending an inquiry does not confirm a booking.",
+                "سنبلغك عند تأكيد التوافر لتتمكن من الدفع.",
+                "We’ll notify you when availability is verified so you can pay.",
               )}
             </p>
-            <ServiceInquiryForm locale={lang} airportMessage={message} />
+            <a
+              className={buttonClass("primary")}
+              href={"/" + lang + "/account/requests"}
+            >
+              {t("تتبع الطلب", "Track request")}
+            </a>
           </div>
+        ) : (
+          <form
+            className="air-book"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            {step === 0 && (
+              <div>
+                <h2
+                  id="assistance-title"
+                  className="text-2xl font-semibold sm:text-3xl"
+                >
+                  {t("متى تحتاج المساعدة؟", "When do you need assistance?")}
+                </h2>
+                <p className="mt-1 mb-5 text-ink-muted">
+                  {t(
+                    "اختر خدمة واحدة بالضغط على البطاقة.",
+                    "Select one service by tapping a card.",
+                  )}
+                </p>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="assistance-title"
+                  className="grid gap-4 sm:grid-cols-2"
+                >
+                  {options.map(({ title, body, icon }, i) => (
+                    <label key={icon} className="air-choice">
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        name="airport-service"
+                        value={icon}
+                        checked={Number(out) === i}
+                        aria-labelledby={icon + "-title"}
+                        aria-describedby={icon + "-description"}
+                        onChange={() => {
+                          patch({ direction: icon, packageId: "", extras: [] });
+                        }}
+                      />
+                      <span className="flex items-center gap-3">
+                        <span className="rounded-xl bg-turquoise p-2.5 text-navy">
+                          <RideIcon name={icon} />
+                        </span>
+                        <span
+                          id={icon + "-title"}
+                          className="text-xl font-bold sm:text-2xl"
+                        >
+                          {title}
+                        </span>
+                        <span className="air-choice-mark" aria-hidden="true">
+                          {Number(out) === i && <CheckIcon size={19} />}
+                        </span>
+                      </span>
+                      <span
+                        id={icon + "-description"}
+                        className="mt-3 block leading-relaxed opacity-90"
+                      >
+                        {body}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            {step === 0 && (
+              <div className="grid gap-5">
+                <div className="air-flight">
+                  <div className="air-airport">
+                    <label htmlFor="air-airport">{t("المطار في مصر", "Airport in Egypt")} <span className="text-error">*</span></label>
+                    <Select id="air-airport" fitViewport required value={f.code}
+                      placeholder={t("اختر المطار", "Select airport")}
+                      options={airports.map(a => ({value: a.code, label: a[lang] + " (" + a.code + ")"}))}
+                      onChange={code => patch({code, terminal: ""})} />
+                  </div>
+                  <div>
+                    <label htmlFor="air-terminal">{out ? t("صالة المغادرة", "Departure terminal") : t("صالة الوصول", "Arrival terminal")}</label>
+                    <Select id="air-terminal" fitViewport value={f.terminal}
+                      options={[{value: "", label: t("لا أعرف", "I don’t know")},
+                        ...(airport?.terminals ?? []).map(value => ({value, label: value}))]}
+                      onChange={terminal => patch({terminal})} />
+                  </div>
+                  <div>
+                    <label htmlFor="air-type">{t("نوع الرحلة", "Flight type")}</label>
+                    <Select id="air-type" fitViewport value={f.type}
+                      options={[{value: "international", label: t("دولية", "International")},
+                        {value: "domestic", label: t("داخلية", "Domestic")}]}
+                      onChange={type => patch({type})} />
+                  </div>
+                  <DateField lang={lang} value={f.date} today={cairo.format(now).slice(0,10)} min={firstDate}
+                    label={out ? t("تاريخ الإقلاع", "Takeoff date") : t("تاريخ الهبوط", "Landing date")}
+                    onChange={date => patch({date, clock: date === firstDate && f.clock < firstTime ? "" : f.clock})} />
+                  <TimeField lang={lang} value={f.clock} min={f.date === firstDate ? firstTime : undefined}
+                    label={out ? t("وقت الإقلاع", "Takeoff time") : t("وقت الهبوط", "Landing time")}
+                    onChange={clock => patch({clock})} />
+                </div>
+                <p className="text-sm text-ink-muted">
+                  {t(
+                    "استخدم توقيت مصر الموضح بالتذكرة.",
+                    "Use Egypt local time on the ticket.",
+                  )}{" "}
+                  {cutoff}{" "}
+                  {out &&
+                    t(
+                      "قد يكون اللقاء في اليوم السابق للإقلاع.",
+                      "The meeting may be the previous day.",
+                    )}
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {countLabels.map((v, i) =>
+                    counter(v, f.counts[i], (x) =>
+                      patch({
+                        counts: f.counts.map((j, k) => (i === k ? x : j)),
+                      }),
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+            {step > 0 && (
+              <div className="air-summary">
+                {summary}
+                <button type="button" onClick={() => move(0)}>
+                  {t("تعديل", "Edit")}
+                </button>
+              </div>
+            )}
+            {step === 1 &&
+              (offers.length === 0 ? (
+                <div role="status">
+                  <h3 className="font-bold">
+                    {t(
+                      "لا توجد باقات متاحة لهذه الرحلة.",
+                      "No packages available for this flight.",
+                    )}
+                  </h3>
+                  <p>
+                    {t(
+                      "جرّب تعديل المطار أو الصالة أو نوع الرحلة.",
+                      "Try changing the airport, terminal or flight type.",
+                    )}
+                  </p>
+                </div>
+              ) : (
+                offers.map((p) => (
+                  <article key={p.id} className="air-offer">
+                    <h3 className="text-xl font-bold">{label(p)}</h3>
+                    {p.terminal && (
+                      <b>
+                        {t("الصالة", "Terminal")} {p.terminal}
+                      </b>
+                    )}
+                    <p>
+                      {t(p.startAr, p.startEn)} {t("←", "→")}{" "}
+                      {t(p.endAr, p.endEn)}
+                    </p>
+                    <p>{t(p.detailsAr, p.detailsEn)}</p>
+                    {breakdown(p)}
+                    {(["porter", "lounge"] as const).map(
+                      (k) =>
+                        p[k] && (
+                          <p key={k}>
+                            {extra(k)} +{subtotal(p[k])}
+                          </p>
+                        ),
+                    )}
+                    <div className="flex flex-wrap gap-3 justify-between items-center">
+                      <strong>{subtotal(p.total)}</strong>
+                      <button
+                        type="button"
+                        className={buttonClass("primary")}
+                        onClick={() => {
+                          if (p.id !== f.packageId)
+                            patch({
+                              packageId: p.id,
+                              extras: [],
+                              mobility: "",
+                            });
+                          move(2);
+                        }}
+                      >
+                        {t("اختر الباقة", "Select package")}
+                      </button>
+                    </div>
+                  </article>
+                ))
+              ))}
+            {pack && step >= 2 && (
+              <>
+                <div className="air-summary">
+                  {label(pack)}
+                  <button type="button" onClick={() => move(1)}>
+                    {t("تغيير الباقة", "Change package")}
+                  </button>
+                </div>
+                {step === 2 ? (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {input("flight", t("رقم الرحلة", "Flight number"), true)}
+                      {input("airline", t("شركة الطيران", "Airline"))}
+                      {input(
+                        "otherAirport",
+                        out
+                          ? t("مطار الوجهة", "Destination airport")
+                          : t("مطار الإقلاع", "Origin airport"),
+                      )}
+                      {input("email", t("البريد الإلكتروني", "Email"))}
+                      {input("name", t("اسم صاحب الحجز", "Booker name"), true)}
+                      {contact(false)}
+                      <label className="sm:col-span-2">
+                        <input
+                          type="checkbox"
+                          checked={f.other}
+                          onChange={(e) => patch({ other: e.target.checked })}
+                        />{" "}
+                        {t("أحجز لشخص آخر", "Booking for someone else")}
+                      </label>
+                      {f.other && (
+                        <>
+                          {input(
+                            "traveller",
+                            t("اسم المسافر", "Lead traveller"),
+                            true,
+                          )}
+                          {contact(true)}
+                        </>
+                      )}
+                      {pack.companions &&
+                        Array.from({ length: n - 1 }, (_, i) => (
+                          <label className="air-field" key={i}>
+                            {t("اسم المرافق", "Companion")} {i + 1} *
+                            <input
+                              required
+                              pattern=".*\S.*"
+                              value={f.companions[i] || ""}
+                              onChange={(e) => {
+                                const a = f.companions.slice();
+                                a[i] = e.target.value;
+                                patch({ companions: a });
+                              }}
+                            />
+                          </label>
+                        ))}
+                      {counter(t("حقائب كبيرة", "Large bags"), f.large, (x) =>
+                        patch({ large: x }),
+                      )}
+                      {counter(t("حقائب صغيرة", "Small bags"), f.small, (x) =>
+                        patch({ small: x }),
+                      )}
+                      {input(
+                        "unusual",
+                        t("وصف الأمتعة غير المعتادة", "Unusual baggage"),
+                      )}
+                      {pack.mobility &&
+                        input(
+                          "mobility",
+                          t("مساعدة في الحركة", "Mobility requests"),
+                        )}
+                      {input("notes", t("ملاحظات", "Notes"))}
+                    </div>
+                    {(["porter", "lounge"] as const).map(
+                      (k) =>
+                        pack[k] && (
+                          <label key={k}>
+                            <input
+                              type="checkbox"
+                              checked={f.extras.includes(k)}
+                              onChange={(e) =>
+                                patch({
+                                  extras: e.target.checked
+                                    ? [...f.extras, k]
+                                    : f.extras.filter((x) => x !== k),
+                                })
+                              }
+                            />{" "}
+                            {extra(k)} +{subtotal(pack[k])}
+                          </label>
+                        ),
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="air-summary">
+                      {f.flight} · {f.airline} {f.otherAirport}
+                      <button type="button" onClick={() => move(2)}>
+                        {t("تعديل البيانات", "Edit details")}
+                      </button>
+                    </div>
+                    <p>
+                      {f.name} · <bdi>{toE164(f.phone, f.country)}</bdi>{" "}
+                      {f.email}
+                    </p>
+                    {f.other && (
+                      <p>
+                        {f.traveller} ·{" "}
+                        <bdi>{toE164(f.contact, f.guestCountry)}</bdi>
+                      </p>
+                    )}
+                    <p>
+                      {[
+                        ...(pack.companions
+                          ? f.companions.slice(0, n - 1)
+                          : []),
+                        f.notes,
+                        f.unusual,
+                        f.mobility,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    <p>
+                      {t("الحقائب الكبيرة", "Large bags")} {f.large} ·{" "}
+                      {t("الصغيرة", "Small bags")} {f.small}
+                    </p>
+                    <p>
+                      {t(pack.startAr, pack.startEn)} {t("←", "→")}{" "}
+                      {t(pack.endAr, pack.endEn)} ·{" "}
+                      {t(pack.detailsAr, pack.detailsEn)}
+                    </p>
+                    {breakdown(pack)}
+                    {f.extras.map((k) => (
+                      <p key={k}>
+                        {extra(k)} +
+                        {subtotal(k === "porter" ? pack.porter! : pack.lounge!)}
+                      </p>
+                    ))}
+                    <p>
+                      {t("شروط التغيير والإلغاء", "Changes and cancellations")}{" "}
+                      · {t(pack.termsAr, pack.termsEn)}
+                    </p>
+                    <p>
+                      {t(
+                        "يتاح الدفع بعد تأكيد التوافر. يتأكد الحجز بعد نجاح الدفع.",
+                        "Payment opens after availability is verified. Payment confirms your booking.",
+                      )}
+                    </p>
+                    {login && (
+                      <a
+                        className="underline"
+                        href={"/" + lang + "/signin?next=/" + lang + "/airport"}
+                      >
+                        {t("سجل الدخول لإرسال الطلب", "Sign in to submit")}
+                      </a>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {step !== 1 && (
+              <div className="air-actions">
+                {pack && step >= 2 && <strong>{subtotal(total)}</strong>}
+                <button
+                  className={buttonClass("primary", "flex-1")}
+                  disabled={busy}
+                >
+                  {busy
+                    ? "…"
+                    : step === 0
+                      ? t("استعرض الخدمات", "Browse services")
+                      : step === 2
+                        ? t("مراجعة الطلب", "Review request")
+                        : t("إرسال طلب الحجز", "Submit booking request")}
+                </button>
+              </div>
+            )}
+          </form>
         )}
       </div>
     </section>

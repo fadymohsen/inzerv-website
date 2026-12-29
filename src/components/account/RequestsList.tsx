@@ -418,7 +418,7 @@ function LimousineBookingCard({
           <CarIcon size={21} />{t.limoBadge}
           <span className={`request-status ${colorClass}`}>{statusLabel}</span>
         </span>
-        <strong>{catName}</strong>
+        <strong>{catName}{b.priceSnapshot?.bookingMode==="hourly" && ` · ${b.priceSnapshot.rentalHours} ${locale==="ar"?"ساعة":"h"}`}</strong>
         <span className="request-ref">{t.ref} <bdi dir="ltr">{b.referenceNumber}</bdi></span>
         <span className="request-route"><bdi>{b.pickupAddress}</bdi> {locale === "ar" ? "←" : "→"} <bdi>{b.dropoffAddress}</bdi></span>
         <span className="request-meta">
@@ -616,7 +616,9 @@ function LimousineDetailPanel({
     detail.passengerCount === 1
       ? ld.onePassenger
       : ld.passengers.replace("{n}", String(detail.passengerCount));
-  const bagsText = ld.bags
+  const bagsText = trip?.bagSizes
+    ? [tr("صغيرة","Small")+" "+trip.bagSizes.small,tr("متوسطة","Medium")+" "+trip.bagSizes.medium,tr("كبيرة","Large")+" "+trip.bagSizes.large].join(" · ")
+    : ld.bags
     .replace("{l}", String(detail.largeBagCount ?? 0))
     .replace("{s}", String(detail.smallBagCount ?? 0));
   const isTerminal = detail.status === "completed" || detail.status === "cancelled";
@@ -722,7 +724,7 @@ function LimousineDetailPanel({
                 </span>
               )}
               <span className="inline-flex items-center rounded-full border border-line bg-bg-light px-2.5 py-1 text-xs text-ink-muted">
-                {trip?.back ? tr("ذهاب وعودة","Round trip") : tr("ذهاب فقط","One way")}
+                {trip?.bookingMode==="hourly" ? tr("سيارة بسائق","Hourly chauffeur")+" · "+trip.rentalHours+tr(" ساعة"," h") : trip?.bookingMode==="cityRound" ? tr("ذهاب وعودة مع تنقلات داخل المدينة","Round trip with city rides") : trip?.back ? tr("ذهاب وعودة","Round trip") : tr("ذهاب فقط","One way")}
               </span>
             </div>
 
@@ -736,6 +738,9 @@ function LimousineDetailPanel({
             </div>
 
             {/* Return trip */}
+            {trip?.seatBags && <InfoRow label={tr("مثبّتة على المقاعد الخلفية","Secured on rear seats")} value={(trip.seatBags.small ? tr("صغيرة","Small")+" "+trip.seatBags.small+" · " : "")+tr("متوسطة","Medium")+" "+trip.seatBags.medium}/>}
+            {trip?.saved && <InfoRow label={tr("التوفير","Savings")} value={trip.saved+tr(" ج.م"," EGP")}/>}
+            {trip?.backpackAllowance && <InfoRow label={tr("حقائب ظهر مجانية","Free backpack allowance")} value={String(trip.backpackAllowance)} />}
             {trip?.back && (
               <div className="border-t border-line pt-3">
                 <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">{tr("موعد العودة","Return")}</p>

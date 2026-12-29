@@ -6,6 +6,7 @@ import { BackIcon, ClipboardListIcon } from "@/components/Icons";
 import type { Dict } from "@/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 import { AccountGate } from "./AccountGate";
+import { AirportOrders } from "./AirportOrders";
 import { RequestsList } from "./RequestsList";
 
 export function RequestsPage({ locale, t }: { locale: Locale; t: Dict }) {
@@ -38,6 +39,7 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
         </div>
       </section>
       <div className="requests-width requests-content">
+        <AirportOrders locale={locale} />
         <RequestsList locale={locale} t={r} />
       </div>
     </>
