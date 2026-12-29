@@ -118,15 +118,20 @@ export default async function LimousinePage({ params }: Props) {
             <p><strong>{d.galleryNoticeLabel}</strong> {noticeText}</p>
           </div>
 
-          {/* Single primary CTA under gallery */}
           <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-[1.75rem] bg-navy p-6 text-white lg:flex-row lg:items-center lg:p-9">
             <div>
               <h2 className="text-2xl font-semibold">{lang==="ar"?"عايز تعرف سعر رحلتك؟":"How much will your ride cost?"}</h2>
-              <p className="mt-2 max-w-[52ch] leading-relaxed text-white/80">{lang==="ar"?"املأ تفاصيل رحلتك عشان تعرف السعر وتحجز راحتك دلوقتي، من غير دفع إلكتروني.":"Enter your trip details to see the fare and request a comfortable ride. No online payment required."}</p>
+              <p className="mt-2 max-w-[52ch] leading-relaxed text-white/80">{lang==="ar"?"اختار نوع الحجز وأدخل التفاصيل عشان تعرف السعر قبل ما تبعت الطلب. مش محتاج تدفع دلوقتي.":"Choose a booking type and enter your details to see the fare before submitting. No payment needed now."}</p>
             </div>
-            <ButtonLink href="#ride-options" variant="primary" className="min-h-14 w-full px-10 text-base lg:w-auto">
-              <CarIcon size={21} />{bookLabel}
-            </ButtonLink>
+            <nav aria-label={ar ? "اعرف السعر واحجز" : "Check fares and book"} className="grid w-full shrink-0 gap-3 sm:grid-cols-2 lg:w-auto">
+              <ButtonLink href={bookHref} variant="primary" className="min-h-14 px-6 text-base">
+                <CarIcon size={21} />{ar ? "حجز رحلة" : "Book a trip"}
+              </ButtonLink>
+              <Link href={bookHref + "?mode=hourly"} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-turquoise px-5 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                <span className="size-5"><RideIcon name="time"/></span>
+                {ar ? "سيارة بسائق بالساعة" : "Hourly chauffeur"}
+              </Link>
+            </nav>
           </div>
         </div>
       </section>

@@ -200,7 +200,7 @@ function BookingForm({
   const durationText = (h: number) => t(h === 8 ? "8 ساعات" : "12 ساعة", h + " hours");
   const complete = start && end && counts && day && time && !expired &&
     (!round || (returnDay && returnTime && !invalidReturn));
-  // Preview a labelled example until the actual fare inputs are known.
+  // Keep vehicle upgrades available before route selection. Hide all preview prices.
   const cities = config?.places.filter(p => !p.airport) ?? [];
   const exampleCity = cities.find(p => /^(greater )?cairo$/i.test(p.en.trim()));
   const preview = !start || !end || (hourly && !rentalHours);
@@ -208,9 +208,6 @@ function BookingForm({
   const destination = hourly ? origin : end ? place(to) :
     cities.find(p => p.id !== origin?.id && /giza/i.test(p.en)) ??
     cities.find(p => p.id !== origin?.id);
-  const previewLabel = hourly
-    ? origin?.[lang] + " · " + durationText(rentalHours ?? 8)
-    : origin?.[lang] + t(" ← ", " → ") + destination?.[lang];
   const key =
     config && !failed && counts && origin && destination && !sameAirport(origin.id, destination.id)
       ? JSON.stringify({
@@ -644,7 +641,11 @@ function BookingForm({
         <bdi>{value}</bdi>
       </div>
     ) : null;
-  const total = quote?.available && (
+  const total = preview ? (
+    <div className="rq-price" aria-live="polite">
+      <strong>{row(t("الإجمالي", "Total"), "---")}</strong>
+    </div>
+  ) : quote?.available && (
     <div className="rq-price" aria-live="polite">
       {row(hourly?durationText(rentalHours??8):modes[bookingMode], money(quote.fare))}
       {quote.rackFee > 0 &&
@@ -654,7 +655,7 @@ function BookingForm({
       ))}
       <strong>
         {row(
-          preview ? t("مثال للسعر · ", "Sample fare · ") + previewLabel : estimated
+          estimated
             ? t("الإجمالي التقديري", "Estimated total")
             : t("الإجمالي", "Total"),
           money(quote.total),
@@ -825,9 +826,6 @@ function BookingForm({
                     </div>
 
                     {hourly && from && <div className="rq-review-group rq-details"><div className="rq-details-body">{address(true)}</div></div>}
-                    {preview && quote?.available && <p className="rq-hint text-center">
-                      {t("مثال للسعر · ", "Sample fare · ")}{previewLabel}
-                    </p>}
                     <div className="rq-review-group rq-builder">
                       <div className="rq-review-heading">
                         {t("الركاب والحقائب", "Passengers & bags")}
@@ -840,14 +838,14 @@ function BookingForm({
                           <span>
                             <strong>{t("أسمح بتثبيت الحقائب على المقاعد الخلفية الفارغة","Allow secured bags on empty rear seats")}</strong>
                             <small>{t("لكل مقعد فارغ حقيبتان صغيرتان أو حقيبة متوسطة واحدة. تبقى الحقائب الكبيرة في صندوق السيارة.","Up to two small bags or one medium bag per empty seat. Large bags stay in the trunk.")}</small>
-                            {offer && !selectedUpgrade && <span aria-live="polite">
+                            {!preview && offer && !selectedUpgrade && <span aria-live="polite">
                               <b>{useRearSeats?t("وفّرت ","You saved "):t("وفّر ","Save ")}{money(offer.saved)}</b>
                               <small className="block">{models[offer.car.id][lang]} · {t("عدد المقاعد للحقائب","Seats for bags")} {offer.seatBags.medium + Math.ceil(offer.seatBags.small / 2)}</small>
                               <small><s>{money(recommendation!.total)}</s> · <b>{money(offer.total)}</b></small>
                             </span>}
                           </span>
                         </label>}
-                        price={quote?.available ? (preview ? "≈ " : "") + money(quote.total) : undefined}
+                        price={!preview && quote?.available ? money(quote.total) : "---"}
                         passengerControl={stepper("passengers",t("عدد الركاب","Passengers"),1,14)}
                         onBag={(size,delta)=>{
                           setBagSizes(prev=>({...prev,[size]: Math.max(0,prev[size]+delta)}));
@@ -890,9 +888,9 @@ function BookingForm({
                                     <small>{models[vehicle.id][lang]}</small>
                                   </span>
                                   <span className="rq-option-price">
-                                    <bdi>{money(option.total)}</bdi>
+                                    <bdi>{preview ? "---" : money(option.total)}</bdi>
                                     <small>{index === 0 ? t("موصى بها", "Recommended")
-                                      : difference > 0 ? <bdi dir="ltr">+{money(difference)}</bdi>
+                                      : preview ? t("ترقية", "Upgrade") : difference > 0 ? <bdi dir="ltr">+{money(difference)}</bdi>
                                       : difference === 0 ? t("بنفس السعر", "Same fare") : t("ترقية", "Upgrade")}</small>
                                   </span>
                                 </label>
@@ -1186,7 +1184,10 @@ function BookingForm({
                   )}
                 </div>
                 <p className="rq-hint text-center">
-                  {estimated
+                  {preview
+                    ? hourly ? t("اختر المدينة والمدة لعرض السعر.", "Select a city and duration to see the fare.")
+                      : t("اختر مكان الاستلام والوجهة لعرض السعر.", "Select pickup and destination to see the fare.")
+                    : estimated
                     ? t(
                         "السعر تقديري. سنؤكد السعر والتوافر معك قبل الحجز.",
                         "Estimated fare. We’ll confirm the price and availability before booking.",
