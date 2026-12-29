@@ -332,3 +332,4 @@
  .air-review-package { grid-column:2; grid-row:1 / span 2; height:100%; align-content:start; }
  .air-review-payment { grid-row:3; }
 }
+.air-review-contact .air-review-facts > div:has(small) { grid-column:1/-1; }
