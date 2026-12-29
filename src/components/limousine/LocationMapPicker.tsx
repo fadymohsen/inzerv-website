@@ -12,6 +12,7 @@ import type { Locale } from "@/lib/i18n";
 import type { LimousineAirport } from "@/lib/types";
 
 type Props = {
+  lockedGovernorate?: string;
   fieldError?: (id: string) => string | undefined;
   details?: Details;
   id: string;
@@ -66,6 +67,7 @@ function worldToLatLng(x: number, y: number, zoom: number) {
 
 export function LocationMapPicker({
   id,
+  lockedGovernorate,
   fieldError,
   details,
   label,
@@ -112,7 +114,7 @@ export function LocationMapPicker({
       </div>
 
       {details ? (
-        <AddressFields fieldError={fieldError} id={id} value={details} locale={locale} onChange={next => {
+        <AddressFields lockedGovernorate={lockedGovernorate} fieldError={fieldError} id={id} value={details} locale={locale} onChange={next => {
           const changedArea = (details.governorate && details.governorate !== next.governorate) ||
             (details.city && details.city !== next.city);
           onChange({ details: next, address: addressLine(next, locale), airportId: null,
@@ -174,7 +176,7 @@ export function LocationMapPicker({
         key && !fallback ? (
           <GoogleLocationDialog
             apiKey={key}
-            initial={{ lat, lng, address, airportId, details }}
+            initial={{ lat, lng, address, airportId, details, lockedGovernorate }}
             locale={locale}
             t={t}
             onFallback={() => setFallback(true)}
@@ -194,7 +196,7 @@ export function LocationMapPicker({
           t={t}
           onClose={() => setModalOpen(false)}
           onConfirm={(picked) => {
-            onChange(details ? { ...picked, details: { ...blankDetails, street: picked.address } } : picked);
+            onChange(details ? { ...picked, details: { ...blankDetails, governorate: lockedGovernorate ?? "", street: picked.address } } : picked);
             setModalOpen(false);
           }}
         />

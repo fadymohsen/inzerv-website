@@ -13,7 +13,7 @@ type Point = google.maps.LatLngLiteral;
 type Selection = Point & { address: string; airportId: string | null; details?: Details };
 type Props = {
   apiKey: string;
-  initial: { lat: number | null; lng: number | null; address: string; airportId: string | null; details?: Details };
+  initial: { lockedGovernorate?: string; lat: number | null; lng: number | null; address: string; airportId: string | null; details?: Details };
   locale: Locale;
   t: Dict["limousine"]["wizard"];
   onConfirm: (selection: Selection) => void;
@@ -31,7 +31,12 @@ export function GoogleLocationDialog({ apiKey, initial, locale, t, onConfirm, on
   const [point, setPoint] = useState<Point | null>(
     original.lat != null && original.lng != null ? { lat: original.lat, lng: original.lng } : null,
   );
-  const [details, setDetails] = useState(original.details);
+  const [draft, setDetails] = useState(original.details);
+  const locked = original.lockedGovernorate;
+  const mismatch = !!(locked && draft?.governorate && draft.governorate !== locked);
+  const details = draft && locked
+    ? { ...draft, governorate: locked, city: mismatch ? "" : draft.city }
+    : draft;
   const [address, setAddress] = useState(original.address);
   const [airportId, setAirportId] = useState(original.airportId);
   const [status, setStatus] = useState<"loading" | "ready" | "busy" | "failed" | "retry">("loading");
@@ -209,9 +214,13 @@ export function GoogleLocationDialog({ apiKey, initial, locale, t, onConfirm, on
         {locationError && <p role="alert" className="text-sm text-error">{locationError}</p>}
         <div ref={canvas} className="location-map rounded-xl bg-bg-light" />
         {details ? (
-          <fieldset disabled={status !== "ready"} className="min-w-0">
+          <fieldset disabled={mismatch || status !== "ready"} className="min-w-0">
             <legend className="mb-2 text-sm font-semibold">{ar ? "العنوان بالتفصيل" : "Address details"}</legend>
-            <AddressFields id="map-street" value={details} locale={locale} onChange={setDetails} />
+            {mismatch && <p className="text-sm text-error" role="alert">
+              {ar ? "اختر موقعًا داخل المحافظة المحددة أو غيّر المسار في الخطوة الأولى." : "Choose a pin in the selected governorate or change your route in Step 1."}
+            </p>}
+            <AddressFields lockedGovernorate={locked} id="map-street" value={details} locale={locale}
+              onChange={next => { if (!mismatch) setDetails(next); }} />
           </fieldset>
         ) : (
         <label className="grid gap-1.5 text-sm font-semibold">

@@ -8,6 +8,20 @@ export type Details = typeof blankDetails;
 const regions = getRegions("EG");
 const normalize = (s: string) => s.toLowerCase().replace(/محافظة|governorate|قسم|حي |[\p{M}\p{Cf}]/gu, "").replace(/[أإآ]/g, "ا").trim();
 
+// Zone labels in the limousine catalog can cover several cities.
+const zoneRegions: Record<string, string> = {
+  "Greater Cairo": "Cairo",
+  "North Coast & Alamein": "Matrouh",
+  "Sharm El Sheikh": "South Sinai",
+  "Hurghada & El Gouna": "Red Sea",
+};
+
+export function routeGovernorate(place?: { airport: boolean; en: string; ar: string }) {
+  if (!place || place.airport) return "";
+  const name = zoneRegions[place.en] ?? place.en;
+  return regions.find(r => normalize(r.en) === normalize(name) || normalize(r.ar) === normalize(place.ar))?.en ?? "";
+}
+
 export function fromMap(parts: { types: string[]; text: string }[]): Details {
   const find = (type: string) => parts.find(p => p.types.includes(type))?.text ?? "";
   const matches = (label: string, item: { ar: string; en: string }) =>
@@ -27,7 +41,8 @@ export function addressLine(d: Details, lang: Locale) {
     .filter(Boolean).join(lang === "ar" ? "، " : ", ");
 }
 
-export function AddressFields({ id, value, locale, onChange, fieldError }: {
+export function AddressFields({ id, value, locale, onChange, fieldError, lockedGovernorate }: {
+  lockedGovernorate?: string;
   fieldError?: (id: string) => string | undefined;
   id: string; value: Details; locale: Locale; onChange: (value: Details) => void;
 }) {
@@ -58,8 +73,11 @@ export function AddressFields({ id, value, locale, onChange, fieldError }: {
         const label = gov ? (ar ? "المحافظة" : "Governorate") : (ar ? "المدينة" : "City");
         return (
           <div className="grid min-w-0 content-start gap-1.5" key={k}>
-            <label htmlFor={id+"-"+k}>{label}<span className="text-error"> *</span></label>
-            {!gov && !value.governorate ?
+            <label htmlFor={id+"-"+k}>{label}{!(gov && lockedGovernorate) && <span className="text-error"> *</span>}</label>
+            {gov && lockedGovernorate ?
+              <input id={id+"-"+k} readOnly className={input + " bg-slate-100"}
+                value={regions.find(r => r.en === lockedGovernorate)?.[locale] ?? lockedGovernorate} /> :
+            !gov && !value.governorate ?
               <button id={id+"-"+k} type="button" disabled className={input+" opacity-65"}>
                 {ar ? "اختر المحافظة أولًا" : "Select governorate first"}
               </button> :

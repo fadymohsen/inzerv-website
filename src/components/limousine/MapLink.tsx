@@ -10,16 +10,24 @@ export function MapLink({ lat, lng, locale }: {
   const longitude = Number(lng);
   if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) return null;
   const query = encodeURIComponent(`${latitude},${longitude}`);
+  const links = [
+    { name: locale === "ar" ? "خرائط Google" : "Google Maps", url: `https://www.google.com/maps/search/?api=1&query=${query}` },
+    { name: locale === "ar" ? "خرائط Apple" : "Apple Maps", url: `https://maps.apple.com/?q=${query}` },
+  ];
   return (
-    <a
-      href={`https://www.google.com/maps/search/?api=1&query=${query}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      dir={locale === "ar" ? "rtl" : "ltr"}
-      className="inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[#07696e] underline underline-offset-4"
-    >
-      <MapPinIcon size={16} />
-      {locale === "ar" ? "فتح في خرائط Google" : "Open in Google Maps"}
-    </a>
+    <span dir={locale === "ar" ? "rtl" : "ltr"} className="inline-flex flex-wrap gap-x-4">
+      {links.map(({ name, url }) => (
+        <a
+          key={name}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-[#07696e] underline underline-offset-4"
+        >
+          <MapPinIcon size={16} />
+          {name}
+        </a>
+      ))}
+    </span>
   );
 }
