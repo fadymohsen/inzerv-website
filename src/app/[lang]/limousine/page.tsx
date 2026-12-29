@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import "./rides.css";
-import { CityScene, Vehicle } from "./Fleet";
+import { CityScene } from "./Fleet";
 import { RideIcon } from "./RideIcon";
 import { CarIcon, MapPinIcon, ShieldIcon } from "@/components/Icons";
 import { Rings } from "@/components/Rings";
@@ -18,27 +18,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   return pageMetadata(lang, "limousine");
-}
-
-function LuggageIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="6" y="7" width="12" height="13" rx="2" />
-      <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-      <path d="M6 13h12" />
-    </svg>
-  );
-}
-
-function UsersIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="9" cy="8" r="3" />
-      <path d="M3 21v-1a6 6 0 0 1 6-6h1" />
-      <circle cx="17" cy="10" r="3" />
-      <path d="M13 21v-1a6 6 0 0 1 6-6h2" />
-    </svg>
-  );
 }
 
 function CityIcon({ size = 20 }: { size?: number }) {
@@ -131,30 +110,22 @@ export default async function LimousinePage({ params }: Props) {
           </div>
 
           <ul className="ride-gallery grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((cat, index) => {
+            {categories.map((cat) => {
               const name = cat.id;
               const desc = models[cat.id][lang];
-              const paxText = d.upToPax.replace("{n}", String(cat.seats));
-              const bagsText = cat.id==="HIACE"
-                ? (lang==="ar" ? `${cat.bags} حقائب · حتى 20 حقيبة مع الشبكة` : `${cat.bags} bags · up to 20 with roof rack`)
-                : (lang==="ar" ? `حتى ${cat.bags} حقائب` : `Up to ${cat.bags} bags`) + (cat.id==="SUV" ? (lang==="ar"?" حسب عدد الركاب":" depending on passengers"):"");
               return (
                 <li
                   key={cat.id}
                   className="ride-vehicle"
                 >
                   <div className="ride-image">
-                    {cat.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- external admin-managed vehicle category photo
-                      <img
-                        src={cat.image}
-                        alt={name}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <Vehicle name={cat.id} id={`fleet-paint-${index}`} />
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- admin or local category photo */}
+                    <img
+                      src={cat.image || `/fleet/${cat.id}.webp`}
+                      alt={desc}
+                      className="h-full w-full object-contain"
+                      loading="lazy"
+                    />
                   </div>
 
                   <div className="flex flex-1 flex-col gap-2 p-5">
@@ -162,16 +133,6 @@ export default async function LimousinePage({ params }: Props) {
                     {desc && (
                       <p className="text-sm leading-relaxed text-ink-muted">{desc}</p>
                     )}
-                    <div className="ride-capacity mt-auto flex flex-col gap-2 pt-3">
-                      <div className="flex items-center gap-2 text-sm text-ink-muted">
-                        <UsersIcon size={15} />
-                        <span className="tabular">{paxText}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-ink-muted">
-                        <LuggageIcon size={15} />
-                        <span className="tabular">{bagsText}</span>
-                      </div>
-                    </div>
                   </div>
                 </li>
               );

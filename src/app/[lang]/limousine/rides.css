@@ -38,14 +38,12 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 2.18;
+  aspect-ratio: 16 / 9;
   background: linear-gradient(155deg,#e2f4f6,#c7dce7);
 }
 .ride-vehicle:nth-child(even) .ride-image { background: linear-gradient(155deg,#d7e3ee,#a8c2d7); }
 .ride-image img { position: absolute; inset: 0; }
 .ride-image .ride-car { width: 81%; }
-.ride-capacity::before { content: ""; height: 1px; margin-bottom: .4rem; background: #dde7ed; }
-.ride-capacity svg { color: #057579; width: 19px; height: 19px; }
 .ride-steps .ride-icon { background: #4dded6; color: #062544; }
 .ride-features .ride-icon { background: #def6f3; color: #07676d; }
 .ride-end { padding: 2rem 1rem 5rem; }

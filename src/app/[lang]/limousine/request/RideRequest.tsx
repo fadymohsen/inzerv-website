@@ -13,7 +13,6 @@ import { CheckIcon, ArrowIcon, CarIcon } from "@/components/Icons";
 import { useSession } from "@/components/SessionProvider";
 import { auth } from "@/lib/api-client";
 import Link from "next/link";
-import { Vehicle } from "../Fleet";
 
 const base = "/api/backend/limousine/";
 const timeInEgypt = (ms: number) =>
@@ -152,6 +151,8 @@ export default function RideRequest({
   const place = (id: string) => config?.places.find((p) => p.id === id);
   const airport = place(from)?.airport;
   const destinationAirport = place(to)?.airport;
+  const today = timeInEgypt(now).slice(0, 10);
+  const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
   const min = timeInEgypt(
     Math.ceil((now + (config?.leadMinutes ?? 60) * 60000) / 60000) * 60000,
   );
@@ -254,9 +255,11 @@ export default function RideRequest({
     if (!details.governorate) errors[id + "-governorate"] = t("اختر المحافظة.", "Select a governorate.");
     else if (!details.city) errors[id + "-city"] = t("اختر المدينة.", "Select a city.");
   }
-  if (airport && (form.arrivalDay || form.arrivalTime)) {
-    if (!form.arrivalDay) errors.arrivalDay = t("اختر تاريخ الوصول أو امسح الوقت.", "Choose an arrival date or clear the time.");
-    if (!form.arrivalTime) errors.arrivalTime = t("اختر وقت الوصول أو امسح التاريخ.", "Choose an arrival time or clear the date.");
+  if (airport) {
+    if (!form.flight.trim()) errors.flight = t("أدخل رقم الرحلة.", "Enter the flight number.");
+    if (!form.arrivalDay) errors.arrivalDay = t("اختر تاريخ الوصول.", "Choose the arrival date.");
+    else if (form.arrivalDay < tomorrow) errors.arrivalDay = t("اختر تاريخ الغد أو تاريخًا لاحقًا بتوقيت مصر.", "Choose tomorrow or later in Egypt time.");
+    if (!form.arrivalTime) errors.arrivalTime = t("اختر وقت الوصول.", "Choose the arrival time.");
   }
   const visibleError = (id: string) => showErrors || touched[id] ? errors[id] : undefined;
   const feedback = (id: string) => visibleError(id) && (
@@ -285,14 +288,18 @@ export default function RideRequest({
       </label>
     );
   };
+  const unknownTerminal = t("غير معلوم", "Unknown");
   const flightField = (
-    k: "flight" | "airline" | "terminal",
+    k: "flight" | "airline",
     label: string,
     max = 120,
   ) => (
     <label className="rq-field">
-      <span>{label}</span>
+      <span>{label}{k === "flight" && <Required />}</span>
       <input
+        required={k === "flight"}
+        aria-invalid={!!visibleError(k)}
+        aria-describedby={visibleError(k) ? k + "-error" : undefined}
         dir="auto"
         maxLength={max}
         className="rq-input"
@@ -301,6 +308,7 @@ export default function RideRequest({
         value={form[k]}
         onChange={(e) => update(k, digits(e.target.value))}
       />
+      {feedback(k)}
     </label>
   );
   const location = (k: "from" | "to", label: string) => (
@@ -315,7 +323,9 @@ export default function RideRequest({
         placeholder={t("مدينة أو مطار", "City or airport")}
         options={(config?.places ?? []).map((p) => ({
           value: p.id,
-          label: p[lang],
+          label: !p.airport && p.en === "Sharm El Sheikh"
+            ? t("مدينة شرم الشيخ", "Sharm El Sheikh City")
+            : p[lang],
         }))}
         value={form[k]}
         onChange={(v) => {
@@ -400,10 +410,10 @@ export default function RideRequest({
     const selected = place(first ? from : to);
     if (selected?.airport) {
       return (
-        <label className="rq-field">
+        <div className="rq-field" id={first ? "pickup" : "dropoff"}>
           <span>{first ? t("مطار الاستلام", "Pickup airport") : t("مطار الوصول", "Drop-off airport")}</span>
-          <input className="rq-input" id={first ? "pickup" : "dropoff"} readOnly value={selected[lang]} />
-        </label>
+          <strong className="text-base text-navy">{selected[lang]}</strong>
+        </div>
       );
     }
     const value = first ? pickup : dropoff;
@@ -672,7 +682,7 @@ export default function RideRequest({
                           {location("to", t("الوجهة", "Destination"))}
                         </div>
                         <div className="rq-pair">
-                          <DateField today={timeInEgypt(now).slice(0, 10)}
+                          <DateField today={today}
                             label={t("تاريخ الذهاب", "Departure date")}
                             error={tripErrors.day} value={form.day}
                             min={min.slice(0, 10)}
@@ -689,7 +699,7 @@ export default function RideRequest({
                         </div>
                         {round && (
                           <div className="rq-pair">
-                            <DateField today={timeInEgypt(now).slice(0, 10)}
+                            <DateField today={today}
                               label={t("تاريخ العودة", "Return date")}
                               error={tripErrors.returnDay} value={form.returnDay}
                               min={day || min.slice(0, 10)}
@@ -729,7 +739,7 @@ export default function RideRequest({
                       </div>
                     </div>
 
-                    {failed || (config && !config.routes.length) ? (
+                    {failed ? (
                       <div className="rq-unavailable">
                         {t(
                           "التسعير الإلكتروني غير متاح حاليًا. تواصل معنا لمعرفة السعر.",
@@ -750,12 +760,7 @@ export default function RideRequest({
                       <>
                         <div className="rq-car">
                           <div>
-                            {car.image ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={car.image} alt={models[car.id][lang]} />
-                            ) : (
-                              <Vehicle name={car.id} id="quote-vehicle" />
-                            )}
+                            <RidePhoto car={car} lang={lang} />
                           </div>
                           <div>
                             <small>
@@ -765,20 +770,6 @@ export default function RideRequest({
                             </small>
                             <h2>{car.id}</h2>
                             <p>{models[car.id][lang]}</p>
-                            <p>
-                              {t("حتى", "Up to")} {car.seats}{" "}
-                              {t("ركاب", "passengers")} ·{" "}
-                              {quote?.rackFee ? 20 : car.bags}{" "}
-                              {t("حقائب", "bags")}
-                            </p>
-                            {car.id === "SUV" && (
-                              <small>
-                                {t(
-                                  "حتى 4 ركاب مع 6 حقائب، أو 5 مع حقيبة، أو 6 بدون حقائب.",
-                                  "4 passengers with 6 bags, 5 with 1, or 6 without bags.",
-                                )}
-                              </small>
-                            )}
                             {quote?.available && (
                               <strong>{money(quote.total)}</strong>
                             )}
@@ -820,7 +811,7 @@ export default function RideRequest({
                       </p>
                     )}
 
-                    {!!config?.routes.length &&
+                    {config &&
                     counts &&
                     result?.key === key &&
                     !quote?.available &&
@@ -881,27 +872,38 @@ export default function RideRequest({
                     {airport && (
                       <div className="rq-review-group">
                         <div className="rq-review-heading">
-                          {t("بيانات رحلة الطيران (اختياري)", "Flight details (optional)")}
+                          {t("بيانات رحلة الطيران", "Flight details")}
                         </div>
                         <div className="rq-details-body rq-flight-fields">
                           {flightField("flight", t("رقم الرحلة", "Flight number"), 20)}
-                          {flightField("airline", t("شركة الطيران", "Airline"))}
+                          {flightField("airline", t("شركة الطيران (اختياري)", "Airline (optional)"))}
                           <fieldset className="rq-arrival">
                             <legend>{t("موعد الوصول المتوقع بتوقيت مصر", "Expected arrival in Egypt local time")}</legend>
                             <div className="rq-pair">
-                              <DateField optional lang={lang} today={timeInEgypt(now).slice(0, 10)}
+                              <DateField lang={lang} today={today} min={tomorrow}
                                 label={t("تاريخ الوصول", "Arrival date")}
                                 value={form.arrivalDay} error={visibleError("arrivalDay")}
                                 onChange={(v) => update("arrivalDay", v)}
                               />
-                              <TimeField optional lang={lang}
+                              <TimeField lang={lang}
                                 label={t("وقت الوصول", "Arrival time")}
                                 value={form.arrivalTime} error={visibleError("arrivalTime")}
                                 onChange={(v) => update("arrivalTime", v)}
                               />
                             </div>
                           </fieldset>
-                          {flightField("terminal", t("صالة الوصول", "Terminal"), 80)}
+                          <div className="rq-field">
+                            <label htmlFor="rq-terminal">{t("صالة الوصول (اختياري)", "Arrival terminal (optional)")}</label>
+                            <Select id="rq-terminal" fitViewport value={form.terminal}
+                              placeholder={t("اختر الصالة", "Select a terminal")}
+                              options={[
+                                { value: "", label: t("اختر الصالة", "Select a terminal") },
+                                ...["1", "2", "3"].map(value => ({ value, label: value })),
+                                { value: "Unknown", label: unknownTerminal },
+                              ]}
+                              onChange={v => update("terminal", v)}
+                            />
+                          </div>
                         </div>
                       </div>
                     )}
@@ -964,22 +966,11 @@ export default function RideRequest({
                     {car && (
                       <div className="rq-review-mini-car">
                         <div className="rq-review-mini-car-visual">
-                          {car.image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={car.image} alt={models[car.id][lang]} />
-                          ) : (
-                            <Vehicle name={car.id} id="review-vehicle" />
-                          )}
+                          <RidePhoto car={car} lang={lang} />
                         </div>
                         <div className="rq-review-mini-car-info">
                           <strong>{car.id}</strong>
                           <span>{models[car.id][lang]}</span>
-                          <span>
-                            {t("حتى", "Up to")} {car.seats}{" "}
-                            {t("ركاب", "passengers")} ·{" "}
-                            {quote?.rackFee ? 20 : car.bags}{" "}
-                            {t("حقائب", "bags")}
-                          </span>
                         </div>
                       </div>
                     )}
@@ -1029,12 +1020,12 @@ export default function RideRequest({
                           {t("بيانات الطيران", "Flight details")}
                         </div>
                         {row(t("رقم الرحلة", "Flight"), data.flight)}
-                        {row(t("شركة الطيران", "Airline"), data.airline)}
+                        {row(t("شركة الطيران (اختياري)", "Airline (optional)"), data.airline)}
                         {row(
                           t("الوصول المتوقع", "Expected arrival"),
                           data.arrival?.replace("T", " "),
                         )}
-                        {row(t("الصالة", "Terminal"), data.terminal)}
+                        {row(t("الصالة", "Terminal"), data.terminal === "Unknown" ? unknownTerminal : data.terminal)}
                       </div>
                     )}
 
@@ -1126,10 +1117,22 @@ function nextMinute(time: string) {
   return m === 59 ? pad(h + 1) + ":00" : pad(h) + ":" + pad(m + 1);
 }
 
+function RidePhoto({ car, lang }: { car: Car; lang: "ar" | "en" }) {
+  const fallback = `/fleet/${car.id}.webp`;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={car.image || fallback} alt={models[car.id][lang]}
+      onError={e => {
+        if (e.currentTarget.getAttribute("src") !== fallback) e.currentTarget.src = fallback;
+      }}
+    />
+  );
+}
+
 function DateField({
-  optional, label, value, error, min: minProp, today, onChange, lang,
+  label, value, error, min: minProp, today, onChange, lang,
 }: {
-  today: string; label: string; value: string; error?: string; min?: string; optional?: boolean;
+  today: string; label: string; value: string; error?: string; min?: string;
   onChange: (v: string) => void; lang: "ar" | "en";
 }) {
   const errorId = useId();
@@ -1167,7 +1170,7 @@ function DateField({
   const display = sel ? `${pad(sel.getDate())}/${pad(sel.getMonth() + 1)}/${sel.getFullYear()}` : "";
   return (
     <div className="rq-field">
-      <span>{label}{!optional && <Required />}</span>
+      <span>{label}<Required /></span>
       <button type="button" data-invalid={!!error} aria-describedby={error ? errorId : undefined} className="rq-input rq-date-trigger" onClick={toggleOpen} aria-haspopup="dialog" aria-label={label + " " + display}>
         <span style={{ flex: 1, textAlign: "start" }}>
           {display || <span style={{ color: "#526879", fontWeight: 400 }}>{ar ? "اختر التاريخ" : "Choose date"}</span>}
@@ -1214,9 +1217,9 @@ function DateField({
 }
 
 function TimeField({
-  optional, label, value, error, min: minTime, onChange, lang,
+  label, value, error, min: minTime, onChange, lang,
 }: {
-  label: string; value: string; error?: string; min?: string; optional?: boolean;
+  label: string; value: string; error?: string; min?: string;
   onChange: (v: string) => void; lang: "ar" | "en";
 }) {
   const errorId = useId();
@@ -1254,7 +1257,7 @@ function TimeField({
   );
   return (
     <div className="rq-field">
-      <span>{label}{!optional && <Required />}</span>
+      <span>{label}<Required /></span>
       <button type="button" data-invalid={!!error} aria-describedby={error ? errorId : undefined} className="rq-input rq-time-trigger" onClick={openPicker}
         aria-haspopup="dialog" aria-label={label + " " + display}>
         <span style={{ flex: 1, textAlign: "start" }}>
