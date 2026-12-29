@@ -55,12 +55,14 @@ const initial = {
   terminal: "",
   notes: "",
 };
+type SeatQuote = Quote & {car:Car; saved:number;seatBags:{small:number;medium:number}};
 type Quote = {
   estimated?: boolean;
   available: boolean;
   reason?: string;
   car?: Car;
-  seatOffer?: Quote & {car:Car; saved:number;seatBags:{small:number;medium:number}};
+  seatOffer?: SeatQuote;
+  seatOffers?: SeatQuote[];
   upgrades?: (Quote & { car: Car })[];
   rackFee: number;
   fare: number;
@@ -247,19 +249,26 @@ function BookingForm({
     };
   }, [key]);
   const recommendation = result?.key === key ? result.quote : undefined;
-  const candidate = recommendation?.seatOffer;
-  const offer = candidate && candidate.seatBags.small <= bagSizes.small &&
-    candidate.seatBags.medium <= bagSizes.medium &&
-    candidate.seatBags.medium + Math.ceil(candidate.seatBags.small / 2) <= candidate.car.seats - passengers
-    ? candidate : undefined;
   const standard = recommendation?.car ? [recommendation, ...(recommendation.upgrades ?? [])] : [];
-  const choices = seatChoice && offer
-    ? [offer, ...standard.filter(q => q.car?.id !== offer.car.id)]
-    : standard;
+  const offers = (recommendation?.seatOffers ?? (recommendation?.seatOffer ? [recommendation.seatOffer] : []))
+    .filter(q => q.seatBags.small <= bagSizes.small && q.seatBags.medium <= bagSizes.medium &&
+      q.seatBags.medium + Math.ceil(q.seatBags.small / 2) <= q.car.seats - passengers);
+  const choices = [...standard];
+  if (seatChoice) {
+    for (const option of offers) {
+      const index = choices.findIndex(q => q.car?.id === option.car.id);
+      if (index < 0) choices.push(option);
+      else if (option.total < choices[index].total) choices[index] = option;
+    }
+    const order = ["SEDAN", "SUV", "HIACE"];
+    choices.sort((a,b) => a.total - b.total || order.indexOf(a.car!.id) - order.indexOf(b.car!.id));
+  }
   const selectedUpgrade = choices.slice(1).find(q => q.car?.id === upgrade);
-  const useRearSeats = !!offer && seatChoice && !selectedUpgrade;
   const quote = selectedUpgrade ?? choices[0] ?? recommendation;
-  const seatBags = useRearSeats ? offer.seatBags : undefined;
+  const selectedOffer = offers.find(q => q === quote);
+  const offer = seatChoice ? selectedOffer : !selectedUpgrade ? recommendation?.seatOffer : undefined;
+  const useRearSeats = !!selectedOffer;
+  const seatBags = selectedOffer?.seatBags;
   const estimated = preview || (quote?.estimated ?? config?.estimated);
   const car = quote?.car;
   const money = (n: number) =>
@@ -832,13 +841,13 @@ function BookingForm({
                       </div>
                       <RideBuilder ar={lang==="ar"} people={passengers} bags={bagSizes}
                         car={car} cars={config?.cars} assist={assist}
-                        seatBags={seatBags} allowSeats={seatChoice && !selectedUpgrade} previewSeats={seatChoice && !recommendation && !upgrade}
+                        seatBags={seatBags} allowSeats={seatChoice} previewSeats={seatChoice && !recommendation && !upgrade}
                         offerControl={<label className="rb-offer">
-                          <input type="checkbox" checked={seatChoice} onChange={e => setSeatChoice(e.target.checked)}/>
+                          <input type="checkbox" checked={seatChoice} onChange={e => { setSeatChoice(e.target.checked); setUpgrade(null); }}/>
                           <span>
                             <strong>{t("أسمح بتثبيت الحقائب على المقاعد الخلفية الفارغة","Allow secured bags on empty rear seats")}</strong>
                             <small>{t("لكل مقعد فارغ حقيبتان صغيرتان أو حقيبة متوسطة واحدة. تبقى الحقائب الكبيرة في صندوق السيارة.","Up to two small bags or one medium bag per empty seat. Large bags stay in the trunk.")}</small>
-                            {!preview && offer && !selectedUpgrade && <span aria-live="polite">
+                            {!preview && offer && offer.saved > 0 && <span aria-live="polite">
                               <b>{useRearSeats?t("وفّرت ","You saved "):t("وفّر ","Save ")}{money(offer.saved)}</b>
                               <small className="block">{models[offer.car.id][lang]} · {t("عدد المقاعد للحقائب","Seats for bags")} {offer.seatBags.medium + Math.ceil(offer.seatBags.small / 2)}</small>
                               <small><s>{money(recommendation!.total)}</s> · <b>{money(offer.total)}</b></small>
@@ -1081,7 +1090,7 @@ function BookingForm({
                       {row(t("حقائب السفر", "Travel bags"), bags)}
                       {row(t("صغيرة / متوسطة / كبيرة","Small / medium / large"), <bdi dir="ltr">{bagSizes.small} / {bagSizes.medium} / {bagSizes.large}</bdi>)}
                       {seatBags && row(t("على المقاعد الخلفية","Secured on rear seats"),t("صغيرة","Small")+" "+seatBags.small+" · "+t("متوسطة","Medium")+" "+seatBags.medium)}
-                      {useRearSeats && row(t("التوفير","Savings"),money(offer.saved))}
+                      {selectedOffer && selectedOffer.saved > 0 && row(t("التوفير","Savings"),money(selectedOffer.saved))}
                       {row(t("حقائب ظهر مجانية", "Free backpack allowance"), passengers)}
                     </div>
 
