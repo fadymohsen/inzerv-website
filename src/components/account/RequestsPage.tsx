@@ -39,8 +39,8 @@ function Inner({ locale, t }: { locale: Locale; t: Dict }) {
         </div>
       </section>
       <div className="requests-width requests-content">
-        <AirportOrders locale={locale} />
         <RequestsList locale={locale} t={r} />
+        <AirportOrders locale={locale} />
       </div>
     </>
   );
