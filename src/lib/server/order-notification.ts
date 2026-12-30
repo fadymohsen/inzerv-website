@@ -104,4 +104,23 @@ export async function sendOrderNotification({
     html: `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544"><main style="max-width:620px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden"><header style="padding:24px;background:#062544;border-top:5px solid #10b7be;color:#fff"><div style="color:#72e4df;font-weight:700">INZERV</div><h1 style="margin:10px 0 0;font-size:24px">استلمنا طلبك بنجاح</h1></header><section style="padding:24px"><p>عميلنا العزيز،</p><p>شكرًا لثقتك بإنزيرف. استلمنا طلبك وسيتواصل معك فريقنا لتأكيد التفاصيل.</p><p style="padding:16px;background:#e7f8f6;border-radius:12px">رقم الطلب: <strong dir="ltr">${escapeHtml(reference)}</strong></p><p style="color:#526779">لا يلزم الدفع الآن. سنوافيك بأي تحديث على بيانات التواصل المسجلة.</p></section><footer style="padding:16px 24px;background:#f3f6f8;color:#526779;font-size:13px">للمساعدة: <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a> · إنزيرف</footer></main></body></html>`,
   });
   if (customerResult.error) throw new Error(`Resend rejected customer confirmation: ${customerResult.error.name}`);
+
+  const passengerEmail = typeof payload.guestEmail === "string" ? payload.guestEmail.trim() : "";
+  const notifications = payload.notifications && typeof payload.notifications === "object"
+    ? payload.notifications as { tripUpdates?: unknown }
+    : undefined;
+  const passengerSelected = Array.isArray(notifications?.tripUpdates)
+    ? notifications.tripUpdates.includes("passenger")
+    : Boolean(passengerEmail);
+  if (passengerSelected && passengerEmail && passengerEmail.toLowerCase() !== customerEmail.toLowerCase()) {
+    const passengerName = typeof payload.guestName === "string" ? payload.guestName : "عميلنا العزيز";
+    const passengerResult = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: passengerEmail,
+      subject: `تفاصيل رحلتك مع إنزيرف · ${reference}`,
+      text: `${passengerName}،\n\nتم تسجيل طلب رحلة باسمك لدى إنزيرف.\nرقم الطلب: ${reference}\nسيتواصل معك فريق إنزيرف لإرسال التحديثات وبيانات السائق عند توفرها.\n\nلا تتضمن هذه الرسالة تفاصيل السعر أو البيانات المالية.`,
+      html: `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544"><main style="max-width:620px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden"><header style="padding:24px;background:#062544;border-top:5px solid #10b7be;color:#fff"><div style="color:#72e4df;font-weight:700">INZERV</div><h1 style="margin:10px 0 0;font-size:24px">تفاصيل رحلتك</h1></header><section style="padding:24px"><p>${escapeHtml(passengerName)}،</p><p>تم تسجيل طلب رحلة باسمك لدى إنزيرف. سيتواصل معك فريقنا لإرسال التحديثات وبيانات السائق عند توفرها.</p><p style="padding:16px;background:#e7f8f6;border-radius:12px">رقم الطلب: <strong dir="ltr">${escapeHtml(reference)}</strong></p></section><footer style="padding:16px 24px;background:#f3f6f8;color:#526779;font-size:13px">للمساعدة: <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a> · إنزيرف</footer></main></body></html>`,
+    });
+    if (passengerResult.error) throw new Error(`Resend rejected passenger details: ${passengerResult.error.name}`);
+  }
 }

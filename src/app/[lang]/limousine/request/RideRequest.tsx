@@ -207,6 +207,40 @@ function BookingForm({
     back = round ? returnDay + "T" + returnTime : "";
   const hourlyEnd = hourly && rentalHours ? addHoursToLocal(day, time, rentalHours) : "";
   const [bagSizes, setBagSizes] = useState<Bags>({small:0,medium:0,large:0});
+  const [draftReady, setDraftReady] = useState(false);
+  const draftKey = `inzerv-limousine-draft-v1-${hourly ? "hourly" : "trip"}`;
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      if (raw) {
+        const draft = JSON.parse(raw) as { expiresAt?: number; form?: typeof initial; step?: number; tripKind?: typeof tripKind; rentalHours?: 8 | 12; other?: boolean; recipients?: Array<"booker" | "passenger">; country?: CountryCode; guestCode?: CountryCode; pickup?: typeof empty; dropoff?: typeof empty; extras?: string[]; bagSizes?: Bags; seatChoice?: boolean; upgrade?: Car["id"] | null };
+        if (!draft.expiresAt || draft.expiresAt <= Date.now()) sessionStorage.removeItem(draftKey);
+        else {
+          if (draft.form) setForm({ ...initial, ...draft.form });
+          if (draft.step === 1 || draft.step === 2) setStep(draft.step);
+          if (draft.tripKind) setTripKind(draft.tripKind);
+          if (draft.rentalHours) setRentalHours(draft.rentalHours);
+          if (typeof draft.other === "boolean") setOther(draft.other);
+          if (draft.recipients) setUpdateRecipients(draft.recipients);
+          if (draft.country) setCountry(draft.country);
+          if (draft.guestCode) setGuestCode(draft.guestCode);
+          if (draft.pickup) setPickup(draft.pickup);
+          if (draft.dropoff) setDropoff(draft.dropoff);
+          if (draft.extras) setExtras(draft.extras);
+          if (draft.bagSizes) setBagSizes(draft.bagSizes);
+          if (typeof draft.seatChoice === "boolean") setSeatChoice(draft.seatChoice);
+          if (draft.upgrade) setUpgrade(draft.upgrade);
+        }
+      }
+    } catch { sessionStorage.removeItem(draftKey); }
+    setDraftReady(true);
+  }, [draftKey]);
+  useEffect(() => {
+    if (!draftReady || reference) return;
+    const draft = { form, step, tripKind, rentalHours, other, recipients: updateRecipients, country, guestCode, pickup, dropoff, extras, bagSizes, seatChoice, upgrade, expiresAt: Date.now() + 30 * 60 * 1000 };
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+  }, [draftReady, draftKey, reference, form, step, tripKind, rentalHours, other, updateRecipients, country, guestCode, pickup, dropoff, extras, bagSizes, seatChoice, upgrade]);
+
   const passengers = Number(form.passengers);
   const bags = bagSizes.small + bagSizes.medium + bagSizes.large;
   const place = (id: string) => config?.places.find((p) => p.id === id);
@@ -691,6 +725,7 @@ function BookingForm({
       if (!res.ok) throw Error();
       const receipt = await res.json();
       if (!receipt.referenceNumber) throw Error();
+      sessionStorage.removeItem(draftKey);
       setReference(receipt.referenceNumber);
       move(3);
     } catch {
