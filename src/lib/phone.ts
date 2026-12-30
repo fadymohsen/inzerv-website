@@ -62,7 +62,7 @@ export function maxNationalDigits(country: CountryCode): number {
 export function isPhoneLengthValid(nationalNumber: string, country: CountryCode): boolean {
   const trimmed = nationalNumber.trim();
   if (!trimmed) return false;
-  // EG: require exactly 11 digits starting with 0 (since we display +2 not +20)
+  // Egypt: keep the local leading zero in the input; remove it only when converting to E.164.
   if (country === "EG") {
     const digits = trimmed.replace(/\D/g, "");
     return digits.length === 11 && digits.startsWith("0");
@@ -84,7 +84,7 @@ export function splitPhone(
   const trimmed = value.trim();
   if (trimmed.startsWith("+")) {
     const phone = parsePhoneNumberFromString(trimmed);
-    if (phone?.country) return { country: phone.country, national: phone.nationalNumber };
+    if (phone?.country) return { country: phone.country, national: phone.country === "EG" ? `0${phone.nationalNumber}` : phone.nationalNumber };
   }
-  return { country: fallbackCountry, national: trimmed.replace(/^0+/, "") };
+  return { country: fallbackCountry, national: fallbackCountry === "EG" ? trimmed.replace(/\D/g, "").slice(0, 11) : trimmed.replace(/^0+/, "") };
 }

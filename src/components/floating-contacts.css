@@ -4,36 +4,33 @@ footer.layer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 .contact-dock {
   position: fixed;
   z-index: 40;
-  inset-inline: 0;
-  bottom: calc(.75rem + env(safe-area-inset-bottom));
-  width: min(26rem, 100% - 1.5rem);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .4rem;
-  padding: .4rem;
-  border: 1px solid #ffffffb3;
-  border-radius: 3rem;
-  background: #fffffff2;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 8px 30px #031a3030, 0 2px 6px #031a301a;
-}
-.contact-dock a {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(.35rem, 2vw, .65rem);
-  min-height: 3.125rem;
-  border-radius: inherit;
-  font-weight: 600;
-  box-shadow: inset 0 1px 0 #ffffff26;
+  gap: .6rem;
+  padding: .25rem;
+}
+.contact-dock--ar { left: max(1rem, env(safe-area-inset-left)); }
+.contact-dock--en { right: max(1rem, env(safe-area-inset-right)); }
+.contact-dock a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.35rem;
+  height: 3.35rem;
+  border: 2px solid #ffffffeb;
+  border-radius: 50%;
+  box-shadow: 0 5px 18px #031a3033, inset 0 1px 0 #ffffff40;
 }
 .dock-call { color: white; background: linear-gradient(115deg, #104369, #062544); }
-.dock-call svg { color: #72f1e4; }
+.dock-call svg { width: 23px; height: 23px; color: #72f1e4; }
 .dock-whatsapp { color: #032e29; background: linear-gradient(115deg, #60e9a1, #27d779); }
+.dock-whatsapp svg { width: 25px; height: 25px; }
 .contact-dock a:focus-visible { outline: 3px solid #057679; outline-offset: 2px; }
 @media (min-width: 768px) {
-  .contact-dock { bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  .contact-dock { bottom: calc(1.5rem + env(safe-area-inset-bottom)); gap: .75rem; }
+  .contact-dock a { width: 3.65rem; height: 3.65rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .contact-dock a, .contact-dock svg { transition: transform .22s ease, filter .22s ease; }

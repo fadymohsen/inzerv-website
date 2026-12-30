@@ -7,9 +7,8 @@ import { maxNationalDigits, phoneCountryOptions, type CountryCode } from "@/lib/
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import type { Locale } from "@/lib/i18n";
 
-/** Display dial code — shows "+2" for Egypt instead of the full "+20". */
-function displayDialCode(dialCode: string, code: CountryCode): string {
-  if (code === "EG") return "2";
+/** Always show the complete international dialing code (including Egypt +20). */
+function displayDialCode(dialCode: string, _code: CountryCode): string {
   return dialCode;
 }
 
@@ -65,7 +64,7 @@ export function PhoneField({
       const parsed = parsePhoneNumberFromString(raw);
       if (parsed?.country && parsed.nationalNumber) {
         onCountryChange(parsed.country as CountryCode);
-        onChange(parsed.nationalNumber);
+        onChange(parsed.country === "EG" ? `0${parsed.nationalNumber}` : parsed.nationalNumber);
       } else {
         // Fallback: strip non-digits and place in the field
         onChange(raw.replace(/\D/g, "").slice(0, maxDigits));
