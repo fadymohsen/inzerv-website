@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import type { Dict } from "@/dictionaries/en";
 import { models, type Config, type Car, type Label } from "@/lib/ride";
 import { Select } from "@/components/Select";
+import { fittingVehicles } from "@/lib/seat-plan";
 import { PhoneField } from "@/components/PhoneField";
 import { blankDetails, routeGovernorate } from "@/components/limousine/AddressFields";
 import { LocationMapPicker } from "@/components/limousine/LocationMapPicker";
@@ -446,12 +447,10 @@ function BookingForm({
   }
   const selectedUpgrade = choices.find(q => q.car?.id === upgrade);
   const requestedCategory = upgrade ? config?.cars.find(item => item.id === upgrade) : undefined;
-  const selectedCategoryUnavailable = !!upgrade && !!recommendation && recommendation.available && !choices.some(item => item.car?.id === upgrade);
   const quote = selectedUpgrade ?? choices[0] ?? recommendation;
   const selectedOffer = offers.find(q => q === quote);
   const offer = seatChoice ? selectedOffer : !selectedUpgrade ? recommendation?.seatOffer : undefined;
   const useRearSeats = !!selectedOffer;
-  const seatBags = selectedOffer?.seatBags;
   const infantSeatPrice = quote?.seatPrice ?? config?.extras.find(item => item.id === "seat")?.price ?? 100;
   const selectedInfantSeatQty = quote?.childSeatQty ?? 0;
   const waitingGraceMinutes = config?.extrasPolicy?.graceMinutes ?? 15;
@@ -459,16 +458,24 @@ function BookingForm({
   const selectedWaitingFee = quote?.waitingFee ?? 0;
   const updatedQuoteTotal = quote?.available ? quote.total : undefined;
   const estimated = preview || (quote?.estimated ?? config?.estimated);
-  // Keep the user's picked vehicle visible while a changed passenger/bag count
-  // is waiting for its next quote. The quote remains authoritative for fare
-  // and availability once it arrives.
-  const car = quote?.car ?? (upgrade
-    ? config?.cars.find(item => item.id === upgrade)
-    : config?.cars.find(item => item.active) ?? config?.cars[0]);
+  // The drawing and both pickers follow the current load during the quote debounce.
+  // Only a quote matching the current request can supply prices or enable checkout.
+  const sharedReturn = round && !separateReturn;
+  const pendingOptions = config && !quote?.car
+    ? fittingVehicles(config, occupiedSeats, bagSizes,
+        sharedReturn ? Math.max(childSeatsOutbound, childSeatsReturn) : childSeatsOutbound, seatChoice)
+    : [];
+  const localSelection = pendingOptions.find(option => option.car.id === upgrade) ?? pendingOptions[0];
+  const car = quote?.car ?? localSelection?.car;
+  const seatBags = selectedOffer?.seatBags ?? localSelection?.seatBags;
   const availableSeatCount = Math.max(0, (car?.seats ?? 0) - occupiedSeats);
-  const returnCar = separateReturn
-    ? config?.cars.find(item => item.id === (quote?.returnCar ?? returnUpgrade)) : car;
-  const changedReturnVehicle = separateReturn && returnUpgrade && quote?.available && returnCar && returnCar.id !== returnUpgrade;
+  const selectedCategoryUnavailable = upgrade && car && car.id !== upgrade;
+  const pendingReturns = config && separateReturn && !quote?.returnCar
+    ? fittingVehicles(config, returnOccupied, bagSizes, childSeatsReturn, false) : [];
+  const returnCar = !separateReturn ? car : quote?.returnCar
+    ? config?.cars.find(item => item.id === quote.returnCar)
+    : (pendingReturns.find(option => option.car.id === returnUpgrade) ?? pendingReturns[0])?.car;
+  const changedReturnVehicle = separateReturn && returnUpgrade && returnCar && returnCar.id !== returnUpgrade;
   const infantSeatError = childSeatsOutbound < infantSeatMinimum || (round && childSeatsReturn < returnMinimum);
   const infantSeatErrorMessage = childSeatsOutbound < infantSeatMinimum
     ? t(`أضف ${infantSeatMinimum} من مقاعد الرضع للذهاب أو أضف بالغًا لمرافقة كل رضيع إضافي.`,
@@ -789,7 +796,7 @@ function BookingForm({
     returnCar: separateReturn ? quote?.returnCar : undefined,
     returnPickup: customReturnPickup?.address.trim(),
     returnPin: customReturnPickup ? pin(customReturnPickup) : undefined,
-    car: car?.id,
+    car: quote?.car?.id,
     total: updatedQuoteTotal,
     revision: quote?.revision,
     lang,
@@ -981,7 +988,7 @@ function BookingForm({
   const categoryPicker = (isReturn: boolean) => {
     if (!config) return null;
     const headingId = isReturn ? "rq-return-category" : "rq-category-title";
-    const selectedId = isReturn ? returnCar?.id ?? returnUpgrade : car?.id ?? upgrade;
+    const selectedId = isReturn ? returnCar?.id : car?.id;
     return (
       <section className="rq-category-picker" aria-labelledby={headingId}>
         <div className="rq-category-heading">
@@ -1003,7 +1010,8 @@ function BookingForm({
             const inbound = recommendation?.returnOptions?.find(item => item.car.id === id);
             const amount = isReturn ? inbound?.fare : separateReturn ? outward?.outboundFare : outward?.total;
             const selected = selectedId === id;
-            const disabled = !!recommendation && amount === undefined;
+            const disabled = recommendation ? amount === undefined
+              : !(isReturn ? pendingReturns : pendingOptions).some(option => option.car.id === id);
             const price = disabled ? t("غير متاحة","Unavailable") : preview || amount === undefined ? "---" : money(amount);
             const capacity = vehicle.seats;
             return <button key={id} type="button" className="rq-category-card" aria-pressed={selected}
@@ -1301,7 +1309,7 @@ function BookingForm({
                       </div>
                       <RideBuilder ar={lang==="ar"} people={occupiedSeats} bags={bagSizes}
                         car={car} cars={config?.cars} assist={assist}
-                        seatBags={seatBags} allowSeats={seatChoice && seatChoiceAvailable} previewSeats={seatChoice && seatChoiceAvailable && !recommendation && !upgrade}
+                        seatBags={seatBags} allowSeats={seatChoice && seatChoiceAvailable}
                         offerControl={<label className="rb-offer">
                           <input type="checkbox" checked={seatChoice && seatChoiceAvailable} disabled={!seatChoiceAvailable} onChange={e => { setSeatChoice(e.target.checked); }}/>
                           <span>

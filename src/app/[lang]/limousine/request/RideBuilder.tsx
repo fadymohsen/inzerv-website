@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { remainingBags, seatPlan, trunk, fullness } from "@/lib/seat-plan";
+import { remainingBags, trunk, fullness } from "@/lib/seat-plan";
 import { models, type Car } from "@/lib/ride";
 import "./builder.css";
 
@@ -415,9 +415,8 @@ export function RideBuilder({
   car,
   cars,
   assist,
-  seatBags: quotedSeats,
+  seatBags,
   allowSeats,
-  previewSeats,
   offerControl,
   price,
 }: {
@@ -430,50 +429,20 @@ export function RideBuilder({
   cars?: Car[];
   assist: React.ReactNode;
   allowSeats: boolean;
-  previewSeats: boolean;
   offerControl: React.ReactNode;
   seatBags?: Pick<Bags, "small" | "medium">;
   price?: string;
 }) {
   const capacity = (id: Car["id"]) =>
     trunk(id, people, cars?.find((c) => c.id === id)?.bags);
-  const preview = () => {
-    if (
-      !previewSeats ||
-      people < 1 ||
-      people > 13 ||
-      bags.small + bags.medium + bags.large > 20
-    )
-      return;
-    for (const id of ["SEDAN", "SUV", "HIACE"] as const) {
-      const spec = cars?.find((c) => c.id === id);
-      const available =
-        (spec?.seats ?? { SEDAN: 4, SUV: 6, HIACE: 13 }[id]) - people;
-      if (spec?.active === false || available < 0) continue;
-      const limit = capacity(id);
-      if (fullness(limit, bags) <= 1) return;
-      const plan = seatPlan(limit, available, bags);
-      if (plan) return plan;
-    }
-  };
-  const seatBags = quotedSeats ?? preview();
   const cargo = {
     ...bags,
     small: bags.small - (seatBags?.small ?? 0),
     medium: bags.medium - (seatBags?.medium ?? 0),
   };
   const points = cargo.small + 2 * cargo.medium + 3 * cargo.large;
-  const best = (["SEDAN", "SUV", "HIACE"] as const).find((id) => {
-    const spec = cars?.find((c) => c.id === id);
-    return (
-      spec?.active !== false &&
-      people <= (spec?.seats ?? { SEDAN: 4, SUV: 6, HIACE: 13 }[id]) &&
-      (id === "HIACE" || fullness(capacity(id), cargo) <= 1)
-    );
-  });
-  const id = car?.id ?? best ?? "HIACE";
-
-  const over = !best || bags.small + bags.medium + bags.large > 20;
+  const over = (!!cars && !car) || people > 13 || bags.small + bags.medium + bags.large > 20;
+  const id = car?.id ?? (over ? "HIACE" : "SEDAN");
   const rack = !over && id === "HIACE" && fullness(capacity(id), cargo) > 1;
   const vacant = (car?.seats ?? cars?.find(c=>c.id===id)?.seats ?? {SEDAN:4,SUV:6,HIACE:13}[id])-people;
   const remaining = allowSeats && vacant > 0

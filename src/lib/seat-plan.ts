@@ -1,4 +1,6 @@
-type ClassId = "SEDAN" | "SUV" | "HIACE";
+import type { Car, Config } from "./ride";
+
+type ClassId = Car["id"];
 type Load = { small: number; medium: number; large: number };
 export const trunkLimits = {
   SEDAN: { small: 6, medium: 3, large: 2, units: 6 },
@@ -59,6 +61,27 @@ export function seatPlan(
       }
     }
   }
+}
+
+// Capacity can be shown immediately while the server prices the new load.
+export function fittingVehicles(
+  config: Config,
+  people: number,
+  bags: Load,
+  infantSeats: number,
+  allowRearSeats: boolean,
+) {
+  if (bags.small + bags.medium + bags.large > 20) return [];
+  return (["SEDAN", "SUV", "HIACE"] as const).flatMap(id => {
+    const car = config.cars.find(vehicle => vehicle.id === id);
+    if (!car?.active || car.seats < people ||
+        infantSeats > (config.extrasPolicy?.childSeatMax?.[id] ?? car.seats)) return [];
+    const limit = trunk(id, people, car.bags);
+    const seatBags = allowRearSeats ? seatPlan(limit, car.seats - people, bags) : undefined;
+    // Hiace can take overflow on the roof rack.
+    if (id !== "HIACE" && !seatBags && fullness(limit, bags) > 1) return [];
+    return [{ car, seatBags }];
+  });
 }
 
 // Each column is an alternative, with the other two quantities held fixed.

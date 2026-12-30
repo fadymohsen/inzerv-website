@@ -1007,6 +1007,7 @@
 .rq-seat-price small{font-size:.72rem;color:#527178}
 .rq-seat-price strong{font-size:1rem;color:#075e68}
 .rq-seat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.rq-seat-fields > label:only-child{grid-column:1/-1}
 .rq-seat-fields label{display:grid;gap:.4rem;color:#173c58;font-size:.9rem;font-weight:600}
 .rq-seat-fields input{min-height:2.8rem;width:100%;border:1px solid #b8ccd7;border-radius:.7rem;padding:.55rem .75rem;background:#fff;color:#0b2944;font-size:1rem}
 .rq-seat-fields .rq-seat-stepper{width:100%;min-height:2.8rem;background:#fff}
