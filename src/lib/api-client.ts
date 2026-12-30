@@ -221,8 +221,10 @@ export const limousine = {
     post<LimousineBooking>("/api/backend/limousine/bookings", body),
   listBookings: () => call<LimousineBooking[]>("/api/backend/limousine/bookings"),
   bookingDetail: (id: string) => call<LimousineBooking>(`/api/backend/limousine/bookings/${id}`),
-  cancelBooking: (id: string, reason?: string) =>
-    post<{ ok?: boolean; status?: string }>(`/api/backend/limousine/bookings/${id}/cancel`, reason ? { reason } : {}),
+  cancelBooking: (id: string, reason?: string, leg: "outbound" | "return" = "outbound") =>
+    post<{ ok?: boolean; status?: string }>(`/api/backend/limousine/bookings/${id}/cancel`, { leg, ...(reason ? { reason } : {}) }),
+  respondToBooking: (id: string, action: "same_appointment" | "request_edit" | "request_cancel", reason?: string, leg: "outbound" | "return" = "outbound") =>
+    post<LimousineBooking>(`/api/backend/limousine/bookings/${id}/response`, { action, leg, ...(reason ? { reason } : {}) }),
   pay: (bookingId: string, paymentMethod: "card" | "wallet", lang: "en" | "ar") =>
     post<PaymentView>(`/api/backend/payments/limousine/${bookingId}`, {
       paymentMethod,

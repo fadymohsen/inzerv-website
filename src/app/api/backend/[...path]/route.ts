@@ -27,6 +27,7 @@ const ALLOWED: { method: string; pattern: RegExp; public?: boolean }[] = [
   { method: "GET", pattern: /^limousine\/bookings$/ },
   { method: "GET", pattern: /^limousine\/bookings\/[0-9a-f-]{36}$/i },
   { method: "POST", pattern: /^limousine\/bookings\/[0-9a-f-]{36}\/cancel$/i },
+  { method: "POST", pattern: /^limousine\/bookings\/[0-9a-f-]{36}\/response$/i },
   { method: "POST", pattern: /^limousine\/bookings\/[0-9a-f-]{36}\/rate$/i },
   // Ratings
   { method: "POST", pattern: /^ratings$/ },

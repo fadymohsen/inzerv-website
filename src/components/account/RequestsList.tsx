@@ -61,6 +61,7 @@ const STATUS_COLOR: Record<string, string> = {
   cancellation_requested: "bg-rose-100 text-rose-700",
   completed: "bg-emerald-100 text-emerald-800",
   cancelled: "bg-gray-100 text-gray-600",
+  service_unavailable: "bg-rose-100 text-rose-700",
   // Limousine statuses
   awaiting_payment: "bg-amber-100 text-amber-800",
   request_received: "bg-sky-100 text-sky-800",
@@ -83,6 +84,7 @@ const DOT_COLOR: Record<string, string> = {
   cancellation_requested: "bg-rose-500",
   completed: "bg-emerald-500",
   cancelled: "bg-gray-400",
+  service_unavailable: "bg-rose-500",
   // Limousine statuses
   awaiting_payment: "bg-amber-400",
   request_received: "bg-sky-400",
@@ -101,7 +103,7 @@ function groupItems(list: UnifiedItem[]) {
   const cancelled: UnifiedItem[] = [];
   for (const item of list) {
     if (item.status === "completed") completed.push(item);
-    else if (item.status === "cancelled") cancelled.push(item);
+    else if (item.status === "cancelled" || item.status === "service_unavailable") cancelled.push(item);
     else ongoing.push(item);
   }
   return { all: list, ongoing, completed, cancelled };
@@ -621,7 +623,7 @@ function LimousineDetailPanel({
     : ld.bags
     .replace("{l}", String(detail.largeBagCount ?? 0))
     .replace("{s}", String(detail.smallBagCount ?? 0));
-  const isTerminal = detail.status === "completed" || detail.status === "cancelled";
+  const isTerminal = detail.status === "completed" || detail.status === "cancelled" || detail.status === "service_unavailable";
 
   return (
     <div className="flex flex-col gap-5">
@@ -678,6 +680,24 @@ function LimousineDetailPanel({
         </div>
       )}
 
+      {!isTerminal && detail.status !== "cancellation_requested" && (
+        <div className="flex flex-wrap gap-2">
+          {detail.status === "booking_confirmed" || detail.status === "driver_assigned" ? (
+            <button type="button" onClick={async () => { await limousine.respondToBooking(detail.id, "same_appointment"); window.location.reload(); }} className="rounded-btn bg-turquoise px-4 py-2 text-sm font-semibold text-navy">
+              {tr("تأكيد الموعد نفسه", "Same appointment")}
+            </button>
+          ) : null}
+          <button type="button" onClick={async () => { const reason = window.prompt(tr("ما التعديل المطلوب؟", "What change do you need?")); if (!reason?.trim()) return; await limousine.respondToBooking(detail.id, "request_edit", reason); window.location.reload(); }} className="rounded-btn border border-line px-4 py-2 text-sm font-semibold text-navy">
+            {tr("طلب تعديل", "Request an edit")}
+          </button>
+          {detail.returnTripDate && detail.returnStatus !== "completed" && detail.returnStatus !== "cancelled" && (
+            <button type="button" onClick={async () => { const reason = window.prompt(tr("سبب طلب إلغاء رحلة العودة؟", "Why do you need to cancel the return leg?")); if (!reason?.trim()) return; await limousine.respondToBooking(detail.id, "request_cancel", reason, "return"); window.location.reload(); }} className="rounded-btn border border-error/30 px-4 py-2 text-sm font-semibold text-error">
+              {tr("طلب إلغاء العودة", "Request return cancellation")}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Trip Summary & Price */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-btn border border-line bg-white overflow-hidden">
@@ -701,6 +721,12 @@ function LimousineDetailPanel({
                   <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-ink-muted">{ld.pickup}</p>
                   <p className="text-sm font-semibold text-navy leading-snug">{detail.pickupAddress}</p>
                 </div>
+                {detail.returnTripDate && (
+                  <div className="min-w-0 border-t border-line pt-3">
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-ink-muted">{tr("موعد العودة", "Return leg")}</p>
+                    <p className="text-sm font-semibold text-navy leading-snug" dir="ltr">{detail.returnTripDate} · {detail.returnTripTime} · {t.limoStatus[String(detail.returnStatus || "request_received")] || detail.returnStatus}</p>
+                  </div>
+                )}
                 <div className="min-w-0">
                   <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-ink-muted">{ld.dropoff}</p>
                   <p className="text-sm font-semibold text-navy leading-snug">{detail.dropoffAddress}</p>
@@ -1033,7 +1059,7 @@ function DetailPanel({
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
   );
 
-  const isCancelled = detail.status === "cancelled";
+  const isCancelled = detail.status === "cancelled" || detail.status === "service_unavailable";
   const totalAmount = Number(detail.totalAmount);
   const refundAmt = detail.refundAmount != null ? Number(detail.refundAmount) : totalAmount;
   const refundStatusLabel = detail.refundStatus === "processed" ? d.refundProcessed : d.refundPending;

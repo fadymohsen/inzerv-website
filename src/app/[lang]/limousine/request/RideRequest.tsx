@@ -1514,7 +1514,7 @@ function BookingForm({
                   ) : (
                     <button
                       type="submit"
-                      disabled={busy || !quote?.available || !counts || (step === 0 && !tripReady) || (step === 1 && !!airport && (photoConsent !== !!passengerPhoto))}
+                      disabled={busy || !quote?.available || !counts || (step === 0 && !tripReady) || (step === 2 && !!airport && (photoConsent !== !!passengerPhoto))}
                     >
                       {busy
                         ? t("جارٍ الإرسال…", "Sending…")

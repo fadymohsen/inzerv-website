@@ -126,7 +126,8 @@ export type LimousineStatus =
   | "trip_in_progress"
   | "completed"
   | "cancellation_requested"
-  | "cancelled";
+  | "cancelled"
+  | "service_unavailable";
 
 export type LimousineCategory = {
   id: string;
@@ -308,6 +309,10 @@ export type LimousineBooking = {
   referenceNumber: string;
   tripType: LimousineTripType;
   status: LimousineStatus | string;
+  outboundStatus?: LimousineStatus | string;
+  returnTripDate?: string | null;
+  returnTripTime?: string | null;
+  returnStatus?: LimousineStatus | string | null;
   tripDate: string;
   tripTime: string;
   pickupAddress: string;

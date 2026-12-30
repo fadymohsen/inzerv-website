@@ -552,12 +552,13 @@ export const en = {
         cancellation_requested: "Cancellation Requested",
         completed: "Completed",
         cancelled: "Cancelled",
+        service_unavailable: "Service unavailable",
       } as Record<string, string>,
       limoStatus: {
         awaiting_payment: "Awaiting Payment",
         request_received: "Request Received",
         availability_verification: "Verifying Availability",
-        booking_confirmed: "Confirmed",
+        booking_confirmed: "Booking confirmed",
         confirmed: "Confirmed",
         driver_assigned: "Driver Assigned",
         driver_en_route: "Driver En Route",
@@ -566,6 +567,7 @@ export const en = {
         completed: "Completed",
         cancellation_requested: "Cancellation Requested",
         cancelled: "Cancelled",
+        service_unavailable: "Service unavailable",
       } as Record<string, string>,
       limoDetail: {
         tripSummary: "Trip Details",

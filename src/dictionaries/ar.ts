@@ -556,7 +556,7 @@ export const ar: Dict = {
         awaiting_payment: "في انتظار الدفع",
         request_received: "تم استلام الطلب",
         availability_verification: "جارٍ التحقق من التوافر",
-        booking_confirmed: "مؤكد",
+        booking_confirmed: "تم تأكيد الحجز",
         confirmed: "مؤكد",
         driver_assigned: "تم تعيين السائق",
         driver_en_route: "السائق في الطريق",
@@ -565,6 +565,7 @@ export const ar: Dict = {
         completed: "مكتملة",
         cancellation_requested: "طلب إلغاء",
         cancelled: "ملغاة",
+        service_unavailable: "تعذر توفير الخدمة",
       } as Record<string, string>,
       limoDetail: {
         tripSummary: "تفاصيل الرحلة",
