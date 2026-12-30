@@ -33,6 +33,7 @@
   color: white;
   margin: -1rem -1rem 1rem;
   padding: .8rem 1rem;
+  direction: ltr;
 }
 .rq-picker-body .rq-cal-nav { color: white; background: #ffffff18; }
 .rq-picker-body .rq-cal-nav:hover:not(:disabled) { background: #10b7be; color: #062544; }

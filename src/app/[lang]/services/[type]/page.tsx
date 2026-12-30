@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
-import { ArrowIcon, DocumentIcon } from "@/components/Icons";
+import { ArrowIcon, DocumentIcon, GlobeIcon, PhoneIcon, WhatsAppIcon } from "@/components/Icons";
 import { getCatalog } from "@/lib/catalog";
-import { WHATSAPP_CONTACTS } from "@/lib/config";
+import { SUPPORT_PHONE_MOBILE, WHATSAPP_CONTACTS } from "@/lib/config";
 import { getDictionary, money } from "@/lib/dictionaries";
 import { processingTime, serviceDescription, serviceName } from "@/lib/format";
 import { hasLocale } from "@/lib/i18n";
@@ -41,12 +41,13 @@ export default async function ServicePage({ params }: ServicePageProps) {
   const dict = getDictionary(lang);
   const name = serviceName(s, lang);
   const whatsappNumber = WHATSAPP_CONTACTS[0].digits;
-  const whatsappLabel = lang === "ar" ? "اطلب عبر واتساب" : "Order by WhatsApp";
+  const whatsappLabel = lang === "ar" ? "واتساب" : "WhatsApp";
   const whatsappText = lang === "ar"
     ? `أرغب في التسجيل في خدمة ${s.nameAr || name}`
     : `I would like to register for the service (${name})`;
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappText)}`;
-  const webRegisterLabel = lang === "ar" ? "تسجيل عبر الموقع" : "Register via Website";
+  const webRegisterLabel = lang === "ar" ? "أونلاين" : "Online";
+  const callLabel = lang === "ar" ? "اتصال" : "Call";
   const description = serviceDescription(s, lang);
   const time = processingTime(s, lang);
   const price = money(s.servicePrice, lang);
@@ -150,20 +151,28 @@ export default async function ServicePage({ params }: ServicePageProps) {
             </dl>
 
             {!s.isBlocked && (
-              <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 w-full px-6 text-base sm:w-auto">
+              <div className="mt-8 grid w-full grid-cols-3 gap-2 sm:gap-3">
+                <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 w-full min-w-0 justify-center px-2 text-center text-xs sm:px-5 sm:text-base">
+                  <GlobeIcon size={20} />
                   {webRegisterLabel}
-                  <ArrowIcon size={20} />
                 </ButtonLink>
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={whatsappLabel}
-                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-7 text-base font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1fbd5b] sm:w-auto"
+                  className="inline-flex min-h-14 w-full min-w-0 items-center justify-center gap-1 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-2 text-center text-xs font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1fbd5b] sm:gap-2 sm:px-5 sm:text-base"
                 >
+                  <WhatsAppIcon size={20} />
                   {whatsappLabel}
-                  <ArrowIcon size={20} />
+                </a>
+                <a
+                  href={`tel:+2${SUPPORT_PHONE_MOBILE}`}
+                  aria-label={`${callLabel} · +2${SUPPORT_PHONE_MOBILE}`}
+                  className="inline-flex min-h-14 w-full min-w-0 items-center justify-center gap-1 rounded-btn border-2 border-navy bg-navy px-2 text-center text-xs font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#0b3b61] sm:gap-2 sm:px-5 sm:text-base"
+                >
+                  <PhoneIcon size={18} />
+                  {callLabel}
                 </a>
               </div>
             )}
@@ -250,20 +259,28 @@ export default async function ServicePage({ params }: ServicePageProps) {
                   : `Start your order now · ${price} ${dict.common.perCopy}`}
               </p>
             </div>
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap lg:w-auto">
-              <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 w-full px-6 text-base sm:w-auto">
+            <div className="grid w-full grid-cols-3 gap-2 sm:gap-3 lg:w-auto">
+              <ButtonLink href={`/${lang}/checkout?service=${type}`} className="min-h-14 w-full min-w-0 justify-center px-2 text-center text-xs sm:px-5 sm:text-base">
+                <GlobeIcon size={20} />
                 {webRegisterLabel}
-                <ArrowIcon size={20} />
               </ButtonLink>
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={whatsappLabel}
-                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-7 text-base font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1fbd5b] sm:w-auto"
+                className="inline-flex min-h-14 w-full min-w-0 items-center justify-center gap-1 rounded-btn border-2 border-[#25D366] bg-[#25D366] px-2 text-center text-xs font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1fbd5b] sm:gap-2 sm:px-5 sm:text-base"
               >
+                <WhatsAppIcon size={20} />
                 {whatsappLabel}
-                <ArrowIcon size={20} />
+              </a>
+              <a
+                href={`tel:+2${SUPPORT_PHONE_MOBILE}`}
+                aria-label={`${callLabel} · +2${SUPPORT_PHONE_MOBILE}`}
+                className="inline-flex min-h-14 w-full min-w-0 items-center justify-center gap-1 rounded-btn border-2 border-navy bg-navy px-2 text-center text-xs font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#0b3b61] sm:gap-2 sm:px-5 sm:text-base"
+              >
+                <PhoneIcon size={18} />
+                {callLabel}
               </a>
             </div>
           </div>

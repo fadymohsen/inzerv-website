@@ -472,6 +472,13 @@
 }
 
 /* Mini car card at top of review */
+.rq-leg-vehicles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+}
+.rq-leg-vehicles .rq-review-mini-car { min-width: 0; }
+.rq-leg-vehicles .rq-review-mini-car-info { overflow-wrap: anywhere; }
 .rq-review-mini-car {
   display: flex;
   align-items: center;
@@ -982,3 +989,77 @@
 .rq-notification-recipients legend { padding:0 .35rem; color:#082b4b; font-weight:650; }
 .rq-notification-recipients p,.rq-notification-recipients span { color:#536b7e; font-size:.85rem; }
 .rq-arrival-error { margin:.65rem 0; padding:.75rem .9rem; border:1px solid #d93025; border-radius:.75rem; background:#fff5f4; color:#b3261e; font-weight:600; }
+.rq-passenger-counts,.rq-extras-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;width:100%;margin-block:.75rem}
+.rb .rq-passenger-counts .rq-field{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:center;min-width:0}
+.rb .rq-passenger-counts .rq-field label{min-height:1.5rem;width:100%;text-align:center}
+.rb .rq-passenger-counts .rq-stepper{width:100%;min-width:0}
+.rb .rq-passenger-counts .rq-stepper-btn{width:clamp(2.4rem,5vw,3rem)}
+.rq-extras-fields{grid-template-columns:repeat(2,minmax(0,1fr));padding:.85rem;border:1px solid #d7e4e9;border-radius:1rem;background:#f7fafb}
+.rq-extras-fields:has(>label:only-of-type){grid-template-columns:minmax(0,1fr)}
+.rq-extras-fields label{display:grid;gap:.35rem;align-content:start;font-size:.9rem}
+.rq-extras-fields input,.rq-extras-fields select{min-height:2.75rem;width:100%;border:1px solid #b8ccd7;border-radius:.65rem;padding:.5rem .7rem;background:white;color:#0b2944}
+.rq-extras-fields small{color:#526b80;font-size:.78rem}
+.rq-seat-panel{grid-column:1/-1;display:grid;gap:.9rem;min-width:0;padding:1rem 1.1rem;border:1px solid #c9dfe6;border-radius:1rem;background:linear-gradient(135deg,#fff 0%,#f1faf9 100%);box-shadow:0 5px 16px rgb(8 43 75 / 5%)}
+.rq-seat-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:.75rem;border-bottom:1px solid #dce9ed}
+.rq-seat-header h3{margin:.15rem 0 0;color:#082b4b;font-size:1.05rem;font-weight:700}
+.rq-seat-kicker{color:#087e80;font-size:.75rem;font-weight:650;letter-spacing:.02em}
+.rq-seat-price{display:grid;justify-items:end;gap:.15rem;flex:none;padding:.5rem .75rem;border:1px solid #c8eae4;border-radius:.75rem;background:#e9f8f5;color:#08777a}
+.rq-seat-price small{font-size:.72rem;color:#527178}
+.rq-seat-price strong{font-size:1rem;color:#075e68}
+.rq-seat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.rq-seat-fields label{display:grid;gap:.4rem;color:#173c58;font-size:.9rem;font-weight:600}
+.rq-seat-fields input{min-height:2.8rem;width:100%;border:1px solid #b8ccd7;border-radius:.7rem;padding:.55rem .75rem;background:#fff;color:#0b2944;font-size:1rem}
+.rq-seat-fields .rq-seat-stepper{width:100%;min-height:2.8rem;background:#fff}
+.rq-seat-fields .rq-seat-stepper .rq-stepper-val{width:0;min-width:0;min-height:2.8rem;flex:1;border-radius:0;padding:0 .25rem}
+.rq-seat-fields .rq-seat-stepper .rq-stepper-btn{width:3rem}
+.rq-seat-fields input[aria-invalid="true"]{border-color:#c33429;background:#fff7f6;box-shadow:0 0 0 1px #c33429}
+.rq-seat-safety{margin:0;padding:.7rem .8rem;border-radius:.7rem;font-size:.86rem;line-height:1.55}
+.rq-seat-safety.is-error{border:1px solid #e2aaa5;background:#fff4f2;color:#b42318;font-weight:600}
+.rq-seat-safety.is-ok{border:1px solid #b9e4d9;background:#eaf8f4;color:#08685f}
+.rq-seat-note{margin:0;color:#526b80;font-size:.82rem;line-height:1.5}
+@media(max-width:540px){.rq-passenger-counts,.rq-extras-fields{grid-template-columns:minmax(0,1fr);gap:.5rem}.rq-extras-fields{padding:.65rem}}
+@media(max-width:680px){.rq-seat-fields{grid-template-columns:minmax(0,1fr)}.rq-seat-header{align-items:center;flex-direction:row}.rq-seat-header>div{min-width:0}.rq-seat-price{justify-items:end}}
+.rq-infant-dialog-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:1rem;background:rgb(4 26 46 / 55%);backdrop-filter:blur(5px)}
+.rq-infant-dialog{position:relative;width:min(100%,28rem);padding:1.5rem;border:1px solid #c8e4e7;border-radius:1.25rem;background:linear-gradient(150deg,#fff 0%,#f0fbfa 100%);box-shadow:0 24px 70px rgb(4 26 46 / 28%);color:#082b4b}
+.rq-infant-dialog-mark{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.85rem;background:#dff6f2;color:#087e80}
+.rq-infant-dialog-brand{display:block;margin-top:.85rem;color:#087e80;font-size:.72rem;font-weight:750;letter-spacing:.1em}
+.rq-infant-dialog h2{margin:.25rem 0 0;font-size:1.25rem;font-weight:750;color:#082b4b}
+.rq-infant-dialog p{margin:.75rem 0 1.15rem;color:#526b80;line-height:1.65}
+.rq-infant-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.rq-infant-dialog-actions button{min-height:2.9rem;padding:.65rem .8rem;border-radius:.75rem;font-weight:700;transition:transform .15s,opacity .15s}
+.rq-infant-dialog-actions button:hover:not(:disabled){transform:translateY(-1px)}
+.rq-infant-dialog-primary{background:#0aaeb5;color:#052944}
+.rq-infant-dialog-secondary{border:1px solid #b8ccd7;background:#fff;color:#082b4b}
+.rq-infant-dialog-actions button:disabled{opacity:.45;cursor:not-allowed}
+.rq-infant-dialog-close{display:block;margin:.85rem auto 0;color:#597085;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:420px){.rq-infant-dialog{padding:1.1rem}.rq-infant-dialog-actions{grid-template-columns:1fr}.rq-infant-dialog-actions button{width:100%}}
+.rq-extras-fields .rq-extra-stepper{width:100%;min-height:2.75rem;background:#fff}
+.rq-extras-fields .rq-extra-stepper .rq-stepper-val{width:0;min-width:0;min-height:2.75rem;flex:1;border-radius:0;padding:0 .25rem}
+.rq-extras-fields .rq-extra-stepper .rq-stepper-btn{width:2.8rem}
+.rq-wait-toggle{grid-column:1/-1;position:relative;display:flex!important;flex-direction:row;align-items:center;gap:.85rem;min-width:0;padding:1rem;border:1px solid #c6dce4;border-radius:1rem;background:linear-gradient(135deg,#fff,#f2f8fa);cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.rq-wait-toggle:hover{border-color:#7fc9c8;box-shadow:0 5px 16px rgb(8 43 75 / 6%)}
+.rq-wait-toggle.is-selected{border-color:#0b8b8d;background:linear-gradient(135deg,#eaf9f6,#f5fbfc);box-shadow:0 0 0 1px rgb(11 139 141 / 12%)}
+.rq-wait-toggle>input{position:absolute;width:1px;height:1px;min-height:0;margin:0;opacity:0;pointer-events:none}
+.rq-wait-toggle-mark{display:grid;place-items:center;flex:none;width:1.65rem;height:1.65rem;border:2px solid #a9c2ce;border-radius:.5rem;background:#fff;color:#fff;transition:background .18s,border-color .18s,transform .18s}
+.rq-wait-toggle.is-selected .rq-wait-toggle-mark{border-color:#087e80;background:#087e80;transform:scale(1.03)}
+.rq-wait-toggle-mark svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rq-wait-toggle:focus-within .rq-wait-toggle-mark{outline:3px solid rgb(16 183 190 / 25%);outline-offset:2px}
+.rq-return-party,.rq-return-address{grid-column:1/-1;min-width:0;display:grid;gap:.75rem}
+.rq-return-party .rq-passenger-counts{margin:0}
+.rq-return-party .rq-field>span{text-align:center;font-weight:600;color:#082b4b}
+.rq-return-party .rq-stepper-val{border-block:0}
+.rq-return-party{container-type:inline-size}
+@container (max-width: 26rem){.rq-return-party .rq-passenger-counts{grid-template-columns:1fr}}
+.rq-category-picker+.rq-category-picker{margin-top:1rem}
+.rq-wait-toggle-copy{display:grid;gap:.2rem;min-width:0}
+.rq-wait-toggle-copy strong{color:#082b4b;font-size:.98rem}
+.rq-wait-toggle-copy small{color:#587186;font-size:.82rem;line-height:1.5}
+.rq-wait-rule span{display:block}
+.rq-separate-return-note{grid-column:1/-1;margin:0;padding:.8rem 1rem;border:1px solid #b9dce3;border-radius:.85rem;background:#edf8f8;color:#0a6269;font-size:.88rem;line-height:1.65}
+.rq-wait-duration{grid-column:1/-1;display:grid;gap:.65rem;padding:.9rem;border:1px solid #d2e4e9;border-radius:.9rem;background:#fff}
+.rq-wait-duration-title{color:#082b4b;font-size:.95rem}
+.rq-wait-duration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.rq-wait-duration-fields label{display:grid;gap:.35rem;color:#536b80;font-size:.82rem;font-weight:650}
+.rq-wait-duration>small{color:#526b80;font-size:.78rem;line-height:1.5}
+.rq-extras-fields .rq-stop-counter-field{grid-column:1/-1}
+@media(max-width:360px){.rq-wait-duration-fields{grid-template-columns:minmax(0,1fr)}}

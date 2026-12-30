@@ -245,6 +245,17 @@ export type LimousinePriceBreakdown = {
   to?: { ar:string; en:string };
   car?: {id:string};
   back?: string;
+  separateReturn?: boolean;
+  outboundFare?: number;
+  returnFare?: number;
+  returnCar?: string;
+  returnParty?: { adults: number; children: number; infants: number };
+  returnPassengers?: number;
+  returnPickup?: string;
+  childSeatsOutbound?: number;
+  childSeatsReturn?: number;
+  waitingMinutes?: number;
+  cityTransferMinutes?: number;
   bookedBy?: string;
   contact?: string;
   forAnother?: boolean;

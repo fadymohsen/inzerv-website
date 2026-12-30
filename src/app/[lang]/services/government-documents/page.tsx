@@ -70,7 +70,7 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
                 : `I would like to register for the service (${displayName})`;
               const whatsappContacts = [{
                 href: `https://wa.me/${WHATSAPP_CONTACTS[0].digits}?text=${encodeURIComponent(waText)}`,
-                label: lang === "ar" ? "عبر واتساب" : "WhatsApp",
+                label: lang === "ar" ? "واتساب" : "WhatsApp",
               }];
               return {
                 id: s.type,

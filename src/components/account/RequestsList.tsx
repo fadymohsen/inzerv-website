@@ -763,7 +763,9 @@ function LimousineDetailPanel({
               <span className="font-medium">{bagsText}</span>
             </div>
 
-            {/* Return trip */}
+            {trip?.childSeatsOutbound != null && <InfoRow label={tr("مقاعد الرضع للذهاب","Outbound infant seats")} value={String(trip.childSeatsOutbound)} />}
+            {!!trip?.waitingMinutes && <InfoRow label={tr("الانتظار","Waiting")} value={trip.waitingMinutes + tr(" دقيقة"," min")} />}
+            {!!trip?.cityTransferMinutes && <InfoRow label={tr("تنقلات داخل المدينة","City rides")} value={trip.cityTransferMinutes + tr(" دقيقة"," min")} />}
             {trip?.seatBags && <InfoRow label={tr("مثبّتة على المقاعد الخلفية","Secured on rear seats")} value={(trip.seatBags.small ? tr("صغيرة","Small")+" "+trip.seatBags.small+" · " : "")+tr("متوسطة","Medium")+" "+trip.seatBags.medium}/>}
             {trip?.saved && <InfoRow label={tr("التوفير","Savings")} value={trip.saved+tr(" ج.م"," EGP")}/>}
             {trip?.backpackAllowance && <InfoRow label={tr("حقائب ظهر مجانية","Free backpack allowance")} value={String(trip.backpackAllowance)} />}
@@ -771,6 +773,13 @@ function LimousineDetailPanel({
               <div className="border-t border-line pt-3">
                 <p className="mb-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">{tr("موعد العودة","Return")}</p>
                 <p className="text-sm font-semibold text-navy" dir="ltr">{trip.back.replace("T"," ")}</p>
+                {trip.returnParty && <>
+                  <InfoRow label={tr("فئة العودة","Return vehicle")} value={trip.returnCar ?? trip.car?.id ?? "—"} />
+                  <InfoRow label={tr("ركاب العودة","Return passengers")} value={String(trip.returnPassengers)} />
+                  <InfoRow label={tr("بالغون / أطفال / رضع","Adults / children / infants")} value={[trip.returnParty.adults,trip.returnParty.children,trip.returnParty.infants].join(" / ")} />
+                  <InfoRow label={tr("مقاعد الرضع للعودة","Return infant seats")} value={String(trip.childSeatsReturn ?? 0)} />
+                  <InfoRow label={tr("استلام العودة","Return pickup")} value={trip.returnPickup || detail.dropoffAddress || "—"} />
+                </>}
               </div>
             )}
 
@@ -829,11 +838,14 @@ function LimousineDetailPanel({
         <div className="rounded-btn border border-line bg-white p-4">
           {detail.priceSnapshot ? (
             <>
-              <PriceRow
-                label={locale === "ar" ? "التعريفة الأساسية" : "Base fare"}
+              {trip?.separateReturn ? <>
+                <PriceRow label={tr("أجرة الذهاب","Outbound fare")} amount={Number(trip.outboundFare)} locale={locale} />
+                <PriceRow label={tr("أجرة العودة","Return fare")} amount={Number(trip.returnFare)} locale={locale} />
+              </> : <PriceRow
+                label={trip?.back ? tr("سعر الذهاب والعودة","Round-trip base") : tr("التعريفة الأساسية","Base fare")}
                 amount={Number(detail.priceSnapshot.baseFare ?? 0)}
                 locale={locale}
-              />
+              />}
               {Number(detail.priceSnapshot.distanceCharge ?? 0) > 0 && (
                 <PriceRow
                   label={locale === "ar" ? "رسوم المسافة" : "Distance charge"}

@@ -12,6 +12,12 @@ export type Config = {
   leadMinutes: number;
   places: (Label & { airport: boolean })[];
   extras: (Label & { price: number })[];
+  extrasPolicy: {
+    childSeatMax: Record<Car['id'], number>;
+    waitingFreeHours: number; waitingPricePerHour: number; waitingMaxHours: number;
+    cityTransferPricePerHour: number; cityTransferMaxHours: number;
+    graceMinutes: number; includedStops: number; stopMinutes: number;
+  };
   cars: Car[];
   routes: { from: string; to: string; car: Car["id"] }[];
 };
