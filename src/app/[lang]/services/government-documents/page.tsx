@@ -81,7 +81,7 @@ export default async function GovernmentDocumentsPage({ params }: Props) {
                 time: processingTime(s, lang),
                 serviceHref: `/${lang}/services/${s.type}`,
                 checkoutHref: `/${lang}/checkout?service=${s.type}`,
-                orderLabel: lang === "ar" ? "اطلب أونلاين" : "Order online",
+                orderLabel: lang === "ar" ? "أونلاين" : "Online",
                 whatsappContacts,
                 callHref: `tel:+2${SUPPORT_PHONE_MOBILE}`,
                 callLabel: lang === "ar" ? "اتصال" : "Call",

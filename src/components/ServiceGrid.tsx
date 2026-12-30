@@ -2,7 +2,7 @@
 
 import "./document-cards.css";
 import { useEffect, useRef, useState } from "react";
-import { ArrowIcon, CloseIcon, PhoneIcon, TagIcon } from "./Icons";
+import { CloseIcon, GlobeIcon, PhoneIcon, TagIcon } from "./Icons";
 
 export type CardData = {
   id: string;
@@ -51,7 +51,7 @@ function OrderActions({ card }: { card: CardData }) {
   return (
     <div className="doc-actions">
       <a className="doc-action--website group/btn" href={card.checkoutHref} aria-label={card.orderLabel + " · " + card.name}>
-        {card.orderLabel}<ArrowIcon size={17} />
+        <GlobeIcon size={17} />{card.orderLabel}
       </a>
       {card.whatsappContacts.map(c => (
         <a className="doc-action--whatsapp" key={c.href} href={c.href} target="_blank" rel="noopener noreferrer" aria-label={c.label + " · " + card.name}>

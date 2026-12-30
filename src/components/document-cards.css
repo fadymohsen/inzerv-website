@@ -38,8 +38,8 @@
 .doc-footer { margin: 0 1.15rem 1.15rem; border-top: 1px dashed #cadbe4; }
 .doc-footer button { width: 100%; min-height: 48px; justify-content: space-between; cursor: pointer; font-weight: 600; color: #08646b; }
 .doc-footer button span { font-size: 1.35rem; }
-.doc-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap: .55rem; }
-.doc-actions a { justify-content: center; gap: .4rem; min-height: 48px; border-radius: .85rem; font-size: .9rem; font-weight: 600; background: #062544; color: white; padding: .4rem; text-align: center; }
+.doc-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+.doc-actions a { min-width: 0; justify-content: center; gap: .4rem; min-height: 48px; border-radius: .85rem; font-size: .9rem; font-weight: 600; background: #062544; color: white; padding: .4rem; text-align: center; }
 .doc-actions svg { flex: none; }
 .doc-actions .doc-action--website { background: #10b7be; color: #062544; }
 .doc-actions .doc-action--website:hover { background: #0da5ad; color: #062544; }
@@ -64,7 +64,7 @@
   .doc-cover { min-height: 6.65rem; padding: .9rem; }
   .doc-cover h3 { font-size: 1.08rem; }
   .doc-facts { padding: 1rem; }
-  .doc-actions a { font-size: .85rem; }
+  .doc-actions a { font-size: .78rem; gap: .25rem; padding-inline: .3rem; }
   .doc-footer { margin-inline: .9rem; margin-bottom: .9rem; }
 }
 @keyframes file-arrive {
