@@ -180,6 +180,38 @@ export const payments = {
   status: (requestId: string) => call<PaymentView>(`/api/backend/payments/request/${requestId}`),
 };
 
+export type TripAttachmentKind = "ticket-arrival" | "ticket-departure" | "passenger-photo";
+export type TripAttachmentOrderType = "airport" | "limousine";
+export type TripAttachmentUploadOptions = { consent?: boolean; bookingCodeHidden?: boolean };
+
+export const tripAttachments = {
+  upload: async (
+    orderType: TripAttachmentOrderType,
+    orderId: string,
+    kind: TripAttachmentKind,
+    file: File,
+    options: TripAttachmentUploadOptions = {},
+  ) => withToken(async (token) => {
+    const form = new FormData();
+    form.append("file", file);
+    const query = new URLSearchParams({
+      consent: String(options.consent === true),
+      bookingCodeHidden: String(options.bookingCodeHidden === true),
+    });
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}/trip-attachments/${orderType}/${encodeURIComponent(orderId)}/${kind}?${query}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+    } catch {
+      throw new ApiError("network", 0);
+    }
+    return (await parse(res)) as { id: string; kind: TripAttachmentKind; available: boolean };
+  }),
+};
+
 export const limousine = {
   categories: () => call<LimousineCategory[]>("/api/backend/limousine/categories"),
   meta: () => call<LimousineMeta>("/api/backend/limousine/meta"),

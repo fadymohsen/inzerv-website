@@ -2,13 +2,14 @@
 import { DateField, TimeField } from "@/components/BookingPickers";
 import { Select } from "@/components/Select";
 import { CheckIcon } from "@/components/Icons";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Locale } from "@/lib/i18n";
 import { PhoneField } from "@/components/PhoneField";
 import { toE164, isPhoneLengthValid, type CountryCode } from "@/lib/phone";
 import { eligible, type Airport, type Offer } from "./flight";
 import { RideIcon } from "../limousine/RideIcon";
 import { buttonClass } from "@/components/Button";
+import { tripAttachments } from "@/lib/api-client";
 
 const initial = {
   direction: "arrival",
@@ -71,7 +72,16 @@ export function Assistance({ lang }: { lang: Locale }) {
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [receipt, done] = useState(""),
+    [receiptId, setReceiptId] = useState(""),
     [login, sign] = useState(false);
+  const [ticketFile, setTicketFile] = useState<File | null>(null);
+  const [passengerPhoto, setPassengerPhoto] = useState<File | null>(null);
+  const ticketInputRef = useRef<HTMLInputElement>(null);
+  const passengerPhotoInputRef = useRef<HTMLInputElement>(null);
+  const [photoConsent, setPhotoConsent] = useState(false);
+  const [bookingCodeHidden, setBookingCodeHidden] = useState(false);
+  const [attachmentError, setAttachmentError] = useState("");
+  const [uploadingFiles, setUploadingFiles] = useState(false);
   const [attempt, reload] = useState(0);
   const [airports, load] = useState<Airport[]>([]),
     [offers, list] = useState<Offer[]>([]),
@@ -79,6 +89,7 @@ export function Assistance({ lang }: { lang: Locale }) {
   const out = f.direction === "departure",
     airport = airports.find((a) => a.code === f.code),
     pack = offers.find((p) => p.id === f.packageId);
+  const photoConsentInvalid = !out && (photoConsent !== !!passengerPhoto);
   const n = f.counts.reduce((a, b) => a + b, 0);
   const total =
     (pack?.total || 0) +
@@ -248,7 +259,7 @@ export function Assistance({ lang }: { lang: Locale }) {
         required={required}
         pattern={required ? ".*\\S.*" : undefined}
         value={f[id]}
-        onChange={(e) => patch({ [id]: e.target.value })}
+        onChange={(e) => patch({ [id]: id === "flight" ? e.target.value.toUpperCase() : e.target.value })}
       />
     </label>
   );
@@ -339,6 +350,16 @@ export function Assistance({ lang }: { lang: Locale }) {
     }
     if (!pack) return;
     if (step === 2) {
+      if (photoConsentInvalid) {
+        return fail(passengerPhoto
+          ? t("وافق على مشاركة الصورة أو أزل الصورة للمتابعة.", "Check the consent box or remove the photo to continue.")
+          : t("حددت الموافقة دون إرفاق صورة. ارفع صورة المسافر من الحقل أعلاه أو ألغِ تحديد الموافقة.", "You checked consent but no photo is attached. Upload the passenger photo in the field above or uncheck consent."));
+      }
+      const flightNumber = f.flight.trim().toUpperCase().replace(/\s+/g, " ");
+      const validFlight = /^(?:[A-Z0-9]{2,3} ?[A-Z0-9]{2,5}|\d{3,4}(?: ?\d{1,4})?)$/.test(flightNumber);
+      if (!validFlight) {
+        return fail(t("أدخل رقم رحلة كاملًا، مثل 985 أو 321 5 أو MS985. تُراجع الرحلة الفعلية بواسطة فريق التشغيل.", "Enter a complete flight number, such as 985, 321 5, or MS985. Operations will verify the actual flight."));
+      }
       if (
         !isPhoneLengthValid(f.phone, f.country) ||
         (f.other && !isPhoneLengthValid(f.contact, f.guestCountry))
@@ -365,7 +386,7 @@ export function Assistance({ lang }: { lang: Locale }) {
         name: f.name.trim(),
         phone: toE164(f.phone, f.country),
         email: f.email.trim(),
-        flight: f.flight.trim(),
+        flight: f.flight.trim().toUpperCase().replace(/\s+/g, " "),
         airline: f.airline,
         otherAirport: f.otherAirport,
         large: f.large,
@@ -381,7 +402,19 @@ export function Assistance({ lang }: { lang: Locale }) {
         companions: pack.companions ? f.companions.slice(0, n - 1) : [],
       });
       done(data.reference);
+      setReceiptId(data.id || "");
       sessionStorage.removeItem(cache);
+      if (data.id && (ticketFile || (passengerPhoto && photoConsent))) {
+        setUploadingFiles(true);
+        try {
+          if (ticketFile) await tripAttachments.upload("airport", data.id, out ? "ticket-departure" : "ticket-arrival", ticketFile, { bookingCodeHidden });
+          if (passengerPhoto && photoConsent && !out) await tripAttachments.upload("airport", data.id, "passenger-photo", passengerPhoto, { consent: true });
+        } catch {
+          setAttachmentError(t("تم استلام الطلب، لكن تعذر رفع أحد الملفات. أعد المحاولة من هنا.", "Your request was received, but an attachment did not upload. Retry it here."));
+        } finally {
+          setUploadingFiles(false);
+        }
+      }
       move(4);
     } catch (e) {
       if (String(e) === "Error: 401") sign(true);
@@ -457,6 +490,22 @@ export function Assistance({ lang }: { lang: Locale }) {
                 "We’ll notify you when availability is verified so you can pay.",
               )}
             </p>
+            {uploadingFiles && <p role="status">{t("جارٍ رفع الملفات بأمان…", "Securely uploading files…")}</p>}
+            {attachmentError && <p role="alert" className="text-error">{attachmentError}</p>}
+            {attachmentError && receiptId && (
+              <button type="button" className={buttonClass("outline")} disabled={uploadingFiles}
+                onClick={async () => {
+                  setUploadingFiles(true);
+                  try {
+                    if (ticketFile) await tripAttachments.upload("airport", receiptId, out ? "ticket-departure" : "ticket-arrival", ticketFile, { bookingCodeHidden });
+                    if (passengerPhoto && photoConsent && !out) await tripAttachments.upload("airport", receiptId, "passenger-photo", passengerPhoto, { consent: true });
+                    setAttachmentError("");
+                  } catch { setAttachmentError(t("تعذر الرفع. تحقق من الاتصال وحاول مجددًا.", "Upload failed. Check your connection and retry.")); }
+                  finally { setUploadingFiles(false); }
+                }}>
+                {t("إعادة رفع الملفات", "Retry file upload")}
+              </button>
+            )}
             <a
               className={buttonClass("primary")}
               href={"/" + lang + "/account/requests"}
@@ -725,6 +774,31 @@ export function Assistance({ lang }: { lang: Locale }) {
                         )}
                       {input("notes", t("ملاحظات", "Notes"))}
                     </div>
+                    <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4" aria-label={t("مرفقات الرحلة", "Trip attachments")}>
+                      <h3 className="font-bold">{t("مرفقات الرحلة (اختياري)", "Trip attachments (optional)")}</h3>
+                      <label className="air-field mt-3 block">
+                        {out ? t("تذكرة الإقلاع · صورة أو PDF", "Departure ticket · image or PDF") : t("تذكرة الوصول · صورة أو PDF", "Arrival ticket · image or PDF")}
+                        <input ref={ticketInputRef} type="file" accept="image/*,.pdf,application/pdf" onChange={(e) => setTicketFile(e.target.files?.[0] || null)} />
+                      </label>
+                      {ticketFile && <div className="mt-1 flex items-center justify-between gap-3 text-sm text-ink-muted"><span className="min-w-0 break-all">{ticketFile.name}</span><button type="button" className="shrink-0 font-bold text-error underline" onClick={() => { setTicketFile(null); setBookingCodeHidden(false); if (ticketInputRef.current) ticketInputRef.current.value = ""; }}>{t("إزالة الملف", "Remove file")}</button></div>}
+                      <label className="mt-3 flex items-start gap-2 text-sm">
+                        <input type="checkbox" checked={bookingCodeHidden} onChange={(e) => setBookingCodeHidden(e.target.checked)} />
+                        <span>{t("رمز الحجز مغطى في النسخة التي أرفقتها", "The booking code is physically covered in the copy I attached")}</span>
+                      </label>
+                      {!out && <>
+                        <label className="air-field mt-4 block">
+                          {t("صورة المسافر عند الاستلام (اختياري)", "Passenger photo at pickup (optional)")}
+                          <input ref={passengerPhotoInputRef} type="file" accept="image/*,.pdf,application/pdf" capture="environment" onChange={(e) => { setPassengerPhoto(e.target.files?.[0] || null); fail(""); }} />
+                        </label>
+                        {passengerPhoto && <div className="mt-1 flex items-center justify-between gap-3 text-sm text-ink-muted"><span className="min-w-0 break-all">{passengerPhoto.name}</span><button type="button" className="shrink-0 font-bold text-error underline" onClick={() => { setPassengerPhoto(null); setPhotoConsent(false); if (passengerPhotoInputRef.current) passengerPhotoInputRef.current.value = ""; }}>{t("إزالة الصورة", "Remove photo")}</button></div>}
+                        <label className="mt-3 flex items-start gap-2 text-sm">
+                          <input type="checkbox" required={!!passengerPhoto} aria-required={!!passengerPhoto} checked={photoConsent} onChange={(e) => { setPhotoConsent(e.target.checked); fail(""); }} />
+                          <span>{t("أوافق على مشاركة الصورة مع المندوب المكلّف فقط وحذفها بعد انتهاء الرحلة.", "I consent to sharing this photo only with the assigned representative and deleting it after the trip.")}{passengerPhoto && <b className="ms-1 text-error" aria-hidden="true">*</b>}</span>
+                        </label>
+                        {photoConsentInvalid && <p className="mt-2 text-sm font-semibold text-error" role="alert">{passengerPhoto ? t("للمتابعة، وافق على مشاركة الصورة أو أزلها.", "To continue, consent to sharing the photo or remove it.") : t("حددت الموافقة دون إرفاق صورة. ارفع صورة المسافر من الحقل أعلاه أو ألغِ تحديد الموافقة.", "Consent is checked but no photo is attached. Upload the passenger photo in the field above or uncheck consent.")}</p>}
+                      </>}
+                      <p className="mt-3 text-xs text-ink-muted">{t("تُحفظ المرفقات بشكل خاص ولا تظهر إلا لصاحب الطلب والإدارة والمندوب المكلّف. تُحذف بعد الرحلة.", "Files are private and visible only to the booking owner, administrators, and assigned representative. They are deleted after the trip.")}</p>
+                    </section>
                     {(["porter", "lounge"] as const).map(
                       (k) =>
                         pack[k] && (
@@ -809,7 +883,7 @@ export function Assistance({ lang }: { lang: Locale }) {
                 {pack && step >= 2 && <strong className="air-actions-total"><small>{t("الإجمالي التقديري", "Estimated total")}</small>{subtotal(total)}</strong>}
                 <button
                   className={buttonClass("primary", "flex-1")}
-                  disabled={busy}
+                  disabled={busy || photoConsentInvalid}
                 >
                   {busy
                     ? "…"

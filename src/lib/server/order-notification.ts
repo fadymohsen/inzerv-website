@@ -48,12 +48,14 @@ export async function sendOrderNotification({
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
 
   const reference = getReference(order);
+  const isArabic = payload.lang === "ar";
+  const direction = isArabic ? "rtl" : "ltr";
   const entries = Object.entries(payload).filter(([key]) =>
     !/(password|secret|token|authorization|cardnumber|cvv)/i.test(key),
   );
   const rows = entries.map(([key, value]) => `
     <tr>
-      <th style="padding:10px 12px;border-bottom:1px solid #e2eaf0;text-align:left;color:#526779;font-size:13px;font-weight:600;vertical-align:top">${escapeHtml(key)}</th>
+      <th style="padding:10px 12px;border-bottom:1px solid #e2eaf0;text-align:${isArabic ? "right" : "left"};color:#526779;font-size:13px;font-weight:600;vertical-align:top">${escapeHtml(key)}</th>
       <td style="padding:10px 12px;border-bottom:1px solid #e2eaf0;color:#062544;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(printable(value))}</td>
     </tr>`).join("");
   const text = [
@@ -70,8 +72,8 @@ export async function sendOrderNotification({
     subject: `[New order] ${kind} · ${reference}`,
     text,
     html: `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
-<body style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544">
+<html lang="${isArabic ? "ar" : "en"}" dir="${direction}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+<body dir="${direction}" style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544;text-align:${isArabic ? "right" : "left"}">
   <main style="max-width:680px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden">
     <header style="padding:22px 26px;background:#062544;border-top:5px solid #10b7be;color:#fff">
       <p style="margin:0 0 6px;color:#72e4df;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Inzerv order notification</p>
@@ -80,7 +82,7 @@ export async function sendOrderNotification({
     <section style="padding:22px 26px">
       <p style="margin:0 0 18px;color:#526779">A new order was submitted and saved in the dashboard.</p>
       <p style="margin:0 0 18px;padding:14px 16px;background:#e7f8f6;border-radius:12px"><strong>Order reference:</strong> <span dir="ltr">${escapeHtml(reference)}</span></p>
-      <table role="presentation" style="width:100%;border-collapse:collapse">${rows}</table>
+      <table dir="${direction}" role="presentation" style="width:100%;border-collapse:collapse">${rows}</table>
     </section>
     <footer style="padding:16px 26px;background:#f3f6f8;color:#526779;font-size:12px">Inzerv · <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a></footer>
   </main>
@@ -101,7 +103,7 @@ export async function sendOrderNotification({
 
 سيتواصل معك فريق إنزيرف لتأكيد التفاصيل.
 شكرًا لثقتك بنا.`,
-    html: `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544"><main style="max-width:620px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden"><header style="padding:24px;background:#062544;border-top:5px solid #10b7be;color:#fff"><div style="color:#72e4df;font-weight:700">INZERV</div><h1 style="margin:10px 0 0;font-size:24px">استلمنا طلبك بنجاح</h1></header><section style="padding:24px"><p>عميلنا العزيز،</p><p>شكرًا لثقتك بإنزيرف. استلمنا طلبك وسيتواصل معك فريقنا لتأكيد التفاصيل.</p><p style="padding:16px;background:#e7f8f6;border-radius:12px">رقم الطلب: <strong dir="ltr">${escapeHtml(reference)}</strong></p><p style="color:#526779">لا يلزم الدفع الآن. سنوافيك بأي تحديث على بيانات التواصل المسجلة.</p></section><footer style="padding:16px 24px;background:#f3f6f8;color:#526779;font-size:13px">للمساعدة: <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a> · إنزيرف</footer></main></body></html>`,
+    html: `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body dir="${direction}" style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544;text-align:${isArabic ? "right" : "left"}"><main style="max-width:620px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden"><header style="padding:24px;background:#062544;border-top:5px solid #10b7be;color:#fff"><div style="color:#72e4df;font-weight:700">INZERV</div><h1 style="margin:10px 0 0;font-size:24px">استلمنا طلبك بنجاح</h1></header><section style="padding:24px"><p>عميلنا العزيز،</p><p>شكرًا لثقتك بإنزيرف. استلمنا طلبك وسيتواصل معك فريقنا لتأكيد التفاصيل.</p><p style="padding:16px;background:#e7f8f6;border-radius:12px">رقم الطلب: <strong dir="ltr">${escapeHtml(reference)}</strong></p><p style="color:#526779">لا يلزم الدفع الآن. سنوافيك بأي تحديث على بيانات التواصل المسجلة.</p></section><footer style="padding:16px 24px;background:#f3f6f8;color:#526779;font-size:13px">للمساعدة: <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a> · إنزيرف</footer></main></body></html>`,
   });
   if (customerResult.error) throw new Error(`Resend rejected customer confirmation: ${customerResult.error.name}`);
 
@@ -119,7 +121,7 @@ export async function sendOrderNotification({
       to: passengerEmail,
       subject: `تفاصيل رحلتك مع إنزيرف · ${reference}`,
       text: `${passengerName}،\n\nتم تسجيل طلب رحلة باسمك لدى إنزيرف.\nرقم الطلب: ${reference}\nسيتواصل معك فريق إنزيرف لإرسال التحديثات وبيانات السائق عند توفرها.\n\nلا تتضمن هذه الرسالة تفاصيل السعر أو البيانات المالية.`,
-      html: `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544"><main style="max-width:620px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden"><header style="padding:24px;background:#062544;border-top:5px solid #10b7be;color:#fff"><div style="color:#72e4df;font-weight:700">INZERV</div><h1 style="margin:10px 0 0;font-size:24px">تفاصيل رحلتك</h1></header><section style="padding:24px"><p>${escapeHtml(passengerName)}،</p><p>تم تسجيل طلب رحلة باسمك لدى إنزيرف. سيتواصل معك فريقنا لإرسال التحديثات وبيانات السائق عند توفرها.</p><p style="padding:16px;background:#e7f8f6;border-radius:12px">رقم الطلب: <strong dir="ltr">${escapeHtml(reference)}</strong></p></section><footer style="padding:16px 24px;background:#f3f6f8;color:#526779;font-size:13px">للمساعدة: <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a> · إنزيرف</footer></main></body></html>`,
+      html: `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body dir="${direction}" style="margin:0;padding:32px 12px;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#062544;text-align:${isArabic ? "right" : "left"}"><main style="max-width:620px;margin:auto;background:#fff;border:1px solid #dbe6eb;border-radius:18px;overflow:hidden"><header style="padding:24px;background:#062544;border-top:5px solid #10b7be;color:#fff"><div style="color:#72e4df;font-weight:700">INZERV</div><h1 style="margin:10px 0 0;font-size:24px">تفاصيل رحلتك</h1></header><section style="padding:24px"><p>${escapeHtml(passengerName)}،</p><p>تم تسجيل طلب رحلة باسمك لدى إنزيرف. سيتواصل معك فريقنا لإرسال التحديثات وبيانات السائق عند توفرها.</p><p style="padding:16px;background:#e7f8f6;border-radius:12px">رقم الطلب: <strong dir="ltr">${escapeHtml(reference)}</strong></p></section><footer style="padding:16px 24px;background:#f3f6f8;color:#526779;font-size:13px">للمساعدة: <a href="mailto:${ADMIN_EMAIL}" style="color:#08777b">${ADMIN_EMAIL}</a> · إنزيرف</footer></main></body></html>`,
     });
     if (passengerResult.error) throw new Error(`Resend rejected passenger details: ${passengerResult.error.name}`);
   }

@@ -95,15 +95,16 @@ export function PhoneField({
       <input
         id={id}
         type="tel"
+        dir={locale === "ar" ? "rtl" : "ltr"}
         inputMode="numeric"
         autoComplete={autoComplete}
         value={value}
         maxLength={maxDigits}
-        placeholder={locale === "ar" ? `${country === "EG" ? 11 : maxDigits} أرقام` : `${country === "EG" ? 11 : maxDigits} digits`}
+        placeholder={locale === "ar" ? `${(country === "EG" ? 11 : maxDigits).toString().replace(/[0-9]/g, digit => "٠١٢٣٤٥٦٧٨٩"[Number(digit)])} رقم` : `${country === "EG" ? 11 : maxDigits} digits`}
         onChange={(e) => handleChange(e.target.value)}
         aria-invalid={invalid}
         aria-describedby={describedBy}
-        className={`${inputClass} !w-auto min-w-0 flex-1 text-start`}
+        className={`${inputClass} phone-field-input !w-auto min-w-0 flex-1 text-start`}
       />
       {hasContacts && (
         <button

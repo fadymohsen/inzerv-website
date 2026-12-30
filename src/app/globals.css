@@ -468,3 +468,18 @@ main > :is(:last-child, :has(+ script:last-child)):not(script) {
     transition: none;
   }
 }
+
+@media (max-width: 767px) {
+  html[dir="rtl"] input::placeholder,
+  html[dir="rtl"] textarea::placeholder {
+    direction: rtl;
+    text-align: right;
+  }
+}
+
+@media (max-width: 767px) {
+  html[dir="rtl"] .phone-field-input::placeholder {
+    direction: rtl;
+    text-align: right;
+  }
+}

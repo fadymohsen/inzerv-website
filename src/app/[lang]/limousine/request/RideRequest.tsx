@@ -9,6 +9,7 @@ import { Select } from "@/components/Select";
 import { PhoneField } from "@/components/PhoneField";
 import { blankDetails, routeGovernorate } from "@/components/limousine/AddressFields";
 import { LocationMapPicker } from "@/components/limousine/LocationMapPicker";
+import { tripAttachments } from "@/lib/api-client";
 import { toE164, isPhoneLengthValid, type CountryCode } from "@/lib/phone";
 import { WHATSAPP_CONTACTS } from "@/lib/config";
 import { CheckIcon, ArrowIcon, CarIcon } from "@/components/Icons";
@@ -84,6 +85,11 @@ const initial = {
   arrivalDay: "",
   arrivalTime: "",
   terminal: "",
+  departureFlight: "",
+  departureAirline: "",
+  departureDay: "",
+  departureClock: "",
+  departureTerminal: "",
   notes: "",
 };
 type SeatQuote = Quote & {car:Car; saved:number;seatBags:{small:number;medium:number}};
@@ -146,6 +152,17 @@ function BookingForm({
   const top = useRef<HTMLDivElement>(null);
   const [seatChoice,setSeatChoice]=useState(false);
   const [closeReturnConfirmed, setCloseReturnConfirmed] = useState(false);
+  const [arrivalTicket, setArrivalTicket] = useState<File | null>(null);
+  const [departureTicket, setDepartureTicket] = useState<File | null>(null);
+  const [passengerPhoto, setPassengerPhoto] = useState<File | null>(null);
+  const arrivalTicketInputRef = useRef<HTMLInputElement>(null);
+  const departureTicketInputRef = useRef<HTMLInputElement>(null);
+  const passengerPhotoInputRef = useRef<HTMLInputElement>(null);
+  const [photoConsent, setPhotoConsent] = useState(false);
+  const [arrivalCodeHidden, setArrivalCodeHidden] = useState(false);
+  const [departureCodeHidden, setDepartureCodeHidden] = useState(false);
+  const [attachmentOrderId, setAttachmentOrderId] = useState("");
+  const [attachmentError, setAttachmentError] = useState("");
   const [upgrade, setUpgrade] = useState<Car["id"] | null>(null);
   const update = (key: keyof typeof form, value: string) => {
     setError("");
@@ -270,6 +287,8 @@ function BookingForm({
   const closeReturn = round && !!returnDay && !!returnTime && !invalidReturn &&
     Date.parse(back + ":00Z") - Date.parse(departure + ":00Z") < 60 * 60 * 1000;
   const earliestDay = min.slice(0, 10);
+  const pickupPreviousDay = day ? (() => { const [y,m,d] = day.split("-").map(Number); return new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10); })() : "";
+  const arrivalAfterPickup = !!(airport && form.arrivalDay && form.arrivalTime && day && time && `${form.arrivalDay}T${form.arrivalTime}` > departure);
   const tripErrors = {
     day: day && day < earliestDay ? t("اختر تاريخًا متاحًا.", "Choose an available date.") : "",
     time: expired ? t(`أقرب موعد متاح للاستلام ${displayLocalDateTime(min, lang)} بتوقيت مصر.`, `Earliest available pickup is ${displayLocalDateTime(min, lang)} Egypt time.`) : "",
@@ -416,8 +435,9 @@ function BookingForm({
   }
   if (airport) {
     if (!form.flight.trim()) errors.flight = t("أدخل رقم الرحلة.", "Enter the flight number.");
+    else if (!/^(?:[A-Z0-9]{2,3} ?[A-Z0-9]{2,5}|\d{3,4}(?: ?\d{1,4})?)$/i.test(form.flight.trim())) errors.flight = t("أدخل رقم رحلة كاملًا، مثل 985 أو 321 5 أو MS985.", "Enter a complete flight number, such as 985, 321 5, or MS985.");
     if (!form.arrivalDay) errors.arrivalDay = t("اختر تاريخ الوصول.", "Choose the arrival date.");
-    else if (form.arrivalDay < tomorrow) errors.arrivalDay = t("اختر تاريخ الغد أو تاريخًا لاحقًا بتوقيت مصر.", "Choose tomorrow or later in Egypt time.");
+    else if (pickupPreviousDay && (form.arrivalDay < pickupPreviousDay || form.arrivalDay > day)) errors.arrivalDay = t("يجب أن يكون الوصول في يوم الاستلام أو اليوم السابق فقط.", "Arrival must be on the pickup date or the previous day.");
     if (!form.arrivalTime) errors.arrivalTime = t("اختر وقت الوصول.", "Choose the arrival time.");
   }
   const visibleError = (id: string) => showErrors || touched[id] ? errors[id] : undefined;
@@ -449,7 +469,7 @@ function BookingForm({
   };
   const unknownTerminal = t("غير معلوم", "Unknown");
   const flightField = (
-    k: "flight" | "airline",
+    k: "flight" | "airline" | "departureFlight" | "departureAirline",
     label: string,
     max = 120,
   ) => (
@@ -465,7 +485,7 @@ function BookingForm({
         type="text"
         name={k}
         value={form[k]}
-        onChange={(e) => update(k, digits(e.target.value))}
+        onChange={(e) => update(k, k === "flight" || k === "departureFlight" ? e.target.value.toUpperCase() : e.target.value)}
       />
       {feedback(k)}
     </label>
@@ -618,6 +638,7 @@ function BookingForm({
     car: car?.id,
     total: quote?.total,
     revision: quote?.revision,
+    lang,
     name: normalizeName(form.name),
     phone: toE164(form.phone, country),
     email: form.email.trim(),
@@ -644,6 +665,14 @@ function BookingForm({
           airline: form.airline.trim() || undefined,
           arrival: form.arrivalDay && form.arrivalTime ? `${form.arrivalDay}T${form.arrivalTime}` : undefined,
           terminal: form.terminal.trim() || undefined,
+        }
+      : {}),
+    ...(destinationAirport
+      ? {
+          departureFlight: (form.departureFlight ?? "").trim() || undefined,
+          departureAirline: (form.departureAirline ?? "").trim() || undefined,
+          departureFlightTime: form.departureDay && form.departureClock ? `${form.departureDay}T${form.departureClock}` : undefined,
+          departureTerminal: form.departureTerminal || undefined,
         }
       : {}),
   };
@@ -692,7 +721,23 @@ function BookingForm({
       return;
     }
     if (step === 1) {
+      if (arrivalAfterPickup) {
+        setError(t("موعد الاستلام يسبق وصول الطائرة. عدّل الموعدين قبل المتابعة.", "Pickup is scheduled before the flight arrives. Adjust the times before continuing."));
+        return;
+      }
+      if (airport && (photoConsent !== !!passengerPhoto)) {
+        setError(passengerPhoto
+          ? t("وافق على مشاركة الصورة أو أزل الصورة للمتابعة.", "Check the consent box or remove the photo to continue.")
+          : t("حددت الموافقة دون إرفاق صورة. ارفع صورة المسافر من الحقل أعلاه أو ألغِ تحديد الموافقة.", "You checked consent but no photo is attached. Upload the passenger photo in the field above or uncheck consent."));
+        return;
+      }
       move(2);
+      return;
+    }
+    if (airport && (photoConsent !== !!passengerPhoto)) {
+      setError(passengerPhoto
+        ? t("وافق على مشاركة الصورة أو أزل الصورة للمتابعة.", "Check the consent box or remove the photo to continue.")
+        : t("حددت الموافقة دون إرفاق صورة. ارفع صورة المسافر من الحقل أعلاه أو ألغِ تحديد الموافقة.", "You checked consent but no photo is attached. Upload the passenger photo in the field above or uncheck consent."));
       return;
     }
     if (status !== "authenticated" || needsLogin) {
@@ -726,7 +771,17 @@ function BookingForm({
       const receipt = await res.json();
       if (!receipt.referenceNumber) throw Error();
       sessionStorage.removeItem(draftKey);
+      setAttachmentOrderId(receipt.id || "");
       setReference(receipt.referenceNumber);
+      if (receipt.id && (arrivalTicket || departureTicket || (passengerPhoto && photoConsent))) {
+        try {
+          if (arrivalTicket && airport) await tripAttachments.upload("limousine", receipt.id, "ticket-arrival", arrivalTicket, { bookingCodeHidden: arrivalCodeHidden });
+          if (departureTicket && destinationAirport) await tripAttachments.upload("limousine", receipt.id, "ticket-departure", departureTicket, { bookingCodeHidden: departureCodeHidden });
+          if (passengerPhoto && photoConsent && airport) await tripAttachments.upload("limousine", receipt.id, "passenger-photo", passengerPhoto, { consent: true });
+        } catch {
+          setAttachmentError(t("تم استلام الطلب، لكن تعذر رفع أحد الملفات. أعد المحاولة من هنا.", "Your request was received, but an attachment did not upload. Retry it here."));
+        }
+      }
       move(3);
     } catch {
       setError(
@@ -809,6 +864,15 @@ function BookingForm({
                   "We’ve received your limousine request. The Inzerv team will contact you to confirm your booking and trip details.",
                 )}
               </p>
+              {attachmentError && <p role="alert" className="rq-arrival-error">{attachmentError}</p>}
+              {attachmentError && attachmentOrderId && <button type="button" className="rq-secondary" onClick={async () => {
+                try {
+                  if (arrivalTicket && airport) await tripAttachments.upload("limousine", attachmentOrderId, "ticket-arrival", arrivalTicket, { bookingCodeHidden: arrivalCodeHidden });
+                  if (departureTicket && destinationAirport) await tripAttachments.upload("limousine", attachmentOrderId, "ticket-departure", departureTicket, { bookingCodeHidden: departureCodeHidden });
+                  if (passengerPhoto && photoConsent && airport) await tripAttachments.upload("limousine", attachmentOrderId, "passenger-photo", passengerPhoto, { consent: true });
+                  setAttachmentError("");
+                } catch { setAttachmentError(t("تعذر الرفع. تحقق من الاتصال وحاول مجددًا.", "Upload failed. Check your connection and retry.")); }
+              }}>{t("إعادة رفع الملفات", "Retry file upload")}</button>}
               <Link className="rq-success-cta" href={`/${lang}/account/requests`}>
                 {t("تابع طلبك", "Track your request")}
                 <ArrowIcon size={18} />
@@ -1161,6 +1225,28 @@ function BookingForm({
                       </div>
                     </div>}
 
+                    {destinationAirport && (
+                      <div className="rq-review-group">
+                        <div className="rq-review-heading">{t("بيانات رحلة المغادرة (اختياري)", "Departure flight details (optional)")}</div>
+                        <div className="rq-details-body rq-flight-fields">
+                          {flightField("departureFlight", t("رقم رحلة المغادرة", "Departure flight number"), 20)}
+                          {flightField("departureAirline", t("شركة الطيران", "Airline"))}
+                          <fieldset className="rq-arrival">
+                            <legend>{t("موعد الإقلاع بتوقيت مصر (اختياري)", "Takeoff time · Egypt time (optional)")}</legend>
+                            <div className="rq-pair">
+                              <DateField lang={lang} today={today} min={today} label={t("تاريخ الإقلاع", "Takeoff date")} value={form.departureDay} onChange={v => update("departureDay", v)} />
+                              <TimeField lang={lang} label={t("وقت الإقلاع", "Takeoff time")} value={form.departureClock} onChange={v => update("departureClock", v)} />
+                            </div>
+                          </fieldset>
+                          <div className="rq-field">
+                            <label htmlFor="rq-departure-terminal">{t("صالة المغادرة (اختياري)", "Departure terminal (optional)")}</label>
+                            <Select id="rq-departure-terminal" fitViewport value={form.departureTerminal} placeholder={t("اختر الصالة", "Select a terminal")}
+                              options={[{value:"",label:t("اختر الصالة","Select a terminal")}, ...["1","2","3"].map(value=>({value,label:value})), {value:"Unknown",label:unknownTerminal}]}
+                              onChange={v=>update("departureTerminal",v)} />
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     {airport && (
                       <div className="rq-review-group">
                         <div className="rq-review-heading">
@@ -1172,7 +1258,7 @@ function BookingForm({
                           <fieldset className="rq-arrival">
                             <legend>{t("موعد الوصول المتوقع بتوقيت مصر", "Expected arrival in Egypt local time")}</legend>
                             <div className="rq-pair">
-                              <DateField lang={lang} today={today} min={tomorrow}
+                              <DateField lang={lang} today={today} min={pickupPreviousDay || today}
                                 label={t("تاريخ الوصول", "Arrival date")}
                                 value={form.arrivalDay} error={visibleError("arrivalDay")}
                                 onChange={(v) => update("arrivalDay", v)}
@@ -1184,6 +1270,11 @@ function BookingForm({
                               />
                             </div>
                           </fieldset>
+                          {arrivalAfterPickup && (
+                            <p className="rq-arrival-error" role="alert">
+                              {t("موعد الاستلام يسبق وصول الطائرة. عدّل الموعدين قبل المتابعة.", "Pickup is scheduled before the flight arrives. Adjust the times before continuing.")}
+                            </p>
+                          )}
                           <div className="rq-field">
                             <label htmlFor="rq-terminal">{t("صالة الوصول (اختياري)", "Arrival terminal (optional)")}</label>
                             <Select id="rq-terminal" fitViewport value={form.terminal}
@@ -1199,6 +1290,43 @@ function BookingForm({
                         </div>
                       </div>
                     )}
+
+                    {(airport || destinationAirport) && <div className="rq-review-group">
+                      <div className="rq-review-heading">{t("مرفقات الرحلة (اختياري)", "Trip attachments (optional)")}</div>
+                      <div className="rq-details-body rq-flight-fields">
+                        {airport && <label className="rq-field">
+                          <span>{t("تذكرة الوصول · صورة أو PDF", "Arrival ticket · image or PDF")}</span>
+                          <input ref={arrivalTicketInputRef} className="rq-input" type="file" accept="image/*,.pdf,application/pdf" onChange={(e) => setArrivalTicket(e.target.files?.[0] || null)} />
+                          {arrivalTicket && <small className="flex items-center justify-between gap-2">{arrivalTicket.name}<button type="button" className="font-bold text-error underline" onClick={() => { setArrivalTicket(null); setArrivalCodeHidden(false); if (arrivalTicketInputRef.current) arrivalTicketInputRef.current.value = ""; }}>{t("إزالة الملف", "Remove file")}</button></small>}
+                        </label>}
+                        {airport && <label className="rq-check rq-check--inline">
+                          <input type="checkbox" checked={arrivalCodeHidden} onChange={(e) => setArrivalCodeHidden(e.target.checked)} />
+                          {t("رمز الحجز مغطى في النسخة المرفوعة", "Booking code is physically covered in the uploaded copy")}
+                        </label>}
+                        {destinationAirport && <label className="rq-field">
+                          <span>{t("تذكرة المغادرة · صورة أو PDF", "Departure ticket · image or PDF")}</span>
+                          <input ref={departureTicketInputRef} className="rq-input" type="file" accept="image/*,.pdf,application/pdf" onChange={(e) => setDepartureTicket(e.target.files?.[0] || null)} />
+                          {departureTicket && <small className="flex items-center justify-between gap-2">{departureTicket.name}<button type="button" className="font-bold text-error underline" onClick={() => { setDepartureTicket(null); setDepartureCodeHidden(false); if (departureTicketInputRef.current) departureTicketInputRef.current.value = ""; }}>{t("إزالة الملف", "Remove file")}</button></small>}
+                        </label>}
+                        {destinationAirport && <label className="rq-check rq-check--inline">
+                          <input type="checkbox" checked={departureCodeHidden} onChange={(e) => setDepartureCodeHidden(e.target.checked)} />
+                          {t("رمز الحجز مغطى في النسخة المرفوعة", "Booking code is physically covered in the uploaded copy")}
+                        </label>}
+                        {airport && <>
+                          <label className="rq-field">
+                            <span>{t("صورة المسافر عند الاستلام (اختياري)", "Passenger photo at pickup (optional)")}</span>
+                            <input ref={passengerPhotoInputRef} className="rq-input" type="file" accept="image/*,.pdf,application/pdf" capture="environment" onChange={(e) => { setPassengerPhoto(e.target.files?.[0] || null); setError(""); }} />
+                            {passengerPhoto && <small className="flex items-center justify-between gap-2">{passengerPhoto.name}<button type="button" className="font-bold text-error underline" onClick={() => { setPassengerPhoto(null); setPhotoConsent(false); if (passengerPhotoInputRef.current) passengerPhotoInputRef.current.value = ""; }}>{t("إزالة الصورة", "Remove photo")}</button></small>}
+                          </label>
+                          <label className="rq-check rq-check--inline">
+                            <input type="checkbox" required={!!passengerPhoto} aria-required={!!passengerPhoto} checked={photoConsent} onChange={(e) => { setPhotoConsent(e.target.checked); setError(""); }} />
+                            {t("أوافق على مشاركة الصورة مع السائق المكلّف فقط وحذفها بعد الرحلة.", "I consent to sharing the photo only with the assigned driver and deleting it after the trip.")}{passengerPhoto && <b className="ms-1 text-error" aria-hidden="true">*</b>}
+                          </label>
+                          {photoConsent !== !!passengerPhoto && <p className="rq-field-error" role="alert">{passengerPhoto ? t("للمتابعة، وافق على مشاركة الصورة أو أزلها.", "To continue, consent to sharing the photo or remove it.") : t("حددت الموافقة دون إرفاق صورة. ارفع صورة المسافر من الحقل أعلاه أو ألغِ تحديد الموافقة.", "Consent is checked but no photo is attached. Upload the passenger photo in the field above or uncheck consent.")}</p>}
+                        </>}
+                        <p className="rq-help-text">{t("تُحفظ الملفات بشكل خاص، ويقتصر الوصول على صاحب الطلب والإدارة والسائق المكلّف. تُحذف بعد الرحلة.", "Files are private and accessible to the booking owner, administrators, and assigned driver only. They are deleted after the trip.")}</p>
+                      </div>
+                    </div>}
 
                     <div className="rq-review-group">
                       <div className="rq-review-heading">
@@ -1386,7 +1514,7 @@ function BookingForm({
                   ) : (
                     <button
                       type="submit"
-                      disabled={busy || !quote?.available || !counts || (step === 0 && !tripReady)}
+                      disabled={busy || !quote?.available || !counts || (step === 0 && !tripReady) || (step === 1 && !!airport && (photoConsent !== !!passengerPhoto))}
                     >
                       {busy
                         ? t("جارٍ الإرسال…", "Sending…")

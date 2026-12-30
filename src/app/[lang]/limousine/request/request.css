@@ -981,3 +981,4 @@
 .rq-notification-recipients { display:grid; gap:.4rem; margin:.75rem 0; padding:.8rem; border:1px solid #c9dce5; border-radius:.85rem; }
 .rq-notification-recipients legend { padding:0 .35rem; color:#082b4b; font-weight:650; }
 .rq-notification-recipients p,.rq-notification-recipients span { color:#536b7e; font-size:.85rem; }
+.rq-arrival-error { margin:.65rem 0; padding:.75rem .9rem; border:1px solid #d93025; border-radius:.75rem; background:#fff5f4; color:#b3261e; font-weight:600; }

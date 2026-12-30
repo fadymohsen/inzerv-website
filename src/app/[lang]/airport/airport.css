@@ -289,6 +289,7 @@
 .air-actions-sticky { position:static; bottom:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem; }
 .air-actions-total { width:auto; min-width:5.5rem; text-align:end; line-height:1.35; }
 .air-actions button { min-height:2.8rem; }
+.air-actions button:disabled { background:#e4ecef; color:#506577; opacity:1; box-shadow:none; cursor:not-allowed; }
 @media(min-width:760px) {
  .air-review { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .air-review-flight,.air-review-package,.air-review-contact { grid-column:span 1; }
