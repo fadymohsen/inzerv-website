@@ -60,7 +60,8 @@ const earliestPickupInEgypt = (nowMs: number, leadMinutes: number) => {
   return timeInEgypt(Math.ceil((nowMs + leadMinutes * 60000) / 60000) * 60000);
 };
 const normalizeName = (value: string) => value.trim().replace(/ +/g, " ");
-const namePattern = String.raw` *\p{L}[\p{L}\p{M}]*(?: +\p{L}[\p{L}\p{M}]*)+ *`;
+const namePart = String.raw`[A-Za-z\p{Script=Arabic}][A-Za-z\p{Script=Arabic}\p{M}]{1,}`;
+const namePattern = String.raw` *${namePart}(?: +${namePart})+ *`;
 const nameRegex = new RegExp("^" + namePattern + "$", "u");
 const validName = (value: string) => nameRegex.test(value);
 
@@ -74,8 +75,10 @@ const initial = {
   passengers: "1",
   name: "",
   phone: "",
+  email: "",
   guestName: "",
   guestPhone: "",
+  guestEmail: "",
   flight: "",
   airline: "",
   arrivalDay: "",
@@ -129,6 +132,7 @@ function BookingForm({
     [rentalHours, setRentalHours] = useState<8 | 12>(),
     [tripKind,setTripKind]=useState<"one"|"round"|"cityRound">("one"),
     [other, setOther] = useState(false);
+  const [updateRecipients, setUpdateRecipients] = useState<Array<"booker" | "passenger">>(["booker", "passenger"]);
   const [country, setCountry] = useState<CountryCode>("EG"),
     [guestCode, setGuestCode] = useState<CountryCode>("EG");
   const [pickup, setPickup] = useState(empty),
@@ -252,7 +256,7 @@ function BookingForm({
     cities.find(p => p.id !== origin?.id && /giza/i.test(p.en)) ??
     cities.find(p => p.id !== origin?.id);
   const key =
-    config && !failed && counts && origin && destination && !samePlace(origin.id, destination.id)
+    config && !failed && counts && origin && destination && (hourly || !samePlace(origin.id, destination.id))
       ? JSON.stringify({
           from: origin.id,
           to: destination.id,
@@ -348,8 +352,8 @@ function BookingForm({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const errors: Record<string, string> = {};
   const nameHint = t(
-    "أدخل اسمين على الأقل باستخدام الحروف والمسافات فقط.",
-    "Enter at least two names using only letters and spaces.",
+    "اكتب جزأين على الأقل للاسم، بحرفين على الأقل في كل جزء. استخدم الحروف العربية أو الإنجليزية والمسافات فقط.",
+    "Enter at least two name parts, with at least two letters in each. Use Arabic or English letters and spaces only.",
   );
   if (step === 0 && !passengers) errors.passengers = t("اختر راكبًا واحدًا على الأقل.", "Select at least one passenger.");
   const checkContact = (guest: boolean) => {
@@ -357,6 +361,11 @@ function BookingForm({
     const phone = guest ? "guestPhone" : "phone";
     const code = guest ? guestCode : country;
     if (!validName(form[name])) errors[name] = nameHint;
+    const emailKey = guest ? "guestEmail" : "email";
+    const emailValue = (form[emailKey] ?? "").trim();
+    if (!emailValue || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      errors[emailKey] = t("أدخل بريدًا إلكترونيًا صحيحًا.", "Enter a valid email address.");
+    }
     if (!isPhoneLengthValid(form[phone], code) || !toE164(form[phone], code)) {
       errors[phone] = code === "EG"
         ? t("أدخل رقم موبايل مصريًا من ١١ رقمًا يبدأ بصفر.", "Enter 11 digits starting with 0 for Egypt.")
@@ -577,6 +586,12 @@ function BookingForm({
     revision: quote?.revision,
     name: normalizeName(form.name),
     phone: toE164(form.phone, country),
+    email: form.email.trim(),
+    notifications: {
+      tripUpdates: updateRecipients,
+      driverDetails: updateRecipients,
+      fareAndFinancialDetails: ["booker"],
+    },
     pickup: airport ? start : pickup.address.trim(),
     dropoff: hourly ? t("تنقلات داخل المدينة","Multiple stops within the city") : destinationAirport ? end : dropoff.address.trim(),
     pin: airport ? undefined : pin(pickup),
@@ -586,6 +601,7 @@ function BookingForm({
       ? {
           guestName: normalizeName(form.guestName),
           guestPhone: toE164(form.guestPhone, guestCode),
+          guestEmail: form.guestEmail.trim() || undefined,
         }
       : {}),
     ...(airport
@@ -796,20 +812,7 @@ function BookingForm({
                   </li>
                 ))}
               </ol>
-              <aside className="rq-multi-vehicle-help">
-                <div>
-                  <strong>{t("تحتاج إلى أكثر من سيارة؟", "Need more than one vehicle?")}</strong>
-                  <p>{t("تواصل معنا لنساعدك في تنسيق السيارات وتوزيع الركاب والحقائب.", "Contact us and we’ll help coordinate vehicles and distribute passengers and luggage.")}</p>
-                </div>
-                <div className="rq-multi-vehicle-actions">
-                  <a className="rq-multi-whatsapp" href={`https://wa.me/${WHATSAPP_CONTACTS[0].digits}?text=${encodeURIComponent(t("أرغب في حجز أكثر من سيارة لخدمة الليموزين.", "I’d like to book more than one vehicle for limousine service."))}`} target="_blank" rel="noopener noreferrer">
-                    {t("واتساب", "WhatsApp")}
-                  </a>
-                  <a className="rq-multi-call" href={`tel:+${WHATSAPP_CONTACTS[1].digits}`}>
-                    {t("اتصال", "Call")}
-                  </a>
-                </div>
-              </aside>
+
               <div className="rq-part" key={step}>
                 {step === 0 && (
                   <div className="rq-trip">
@@ -1068,6 +1071,12 @@ function BookingForm({
                       <div className="rq-details-body">
                         {nameField("name", t("الاسم بالكامل", "Full name"))}
                         {phone(false)}
+                        <label className="rq-field">
+                          <span>{t("البريد الإلكتروني لصاحب الحجز", "Booking owner email")}<Required /></span>
+                          <input className="rq-input" type="email" dir="ltr" autoComplete="email" value={form.email}
+                            aria-invalid={!!visibleError("email")} onChange={e => update("email", e.target.value)} />
+                          {feedback("email")}
+                        </label>
                         <label className="rq-check rq-check--inline">
                           <input
                             type="checkbox"
@@ -1080,7 +1089,29 @@ function BookingForm({
                           <>
                             {nameField("guestName", t("اسم المسافر", "Passenger name"))}
                             {phone(true)}
+                            <label className="rq-field">
+                              <span>{t("البريد الإلكتروني للمسافر", "Passenger email")}<Required /></span>
+                              <input className="rq-input" type="email" dir="ltr" autoComplete="email" value={form.guestEmail}
+                                aria-invalid={!!visibleError("guestEmail")} onChange={e => update("guestEmail", e.target.value)} />
+                              {feedback("guestEmail")}
+                            </label>
                           </>
+                        )}
+                        {other && (
+                          <fieldset className="rq-notification-recipients">
+                            <legend>{t("إرسال تفاصيل الرحلة والتذكيرات وبيانات السائق إلى", "Send trip details, reminders, and driver information to")}</legend>
+                            {(["booker", "passenger"] as const).map((recipient) => (
+                              <label key={recipient} className="rq-check rq-check--inline">
+                                <input type="checkbox" checked={updateRecipients.includes(recipient)}
+                                  onChange={(event) => setUpdateRecipients((current) => event.target.checked
+                                    ? [...current, recipient]
+                                    : current.filter((item) => item !== recipient))} />
+                                {recipient === "booker" ? t("صاحب الحجز", "Booking owner") : t("المسافر", "Passenger")}
+                                {recipient === "passenger" && !updateRecipients.includes("passenger") && <span>{t(" (سيتم إرسال التفاصيل لصاحب الحجز فقط)", " (details will go to the booking owner only)")}</span>}
+                              </label>
+                            ))}
+                            <p>{t("السعر والتفاصيل المالية تُرسل لصاحب الحجز فقط.", "Fare and financial details are sent to the booking owner only.")}</p>
+                          </fieldset>
                         )}
                       </div>
                     </div>
@@ -1225,6 +1256,8 @@ function BookingForm({
                       </div>
                       {row(t("الاسم", "Name"), data.name)}
                       {row(t("الموبايل", "Phone"), data.phone)}
+                      {row(t("البريد الإلكتروني", "Email"), data.email)}
+                      {data.guestEmail && row(t("بريد المسافر", "Passenger email"), data.guestEmail)}
                       {row(t("المسافر", "Passenger"), data.guestName)}
                       {row(t("هاتف المسافر", "Passenger phone"), data.guestPhone)}
                     </div>
@@ -1282,6 +1315,20 @@ function BookingForm({
                   </p>
                 )}
                 {error && <p role="alert">{error}</p>}
+              <aside className="rq-multi-vehicle-help">
+                <div>
+                  <strong>{t("تحتاج إلى أكثر من سيارة؟", "Need more than one vehicle?")}</strong>
+                  <p>{t("تواصل معنا لنساعدك في تنسيق السيارات وتوزيع الركاب والحقائب.", "Contact us and we’ll help coordinate vehicles and distribute passengers and luggage.")}</p>
+                </div>
+                <div className="rq-multi-vehicle-actions">
+                  <a className="rq-multi-whatsapp" href={`https://wa.me/${WHATSAPP_CONTACTS[0].digits}?text=${encodeURIComponent(t("أرغب في حجز أكثر من سيارة لخدمة الليموزين.", "I’d like to book more than one vehicle for limousine service."))}`} target="_blank" rel="noopener noreferrer">
+                    {t("واتساب", "WhatsApp")}
+                  </a>
+                  <a className="rq-multi-call" href={`tel:+${WHATSAPP_CONTACTS[1].digits}`}>
+                    {t("اتصال", "Call")}
+                  </a>
+                </div>
+              </aside>
                 <div className="rq-actions">
                   {step > 0 && (
                     <button

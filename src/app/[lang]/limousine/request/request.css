@@ -978,3 +978,6 @@
 .rq-multi-whatsapp { color:#063b2b; background:#49dc8d; }
 .rq-multi-call { color:white; background:#082b4b; }
 @media(max-width:560px) { .rq-multi-vehicle-help { align-items:stretch; flex-direction:column; } .rq-multi-vehicle-actions { display:grid; grid-template-columns:1fr 1fr; } }
+.rq-notification-recipients { display:grid; gap:.4rem; margin:.75rem 0; padding:.8rem; border:1px solid #c9dce5; border-radius:.85rem; }
+.rq-notification-recipients legend { padding:0 .35rem; color:#082b4b; font-weight:650; }
+.rq-notification-recipients p,.rq-notification-recipients span { color:#536b7e; font-size:.85rem; }
